@@ -1,0 +1,18 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "RSSsplat",
+  "outputfilename": "rsssplat",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "wailsjsdir": "./frontend/src",
+  "author": {
+    "name": "Miguel Guhlin"
+  },
+  "info": {
+    "productName": "RSSsplat",
+    "productVersion": "0.1.0",
+    "comments": "Portable offline RSS, Atom, and RDF desktop reader"
+  }
+}

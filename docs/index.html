@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="RSSsplat — Portable, offline-first Go desktop RSS, Atom, and RDF reader for Linux and Windows flash drives. No browser, no accounts, no telemetry." />
+  <title>RSSsplat — Portable Offline RSS Reader</title>
+  <style>
+    :root {
+      --purple: #7c3aed;
+      --purple-hover: #6d28d9;
+      --purple-deep: #5a22b5;
+      --purple-soft: #f5f3ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--purple); color: #fff; padding: 8px 14px; border-radius: 6px;
+    }
+    .skip-link:focus { left: 12px; z-index: 100; }
+    header {
+      background: var(--surface);
+      border-top: 4px solid var(--purple);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-bar {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: var(--purple); }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    nav a:hover { color: var(--purple); }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px 34px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 680px) {
+      .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 62ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--purple); color: var(--purple-deep); }
+    .btn-primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--purple-hover); color: #ffffff; }
+    h2 {
+      font-size: 23px;
+      margin: 36px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .downloads-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .downloads-table th, .downloads-table td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .downloads-table th { background: var(--bg); color: var(--muted); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--purple-soft);
+      color: var(--purple-deep);
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .notice {
+      background: var(--purple-soft);
+      border-left: 4px solid var(--purple);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      color: var(--ink);
+      font-size: 15px;
+      margin: 18px 0;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--purple-deep); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <div class="nav-bar">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+          <path d="M32 5c4 0 6 3 5 8-1 3 0 5 2 6 3 1 5-3 8-3 3 1 4 4 2 7-1 2 0 5 3 5 4 1 9 2 9 6 0 5-5 7-10 6-3-1-5 1-4 4 1 3 3 6 1 9-3 2-7 1-9-2-1-3-4-3-5 0-2 4-4 8-8 8-5 0-6-4-5-9 1-2-1-4-4-3-4 1-8 0-10-3-1-4 2-7 6-8 3-1 3-3 1-5-4-3-7-6-5-10 2-4 7-3 10 0 2 2 5 1 5-2 0-4 2-9 7-10z" fill="#7c3aed"/>
+          <circle cx="31" cy="33" r="13" fill="#5a22b5"/>
+          <circle cx="26" cy="38" r="2.5" fill="#ffffff"/>
+          <path d="M24.5 31.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M24.5 26.5a13.5 13.5 0 0 1 13.5 13.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        RSS<span>splat</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#downloads">Downloads</a>
+        <a href="#features">Features</a>
+        <a href="#usb">Flash-Drive Setup</a>
+        <a href="#privacy">Privacy &amp; Security</a>
+        <a href="https://github.com/mguhlin/rsssplat">GitHub Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <svg viewBox="0 0 128 128" width="112" height="112" aria-hidden="true">
+        <defs>
+          <radialGradient id="sb" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#b44cff"/>
+            <stop offset="52%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#5a22b5"/>
+          </radialGradient>
+        </defs>
+        <path d="M64 10c7 0 12 6 10 15-1 5 0 11 4 13 5 2 10-7 16-6 6 1 9 8 5 14-3 5-1 10 5 11 9 1 18 4 18 12 0 9-9 13-19 11-6-1-10 2-9 7 2 7 7 13 2 18-5 5-13 3-17-4-3-6-9-6-11 0-3 9-8 17-16 17-9 0-12-9-10-18 1-5-3-9-8-7-8 3-17 1-20-6-3-7 3-14 11-16 6-2 7-7 2-11-7-6-14-12-10-20 4-7 13-6 19 0 5 5 10 3 10-3 0-9 5-19 14-20z" fill="url(#sb)" stroke="#4c1d95" stroke-width="2.2"/>
+        <ellipse cx="101" cy="24" rx="7" ry="5.5" transform="rotate(-32 101 24)" fill="url(#sb)" stroke="#4c1d95" stroke-width="1.6"/>
+        <ellipse cx="22" cy="94" rx="5.5" ry="4" transform="rotate(-24 22 94)" fill="url(#sb)" stroke="#4c1d95" stroke-width="1.5"/>
+        <circle cx="62" cy="66" r="25" fill="#5a22b5" stroke="#a855f7" stroke-width="2.5"/>
+        <circle cx="51" cy="76" r="4.6" fill="#ffffff"/>
+        <path d="M48 63a17 17 0 0 1 17 17" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+        <path d="M48 52a28 28 0 0 1 28 28" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Read RSS, Atom &amp; RDF feeds off a flash drive — no browser required.</h1>
+        <p><strong>RSSsplat</strong> is a clean-room, portable Go desktop feed reader for Linux and Windows. Sync articles, favicons, and embedded images into a single <code>./data/</code> folder and read completely offline.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/tag/v0.1.0">Download Portable v0.1.0</a>
+          <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads">
+      <h2>Portable Downloads (v0.1.0 Prerelease)</h2>
+      <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
+      <table class="downloads-table">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Binary</th>
+            <th>Runtime Prerequisites</th>
+            <th>Qualification Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Linux (x86_64 / amd64)</strong></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
+            <td><code>libgtk-3</code> &amp; <code>libwebkit2gtk-4.1</code></td>
+            <td><span class="badge">Tested on Debian 13</span></td>
+          </tr>
+          <tr>
+            <td><strong>Windows (x86_64 / amd64)</strong></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
+            <td>Windows 10/11 WebView2</td>
+            <td><span class="badge">Cross-compiled prerelease</span></td>
+          </tr>
+          <tr>
+            <td><strong>Windows (ARM64)</strong></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
+            <td>Windows 11 ARM64 WebView2</td>
+            <td><span class="badge">Cross-compiled prerelease</span></td>
+          </tr>
+          <tr>
+            <td><strong>Verification Checksums</strong></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
+            <td>SHA-256 digests</td>
+            <td><a href="https://github.com/mguhlin/rsssplat/blob/main/RELEASE_EVIDENCE.md">Release Evidence</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="notice">
+        <strong>Note on unsigned prereleases:</strong> These v0.1.0 binaries are unsigned open-source builds. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built for Everyday Reading</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>6 Reading Layouts</h3>
+          <p>Switch instantly between Full Stream, Compact Titles, 3-Pane Vertical Split, Card Grid, Magazine, and Horizontal Split — with Light &amp; Dark themes and customizable typography.</p>
+        </div>
+        <div class="card">
+          <h3>True Offline Caching</h3>
+          <p>Saves articles in pure-Go SQLite and caches favicons, remote photos, and pasted inline images inside <code>data/media/</code> with a configurable LRU storage budget.</p>
+        </div>
+        <div class="card">
+          <h3>Rules, Tags &amp; Quick Copy</h3>
+          <p>Automate tagging, starring, marking read, or alerts with Rules; tag via <code>Alt+1</code>–<code>Alt+5</code>; and right-click any title, link, or selection to copy plain URLs, rich HTML links, or Markdown.</p>
+        </div>
+        <div class="card">
+          <h3>OPML &amp; Browser Import</h3>
+          <p>Import and export standard OPML 2.0 subscriptions, JSON rules, and Firefox HTML bookmarks using native OS file dialogs.</p>
+        </div>
+        <div class="card">
+          <h3>Flash-Drive Durability</h3>
+          <p>Uses <code>PRAGMA synchronous = FULL</code>, checkpoints SQLite WAL automatically after syncs/imports and every 2 minutes when changed (zero writes while idle), and backs up before bulk deletes.</p>
+        </div>
+        <div class="card">
+          <h3>Keyboard-Driven &amp; Offline Math</h3>
+          <p>Navigate with <code>j</code>/<code>k</code>, star with <code>s</code>, mark read with <code>m</code>, search with <code>/</code>, and render math offline via bundled KaTeX fonts — zero external CDN calls.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="usb">
+      <h2>Portable Flash-Drive Layout</h2>
+      <pre>USB-Drive/RSSsplat/
+├── rsssplat-linux-amd64
+├── rsssplat-windows-amd64.exe
+├── rsssplat-windows-arm64.exe
+└── data/
+    ├── reader.db       # Pure-Go SQLite shared across Linux &amp; Windows
+    ├── media/          # Content-addressed cached images &amp; favicons
+    ├── backups/        # Automatic pre-delete and manual snapshots
+    └── logs/           # Bounded rotating local diagnostic log</pre>
+      <p>Use <code>--data-dir /path/to/data</code> if your Linux system mounts FAT32/exFAT USB drives with <code>noexec</code> and you run the binary from a local directory while keeping your data on the flash drive.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy &amp; Security Protections</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Zero Accounts or Telemetry</h3>
+          <p>No cloud accounts, no analytics, no ads, no API keys, and no AI calls. Network traffic goes strictly to the feeds you subscribe to (plus optional site icons and article images).</p>
+        </div>
+        <div class="card">
+          <h3>Hardened Feed &amp; HTML Parsing</h3>
+          <p>Strict Go allowlist HTML sanitization (<code>bluemonday</code>), SSRF dial protection blocking local/private network IPs after DNS resolution, <code>os.OpenRoot</code> media confinement, and fuzz-tested OPML/HTML parsers.</p>
+        </div>
+        <div class="card">
+          <h3>Real Local Reset</h3>
+          <p>Use <strong>Settings → Erase All Local Data</strong> to clear the database, cached images, snapshots, and logs cleanly before handing off a shared device or flash drive.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>RSSsplat</strong> — MIT License &middot; Created by Miguel Guhlin &middot;
+    <a href="https://github.com/mguhlin/rsssplat">Source Repository</a> &middot;
+    <a href="https://github.com/mguhlin/rsssplat/blob/main/THIRD_PARTY_NOTICES.md">Third-Party Notices</a> &middot;
+    <a href="https://mguhlin.github.io/vcc">Built with VCC standards</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>RSSsplat Starter Sample Subscriptions</title>
+  </head>
+  <body>
+    <outline text="Technology &amp; Go" title="Technology &amp; Go">
+      <outline text="The Go Blog" title="The Go Blog" type="rss" xmlUrl="https://go.dev/blog/feed.atom" htmlUrl="https://go.dev/blog/"/>
+    </outline>
+    <outline text="Education &amp; Ideas" title="Education &amp; Ideas">
+      <outline text="Another Think Coming" title="Another Think Coming" type="rss" xmlUrl="https://mguhlin.org/feed.xml" htmlUrl="https://mguhlin.org"/>
+    </outline>
+  </body>
+</opml>

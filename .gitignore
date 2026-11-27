@@ -1,0 +1,9 @@
+/build/bin/
+/dist/
+/data/
+/frontend/dist/
+/frontend/node_modules/
+*.exe
+rsssplat
+rsssplat-*
+.DS_Store
