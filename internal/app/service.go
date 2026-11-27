@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -24,7 +25,10 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.1.0"
+const AppVersion = "0.2.0"
+
+//go:embed locale_template.json
+var englishLocaleTemplate []byte
 
 // AppInfo describes runtime identity and portable storage location.
 type AppInfo struct {
@@ -45,6 +49,7 @@ type WorkspaceSnapshot struct {
 	Rules        []model.Rule      `json:"rules"`
 	Settings     model.Settings    `json:"settings"`
 	CustomLocale map[string]string `json:"customLocale"`
+	Languages    []Language        `json:"languages"`
 	AllUnread    int               `json:"allUnread"`
 	StarredCount int               `json:"starredCount"`
 }
@@ -216,6 +221,10 @@ func (s *Service) GetWorkspace() (WorkspaceSnapshot, error) {
 		return WorkspaceSnapshot{}, err
 	}
 	customLoc, _ := s.store.GetCustomLocale(ctx)
+	languages, selected := executableLanguages(cfg.Locale)
+	if cfg.Locale != "custom" {
+		customLoc = selected
+	}
 
 	allUnread := 0
 	for _, fd := range feeds {
@@ -231,6 +240,7 @@ func (s *Service) GetWorkspace() (WorkspaceSnapshot, error) {
 		Rules:        ruleList,
 		Settings:     cfg,
 		CustomLocale: customLoc,
+		Languages:    languages,
 		AllUnread:    allUnread,
 		StarredCount: stats.StarredArticles,
 	}, nil
@@ -791,26 +801,7 @@ func (s *Service) ExportLocaleTemplateDialog() (DialogResult, error) {
 	if path == "" {
 		return DialogResult{Cancelled: true}, nil
 	}
-	template := map[string]string{
-		"nav.allItems":         "All Items",
-		"nav.starredItems":     "Starred Items",
-		"nav.rules":            "Rules",
-		"nav.tags":             "Tags",
-		"nav.statistics":       "Statistics",
-		"welcome.tagline":      "Read news & blogs from any RSS, Atom, or RDF source — completely offline.",
-		"welcome.addFolder":    "Add a new Folder",
-		"welcome.addFeed":      "Add a new Feed",
-		"welcome.importOpml":   "Import Feed Subscriptions as OPML",
-		"welcome.settings":     "Settings",
-		"welcome.help":         "Help",
-		"toolbar.sortNewest":   "Sort by newest",
-		"toolbar.sortOldest":   "Sort by oldest",
-		"toolbar.ageUnlimited": "Article max age unlimited",
-	}
-	data, err := json.MarshalIndent(template, "", "  ")
-	if err != nil {
-		return DialogResult{}, err
-	}
+	data := englishLocaleTemplate
 	if err := WriteFileAtomic(path, data); err != nil {
 		return DialogResult{}, err
 	}

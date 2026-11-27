@@ -1,3 +1,4 @@
+import { th } from '../i18n';
 import katex from 'katex';
 import type { AppInfo, Article, Settings } from '../types';
 import { icons } from '../icons';
@@ -34,19 +35,19 @@ export function renderWelcome(container: HTMLElement, info: AppInfo, cb: ReaderC
       <div class="welcome-actions">
         <button class="welcome-tile" data-welcome="import_opml" type="button">
           ${icons.importOpml}
-          <span>Import Feed Subscriptions (OPML)</span>
+          <span>${th("Import Feed Subscriptions (OPML)")}</span>
         </button>
         <button class="welcome-tile" data-welcome="add_feed" type="button">
           ${icons.welcomeFeed}
-          <span>Add a new Feed</span>
+          <span>${th("Add a new Feed")}</span>
         </button>
         <button class="welcome-tile" data-welcome="add_folder" type="button">
           ${icons.welcomeFolder}
-          <span>Add a new Folder</span>
+          <span>${th("Add a new Folder")}</span>
         </button>
         <button class="welcome-tile" data-welcome="settings" type="button">
           ${icons.welcomeSettings}
-          <span>Settings</span>
+          <span>${th("Settings")}</span>
         </button>
         <button class="welcome-tile" data-welcome="help" type="button">
           ${icons.welcomeHelp}
@@ -82,35 +83,35 @@ export function openFirstRunSplash(info: AppInfo, cb: SplashCallbacks): void {
   backdrop.className = 'splash-backdrop';
   backdrop.innerHTML = `
     <div class="splash-card" role="dialog" aria-modal="true" aria-labelledby="splash-title">
-      <button type="button" class="splash-close" id="splash-close" aria-label="Close welcome splash">&times;</button>
+      <button type="button" class="splash-close" id="splash-close" aria-label="${th("Close welcome splash")}">&times;</button>
       <div class="splash-top">
         <div>${icons.brandLogo}</div>
-        <h1 id="splash-title">Welcome to RSS<span class="brand-wordmark-accent">splat</span></h1>
-        <p>Your portable, offline RSS, Atom, and RDF reader. No subscriptions are loaded yet — import your OPML list or add a feed to get started.</p>
+        <h1 id="splash-title">${th("Welcome to RSS")}<span class="brand-wordmark-accent">splat</span></h1>
+        <p>${th("Your portable, offline RSS, Atom, and RDF reader. No subscriptions are loaded yet — import your OPML list or add a feed to get started.")}</p>
       </div>
       <div class="splash-cards">
         <button type="button" class="splash-action-card featured" id="sp-import-opml">
           ${icons.importOpml}
-          <strong>Import OPML Feeds</strong>
-          <span>Bring over your folders and subscriptions from your browser or any other RSS reader.</span>
+          <strong>${th("Import OPML Feeds")}</strong>
+          <span>${th("Bring over your folders and subscriptions from your browser or any other RSS reader.")}</span>
         </button>
         <button type="button" class="splash-action-card" id="sp-add-feed">
           ${icons.welcomeFeed}
-          <strong>Add Your First Feed</strong>
+          <strong>${th("Add Your First Feed")}</strong>
           <span>Paste a feed or blog URL — RSSsplat auto-discovers it and caches articles &amp; images offline.</span>
         </button>
         <button type="button" class="splash-action-card" id="sp-add-folder">
           ${icons.welcomeFolder}
-          <strong>Create a Folder</strong>
-          <span>Organize your subscriptions into folders like EdTech, News, or Security.</span>
+          <strong>${th("Create a Folder")}</strong>
+          <span>${th("Organize your subscriptions into folders like EdTech, News, or Security.")}</span>
         </button>
       </div>
       <div class="splash-footer-row">
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="btn" id="sp-import-bookmarks">Import Firefox Bookmarks (HTML)</button>
-          <button type="button" class="btn" id="sp-settings">Settings</button>
+          <button type="button" class="btn" id="sp-import-bookmarks">${th("Import Firefox Bookmarks (HTML)")}</button>
+          <button type="button" class="btn" id="sp-settings">${th("Settings")}</button>
         </div>
-        <button type="button" class="btn btn-primary" id="sp-skip">Go to Workspace</button>
+        <button type="button" class="btn btn-primary" id="sp-skip">${th("Go to Workspace")}</button>
       </div>
       <div class="splash-meta">
         RSSsplat v${escapeHtml(info.version)} &middot; Portable data folder: <code>${escapeHtml(info.dataDir)}</code>
@@ -165,7 +166,7 @@ function renderSingleArticleMarkup(
   const authorSuffix = article.author ? ` by ${escapeHtml(article.author)}` : '';
   const tagsHtml = (article.tags || [])
     .map(
-      (t) => `<span class="tag-chip">${escapeHtml(t)}<button type="button" data-remove-tag="${escapeHtml(t)}" data-aid="${article.id}" title="Remove tag">&times;</button></span>`,
+      (t) => `<span class="tag-chip">${escapeHtml(t)}<button type="button" data-remove-tag="${escapeHtml(t)}" data-aid="${article.id}" title="${th("Remove tag")}">&times;</button></span>`,
     )
     .join('');
 
@@ -186,8 +187,8 @@ function renderSingleArticleMarkup(
         <div class="reader-actions">
           ${
             article.url
-              ? `<button type="button" class="icon-btn" data-copy-url="${escapeHtml(article.url)}" title="Copy article link URL" aria-label="Copy article link URL">${icons.copyLink}</button>
-                 <button type="button" class="icon-btn" data-copy-rich-title="${escapeHtml(article.title)}" data-copy-rich-url="${escapeHtml(article.url)}" title="Copy linked title (rich link + Markdown)" aria-label="Copy linked title">${icons.copyRich}</button>`
+              ? `<button type="button" class="icon-btn" data-copy-url="${escapeHtml(article.url)}" title="${th("Copy article link URL")}" aria-label="${th("Copy article link URL")}">${icons.copyLink}</button>
+                 <button type="button" class="icon-btn" data-copy-rich-title="${escapeHtml(article.title)}" data-copy-rich-url="${escapeHtml(article.url)}" title="${th("Copy linked title (rich link + Markdown)")}" aria-label="${th("Copy linked title")}">${icons.copyRich}</button>`
               : ''
           }
           <button type="button" class="icon-btn" data-star="${article.id}" data-starred="${article.isStarred ? '1' : '0'}" title="${article.isStarred ? 'Unstar (s)' : 'Star (s)'}" aria-label="${article.isStarred ? 'Unstar article' : 'Star article'}">
@@ -196,17 +197,17 @@ function renderSingleArticleMarkup(
           <button type="button" class="icon-btn" data-read="${article.id}" data-isread="${article.isRead ? '1' : '0'}" title="${article.isRead ? 'Mark unread (m)' : 'Mark read (m)'}" aria-label="${article.isRead ? 'Mark article unread' : 'Mark article read'}">
             ${article.isRead ? icons.circleRead : icons.circleUnread}
           </button>
-          <button type="button" class="icon-btn" data-delete="${article.id}" title="Delete article" aria-label="Delete article">
+          <button type="button" class="icon-btn" data-delete="${article.id}" title="${th("Delete article")}" aria-label="${th("Delete article")}">
             ${icons.trash}
           </button>
-          ${article.url ? `<button type="button" class="icon-btn" data-open-url="${escapeHtml(article.url)}" title="Open original URL (v)" aria-label="Open original article in browser">${icons.externalLink}</button>` : ''}
+          ${article.url ? `<button type="button" class="icon-btn" data-open-url="${escapeHtml(article.url)}" title="${th("Open original URL (v)")}" aria-label="${th("Open original article in browser")}">${icons.externalLink}</button>` : ''}
         </div>
         <div class="reader-timestamp">${escapeHtml(dateStr)} (${escapeHtml(relAge)}) &nbsp; # ${indexOneBased}</div>
       </div>
     </div>
     <div class="reader-tags-bar">
       ${tagsHtml}
-      <input type="text" class="tag-add-input" data-tag-input="${article.id}" placeholder="+ add tag…" aria-label="Add tag to article" />
+      <input type="text" class="tag-add-input" data-tag-input="${article.id}" placeholder="${th("+ add tag…")}" aria-label="${th("Add tag to article")}" />
     </div>
     <div class="article-content ${settings.justifyText ? 'justified' : ''}" data-article-body="${article.id}" data-article-url="${escapeHtml(article.url)}" data-article-title="${escapeHtml(article.title)}">
       ${article.contentHtml || `<p>${escapeHtml(article.summary || 'No article content available.')}</p>`}
@@ -500,7 +501,7 @@ function buildDateGroupedListHtml(
           <span class="unread-dot" aria-hidden="true"></span>
           ${iconHtml}
           <span class="article-row-feed">${escapeHtml(art.feedTitle)}</span>
-          ${art.isStarred ? `<span aria-label="Starred">${icons.starFilled}</span>` : ''}
+          ${art.isStarred ? `<span aria-label="${th("Starred")}">${icons.starFilled}</span>` : ''}
           <span class="article-row-time">${escapeHtml(formatShortTime(art.publishedAt))}</span>
         </div>
       </div>
@@ -521,8 +522,8 @@ export function renderArticlesWorkspace(
   if (articles.length === 0) {
     container.innerHTML = `
       <div class="empty-state">
-        <div style="font-size:15px;font-weight:500;color:var(--text-primary)">No articles match this view</div>
-        <div>Try refreshing feeds, expanding the max-age filter, or selecting another feed.</div>
+        <div style="font-size:15px;font-weight:500;color:var(--text-primary)">${th("No articles match this view")}</div>
+        <div>${th("Try refreshing feeds, expanding the max-age filter, or selecting another feed.")}</div>
       </div>
     `;
     return;
@@ -538,14 +539,14 @@ export function renderArticlesWorkspace(
 
     container.innerHTML = `
       <div class="${splitClass}">
-        <div class="article-list-pane" role="listbox" aria-label="Article titles">
+        <div class="article-list-pane" role="listbox" aria-label="${th("Article titles")}">
           ${buildDateGroupedListHtml(articles, selectedId, settings)}
         </div>
         <div class="reader-pane">
           ${
             activeArticle
               ? `<div class="reader-article-wrap" style="${widthStyle}">${renderSingleArticleMarkup(activeArticle, selectedIdx + 1, settings)}</div>`
-              : `<div class="empty-state">Select an article to read.</div>`
+              : `<div class="empty-state">${th("Select an article to read.")}</div>`
           }
         </div>
       </div>
@@ -692,7 +693,7 @@ function openArticleModal(articles: Article[], id: number, settings: Settings, c
     <div class="modal-card modal-wide" role="dialog" aria-modal="true">
       <div class="modal-header">
         <span>${escapeHtml(articles[idx].feedTitle)}</span>
-        <button type="button" class="btn" data-close-modal="1">Close</button>
+        <button type="button" class="btn" data-close-modal="1">${th("Close")}</button>
       </div>
       <div class="modal-body">
         ${renderSingleArticleMarkup(articles[idx], idx + 1, settings)}

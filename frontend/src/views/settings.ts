@@ -1,3 +1,4 @@
+import { th } from '../i18n';
 import type { Settings } from '../types';
 import { escapeHtml } from '../format';
 
@@ -26,7 +27,7 @@ const FONT_FAMILIES = [
 
 const WIDTH_OPTIONS = ['default', '700px', '800px', '900px', '950px', '1100px', '1280px', '100%'];
 
-export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: SettingsCallbacks): void {
+export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: SettingsCallbacks, languages: {code: string; name: string}[] = []): void {
   const numOpts = (vals: number[], current: number) =>
     vals.map((v) => `<option value="${v}" ${v === current ? 'selected' : ''}>${v}</option>`).join('');
 
@@ -44,131 +45,131 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
     <div class="page-scroll">
       <div class="page-inner">
         <section class="settings-group">
-          <h2 class="section-heading">Subscriptions, Rules &amp; Local Storage</h2>
+          <h2 class="section-heading">${th("Subscriptions, Rules & Local Storage")}</h2>
           <div class="settings-row">
-            <div class="settings-label">Subscriptions</div>
+            <div class="settings-label">${th("Subscriptions")}</div>
             <div class="settings-controls">
-              <button type="button" class="btn btn-wide" id="btn-import-opml">Import OPML Subscriptions</button>
-              <button type="button" class="btn btn-wide" id="btn-export-opml">Export OPML Subscriptions</button>
-              <button type="button" class="btn btn-wide" id="btn-delete-feeds">Clear All Feeds &amp; Folders</button>
+              <button type="button" class="btn btn-wide" id="btn-import-opml">${th("Import OPML Subscriptions")}</button>
+              <button type="button" class="btn btn-wide" id="btn-export-opml">${th("Export OPML Subscriptions")}</button>
+              <button type="button" class="btn btn-wide" id="btn-delete-feeds">${th("Clear All Feeds & Folders")}</button>
             </div>
           </div>
           <div class="settings-row">
-            <div class="settings-label">Automation Rules</div>
+            <div class="settings-label">${th("Automation Rules")}</div>
             <div class="settings-controls">
-              <button type="button" class="btn btn-wide" id="btn-import-rules">Import Rules (JSON)</button>
-              <button type="button" class="btn btn-wide" id="btn-export-rules">Export Rules (JSON)</button>
-              <button type="button" class="btn btn-wide" id="btn-delete-rules">Clear All Rules</button>
+              <button type="button" class="btn btn-wide" id="btn-import-rules">${th("Import Rules (JSON)")}</button>
+              <button type="button" class="btn btn-wide" id="btn-export-rules">${th("Export Rules (JSON)")}</button>
+              <button type="button" class="btn btn-wide" id="btn-delete-rules">${th("Clear All Rules")}</button>
             </div>
           </div>
           <div class="settings-row">
-            <div class="settings-label">Bookmarks &amp; Local Reset</div>
+            <div class="settings-label">${th("Bookmarks & Local Reset")}</div>
             <div class="settings-controls">
-              <button type="button" class="btn btn-wide" id="btn-import-firefox">Import Browser Bookmarks (HTML)</button>
-              <button type="button" class="btn" id="btn-backup-now">Save Database Snapshot</button>
-              <button type="button" class="btn btn-danger" id="btn-erase-all">Erase All Local Data</button>
+              <button type="button" class="btn btn-wide" id="btn-import-firefox">${th("Import Browser Bookmarks (HTML)")}</button>
+              <button type="button" class="btn" id="btn-backup-now">${th("Save Database Snapshot")}</button>
+              <button type="button" class="btn btn-danger" id="btn-erase-all">${th("Erase All Local Data")}</button>
             </div>
           </div>
           <div class="settings-row">
             <div></div>
             <div class="settings-note">
-              "Erase All Local Data" clears SQLite subscriptions/articles/settings, cached images, backups, and local logs (useful before sharing a device or USB drive; OS flash blocks are not forensically zeroized).
+              ${th("Erase clears the database, cached images, backups and logs. Exported copies remain outside this app; deletion does not guarantee forensic erasure.")}
             </div>
           </div>
         </section>
 
         <section class="settings-group">
-          <h2 class="section-heading">Reader Preferences</h2>
+          <h2 class="section-heading">${th("Reader Preferences")}</h2>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-theme">Color theme</label>
+            <label class="settings-label" for="set-theme">${th("Color theme")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-theme">
-                <option value="light" ${cfg.theme === 'light' ? 'selected' : ''}>Light</option>
-                <option value="dark" ${cfg.theme === 'dark' ? 'selected' : ''}>Dark</option>
+                <option value="light" ${cfg.theme === 'light' ? 'selected' : ''}>${th("Light")}</option>
+                <option value="dark" ${cfg.theme === 'dark' ? 'selected' : ''}>${th("Dark")}</option>
               </select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-locale">Interface language</label>
+            <label class="settings-label" for="set-locale">${th("Interface language")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-locale">
-                <option value="en_US" ${cfg.locale === 'en_US' ? 'selected' : ''}>English (en_US)</option>
-                <option value="custom" ${cfg.locale === 'custom' ? 'selected' : ''}>Custom Imported Locale</option>
+                ${languages.map(l => `<option value="${escapeHtml(l.code)}" ${cfg.locale === l.code ? 'selected' : ''}>${escapeHtml(l.name)}</option>`).join('')}
+                <option value="custom" ${cfg.locale === 'custom' ? 'selected' : ''}>${th("Custom Imported Locale")}</option>
               </select>
-              <button type="button" class="btn" id="btn-import-locale">Load Locale File</button>
-              <button type="button" class="btn" id="btn-locale-template">Download Locale Template</button>
+              <button type="button" class="btn" id="btn-import-locale">${th("Load Locale File")}</button>
+              <button type="button" class="btn" id="btn-locale-template">${th("Download Locale Template")}</button>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-timeout">Request timeout per feed</label>
+            <label class="settings-label" for="set-timeout">${th("Request timeout per feed")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-timeout">${numOpts([10, 15, 20, 25, 30, 45, 60], cfg.feedTimeoutSeconds)}</select>
-              <span>seconds</span>
+              <span>${th("seconds")}</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-interval">Background refresh interval</label>
+            <label class="settings-label" for="set-interval">${th("Background refresh interval")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-interval">${numOpts([5, 10, 15, 30, 60, 120, 240], cfg.scanIntervalMinutes)}</select>
-              <span>minutes</span>
+              <span>${th("minutes")}</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-threads">Concurrent sync workers</label>
+            <label class="settings-label" for="set-threads">${th("Concurrent sync workers")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-threads">${numOpts([1, 2, 4, 6, 8, 12], cfg.feedUpdateThreads)}</select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-maxentries">Saved articles per feed</label>
+            <label class="settings-label" for="set-maxentries">${th("Saved articles per feed")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-maxentries">${numOpts([20, 50, 100, 250, 500, 1000], cfg.maxEntriesPerFeed)}</select>
-              <span class="settings-note">Starred articles are always preserved.</span>
+              <span class="settings-note">${th("Starred articles are always preserved.")}</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-inactive">Flag feeds as inactive after</label>
+            <label class="settings-label" for="set-inactive">${th("Flag feeds as inactive after")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-inactive">${numOpts([30, 60, 90, 180, 365], cfg.inactiveFeedDays)}</select>
-              <span>days</span>
+              <span>${th("days")}</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-datefmt">Timestamp format</label>
+            <label class="settings-label" for="set-datefmt">${th("Timestamp format")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-datefmt">
-                <option value="full" ${cfg.dateFormat === 'full' ? 'selected' : ''}>Fri Nov 27 2026 12:12:56</option>
-                <option value="iso" ${cfg.dateFormat === 'iso' ? 'selected' : ''}>2026-11-27 12:12:56 (ISO)</option>
-                <option value="us" ${cfg.dateFormat === 'us' ? 'selected' : ''}>11/27/2026 12:12:56 (US)</option>
-                <option value="eu" ${cfg.dateFormat === 'eu' ? 'selected' : ''}>27.11.2026 12:12:56 (EU)</option>
+                <option value="full" ${cfg.dateFormat === 'full' ? 'selected' : ''}>${th("Fri Nov 27 2026 12:12:56")}</option>
+                <option value="iso" ${cfg.dateFormat === 'iso' ? 'selected' : ''}>${th("2026-11-27 12:12:56 (ISO)")}</option>
+                <option value="us" ${cfg.dateFormat === 'us' ? 'selected' : ''}>${th("11/27/2026 12:12:56 (US)")}</option>
+                <option value="eu" ${cfg.dateFormat === 'eu' ? 'selected' : ''}>${th("27.11.2026 12:12:56 (EU)")}</option>
               </select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-title-size">Headline scale</label>
+            <label class="settings-label" for="set-title-size">${th("Headline scale")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-title-size">${pctOpts([85, 90, 100, 110, 120, 135, 150], cfg.articleTitleFontSize)}</select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-body-size">Reading text scale</label>
+            <label class="settings-label" for="set-body-size">${th("Reading text scale")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-body-size">${pctOpts([85, 95, 100, 110, 120, 135, 150], cfg.articleBodyFontSize)}</select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-line-height">Reading line spacing</label>
+            <label class="settings-label" for="set-line-height">${th("Reading line spacing")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-line-height">
                 ${[1.25, 1.35, 1.45, 1.6, 1.75, 1.9]
@@ -182,7 +183,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-font-family">Reading typeface</label>
+            <label class="settings-label" for="set-font-family">${th("Reading typeface")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-font-family" style="max-width:520px">
                 ${FONT_FAMILIES.map((ff) => `<option value="${escapeHtml(ff)}" ${ff === cfg.articleFontFamily ? 'selected' : ''}>${escapeHtml(ff)}</option>`).join('')}
@@ -191,14 +192,14 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
           </div>
 
           <div class="settings-row">
-            <div class="settings-label">Reading column width</div>
+            <div class="settings-label">${th("Reading column width")}</div>
             <div class="settings-controls">
               ${['1', '2', '3', '4', '5', '6'].map(widthSelect).join('')}
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-card-height">Grid card height</label>
+            <label class="settings-label" for="set-card-height">${th("Grid card height")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-card-height">
                 ${[320, 380, 450, 520, 600].map((h) => `<option value="${h}" ${h === cfg.articleCardHeight ? 'selected' : ''}>${h} px</option>`).join('')}
@@ -207,42 +208,42 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-mark-read">Auto-mark read behavior</label>
+            <label class="settings-label" for="set-mark-read">${th("Auto-mark read behavior")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-mark-read">
-                <option value="auto_view" ${cfg.markReadMode === 'auto_view' ? 'selected' : ''}>When an article is opened</option>
-                <option value="auto_title" ${cfg.markReadMode === 'auto_title' ? 'selected' : ''}>When listed or opened</option>
-                <option value="manual" ${cfg.markReadMode === 'manual' ? 'selected' : ''}>Manual toggle only</option>
+                <option value="auto_view" ${cfg.markReadMode === 'auto_view' ? 'selected' : ''}>${th("When an article is opened")}</option>
+                <option value="auto_title" ${cfg.markReadMode === 'auto_title' ? 'selected' : ''}>${th("When listed or opened")}</option>
+                <option value="manual" ${cfg.markReadMode === 'manual' ? 'selected' : ''}>${th("Manual toggle only")}</option>
               </select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-confirm-read">Prompt before marking all read</label>
+            <label class="settings-label" for="set-confirm-read">${th("Prompt before marking all read")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-confirm-read">
-                <option value="all_items" ${cfg.confirmMarkRead === 'all_items' ? 'selected' : ''}>Only in All Items view</option>
-                <option value="always" ${cfg.confirmMarkRead === 'always' ? 'selected' : ''}>Always ask</option>
-                <option value="never" ${cfg.confirmMarkRead === 'never' ? 'selected' : ''}>Never ask</option>
+                <option value="all_items" ${cfg.confirmMarkRead === 'all_items' ? 'selected' : ''}>${th("Only in All Items view")}</option>
+                <option value="always" ${cfg.confirmMarkRead === 'always' ? 'selected' : ''}>${th("Always ask")}</option>
+                <option value="never" ${cfg.confirmMarkRead === 'never' ? 'selected' : ''}>${th("Never ask")}</option>
               </select>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="set-favicon-provider">Site icon source</label>
+            <label class="settings-label" for="set-favicon-provider">${th("Site icon source")}</label>
             <div class="settings-controls">
               <select class="form-select" id="set-favicon-provider">
-                <option value="direct" ${cfg.faviconProvider === 'direct' ? 'selected' : ''}>Direct from feed / site (most private)</option>
-                <option value="duckduckgo" ${cfg.faviconProvider === 'duckduckgo' ? 'selected' : ''}>DuckDuckGo (sends subscribed domains to DuckDuckGo)</option>
-                <option value="google" ${cfg.faviconProvider === 'google' ? 'selected' : ''}>Google (sends subscribed domains to Google)</option>
-                <option value="none" ${cfg.faviconProvider === 'none' ? 'selected' : ''}>Disabled</option>
+                <option value="direct" ${cfg.faviconProvider === 'direct' ? 'selected' : ''}>${th("Direct from feed / site (most private)")}</option>
+                <option value="duckduckgo" ${cfg.faviconProvider === 'duckduckgo' ? 'selected' : ''}>${th("DuckDuckGo (sends subscribed domains to DuckDuckGo)")}</option>
+                <option value="google" ${cfg.faviconProvider === 'google' ? 'selected' : ''}>${th("Google (sends subscribed domains to Google)")}</option>
+                <option value="none" ${cfg.faviconProvider === 'none' ? 'selected' : ''}>${th("Disabled")}</option>
               </select>
-              <span class="settings-note">Direct fetches only from sites you subscribe to. Third-party providers receive subscribed hostnames.</span>
+              <span class="settings-note">${th("Direct fetches only from sites you subscribe to. Third-party providers receive subscribed hostnames.")}</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <div class="settings-label">Quick-tag hotkeys</div>
+            <div class="settings-label">${th("Quick-tag hotkeys")}</div>
             <div class="settings-controls">
               ${[0, 1, 2, 3, 4]
                 .map(
@@ -254,7 +255,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
           </div>
 
           <div class="settings-row">
-            <div class="settings-label">Strip HTML elements</div>
+            <div class="settings-label">${th("Strip HTML elements")}</div>
             <div class="settings-controls">
               <label><input type="checkbox" checked disabled /> script</label>
               <label><input type="checkbox" checked disabled /> object</label>
@@ -265,11 +266,11 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="chk-cache-images">Cache article images locally for offline reading</label>
+            <label class="settings-label" for="chk-cache-images">${th("Cache article images locally for offline reading")}</label>
             <div class="settings-controls">
               <input type="checkbox" id="chk-cache-images" ${cfg.cacheImagesOffline ? 'checked' : ''} />
-              <label>Cache budget: <select class="form-select" id="set-cache-mb">${numOpts([100, 250, 500, 1000, 2000, 4096], cfg.mediaCacheMaxMb)}</select> MB</label>
-              <button type="button" class="btn" id="btn-prune-cache">Prune Unpinned Cache</button>
+              <label>${th("Cache budget:")} <select class="form-select" id="set-cache-mb">${numOpts([100, 250, 500, 1000, 2000, 4096], cfg.mediaCacheMaxMb)}</select> MB</label>
+              <button type="button" class="btn" id="btn-prune-cache">${th("Prune Unpinned Cache")}</button>
             </div>
           </div>
 
@@ -377,10 +378,10 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
 function checkboxRow(id: string, label: string, checked: boolean, note?: string): string {
   return `
     <div class="settings-row">
-      <label class="settings-label" for="${id}">${escapeHtml(label)}</label>
+      <label class="settings-label" for="${id}">${th(label)}</label>
       <div class="settings-controls">
         <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} />
-        ${note ? `<span class="settings-note">${escapeHtml(note)}</span>` : ''}
+        ${note ? `<span class="settings-note">${th(note)}</span>` : ''}
       </div>
     </div>
   `;

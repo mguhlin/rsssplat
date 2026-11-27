@@ -149,6 +149,7 @@ export interface WorkspaceSnapshot {
   rules: Rule[];
   settings: Settings;
   customLocale: Record<string, string> | null;
+  languages: {code: string; name: string; direction: string}[];
   allUnread: number;
   starredCount: number;
 }

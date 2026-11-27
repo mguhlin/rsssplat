@@ -1,3 +1,4 @@
+import { th } from '../i18n';
 import type { DashboardStats, Settings, Tag } from '../types';
 import { escapeHtml, faviconMarkup, formatArticleDate, formatBytes } from '../format';
 import { icons } from '../icons';
@@ -19,9 +20,9 @@ export function renderTagsView(
   const shortcuts = settings.tagShortcuts || ['', '', '', '', ''];
   const rows =
     tags.length === 0
-      ? `<div class="card-panel" style="color:var(--text-muted)">No tags yet. Add tags inside any article header, configure Alt+1..Alt+5 shortcuts in Settings, or apply tags automatically using Rules.</div>`
+      ? `<div class="card-panel" style="color:var(--text-muted)">${th("No tags yet. Add tags inside any article header, configure Alt+1..Alt+5 shortcuts in Settings, or apply tags automatically using Rules.")}</div>`
       : `<table class="data-table">
-          <thead><tr><th>Tag</th><th>Articles</th><th>Shortcut</th><th></th></tr></thead>
+          <thead><tr><th>${th("Tag")}</th><th>${th("Articles")}</th><th>${th("Shortcut")}</th><th></th></tr></thead>
           <tbody>
             ${tags
               .map((t) => {
@@ -31,7 +32,7 @@ export function renderTagsView(
                     <td><button type="button" class="reader-title-link" style="font-size:13px" data-open-tag="${escapeHtml(t.name)}">${escapeHtml(t.name)}</button></td>
                     <td>${t.count}</td>
                     <td>${sIdx >= 0 ? `Alt+${sIdx + 1}` : '—'}</td>
-                    <td style="text-align:right"><button type="button" class="btn btn-danger" data-del-tag="${t.id}">Delete</button></td>
+                    <td style="text-align:right"><button type="button" class="btn btn-danger" data-del-tag="${t.id}">${th("Delete")}</button></td>
                   </tr>
                 `;
               })
@@ -42,7 +43,7 @@ export function renderTagsView(
   container.innerHTML = `
     <div class="page-scroll">
       <div class="page-inner">
-        <h2 class="section-heading">Tags</h2>
+        <h2 class="section-heading">${th("Tags")}</h2>
         ${rows}
       </div>
     </div>
@@ -65,7 +66,7 @@ export function renderStatsView(
   const maxDay = Math.max(1, ...stats.dailyVolume.map((d) => d.count));
   const bars =
     stats.dailyVolume.length === 0
-      ? `<div class="settings-note">No article activity in the last 14 days.</div>`
+      ? `<div class="settings-note">${th("No article activity in the last 14 days.")}</div>`
       : `<div class="bar-chart">
           ${stats.dailyVolume
             .map((b) => {
@@ -83,14 +84,14 @@ export function renderStatsView(
 
   const feedTable = (list: DashboardStats['topFeeds'], showError = false) =>
     list.length === 0
-      ? `<div class="settings-note">None.</div>`
+      ? `<div class="settings-note">${th("None.")}</div>`
       : `<table class="data-table">
           <thead>
             <tr>
-              <th>Feed</th>
-              <th>Articles</th>
-              <th>Unread</th>
-              <th>Starred</th>
+              <th>${th("Feed")}</th>
+              <th>${th("Articles")}</th>
+              <th>${th("Unread")}</th>
+              <th>${th("Starred")}</th>
               <th>${showError ? 'Last Error' : 'Latest Article'}</th>
             </tr>
           </thead>
@@ -128,27 +129,27 @@ export function renderStatsView(
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
           <h2 class="section-heading" style="margin:0;border:none;padding:0;">Statistics &amp; Portable Storage</h2>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn" id="stats-prune-btn">Prune Unpinned Media Cache</button>
-            <button type="button" class="btn" id="stats-backup-btn">Create Backup Snapshot</button>
+            <button type="button" class="btn" id="stats-prune-btn">${th("Prune Unpinned Media Cache")}</button>
+            <button type="button" class="btn" id="stats-backup-btn">${th("Create Backup Snapshot")}</button>
           </div>
         </div>
 
         <div class="stats-grid">
-          <div class="stat-tile"><div class="stat-value">${stats.totalFeeds}</div><div class="stat-label">Subscribed Feeds</div></div>
-          <div class="stat-tile"><div class="stat-value">${stats.totalArticles}</div><div class="stat-label">Saved Articles</div></div>
-          <div class="stat-tile"><div class="stat-value">${stats.unreadArticles}</div><div class="stat-label">Unread</div></div>
-          <div class="stat-tile"><div class="stat-value">${stats.starredArticles}</div><div class="stat-label">Starred</div></div>
-          <div class="stat-tile"><div class="stat-value">${formatBytes(stats.databaseBytes)}</div><div class="stat-label">SQLite DB Size</div></div>
+          <div class="stat-tile"><div class="stat-value">${stats.totalFeeds}</div><div class="stat-label">${th("Subscribed Feeds")}</div></div>
+          <div class="stat-tile"><div class="stat-value">${stats.totalArticles}</div><div class="stat-label">${th("Saved Articles")}</div></div>
+          <div class="stat-tile"><div class="stat-value">${stats.unreadArticles}</div><div class="stat-label">${th("Unread")}</div></div>
+          <div class="stat-tile"><div class="stat-value">${stats.starredArticles}</div><div class="stat-label">${th("Starred")}</div></div>
+          <div class="stat-tile"><div class="stat-value">${formatBytes(stats.databaseBytes)}</div><div class="stat-label">${th("SQLite DB Size")}</div></div>
           <div class="stat-tile"><div class="stat-value">${formatBytes(stats.mediaCacheBytes)}</div><div class="stat-label">Offline Media (${stats.mediaFileCount} files)</div></div>
         </div>
 
         <div class="card-panel">
-          <div style="font-weight:600;margin-bottom:6px;">Articles Published (Last 14 Days)</div>
+          <div style="font-weight:600;margin-bottom:6px;">${th("Articles Published (Last 14 Days)")}</div>
           ${bars}
         </div>
 
         <div class="card-panel">
-          <div style="font-weight:600;margin-bottom:8px;">Most Active Feeds</div>
+          <div style="font-weight:600;margin-bottom:8px;">${th("Most Active Feeds")}</div>
           ${feedTable(stats.topFeeds)}
         </div>
 

@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "katex": "^0.16.21"
+    "katex": "0.18.2"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

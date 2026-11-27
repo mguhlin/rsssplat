@@ -7,3 +7,8 @@
 rsssplat
 rsssplat-*
 .DS_Store
+
+/android/build/
+
+__pycache__/
+*.pyc

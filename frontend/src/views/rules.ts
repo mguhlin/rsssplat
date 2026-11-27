@@ -1,3 +1,4 @@
+import { th } from '../i18n';
 import type { Feed, Folder, Rule, RuleAction, RuleCondition } from '../types';
 import { escapeHtml } from '../format';
 import { mountAccessibleModal } from '../modal';
@@ -19,7 +20,7 @@ export function renderRulesView(
 ): void {
   const rows =
     rules.length === 0
-      ? `<div class="card-panel" style="color:var(--text-muted)">No rules configured yet. Create a rule to automatically tag, star, mark read, hide, or alert on matching articles.</div>`
+      ? `<div class="card-panel" style="color:var(--text-muted)">${th("No rules configured yet. Create a rule to automatically tag, star, mark read, hide, or alert on matching articles.")}</div>`
       : rules
           .map(
             (r) => `
@@ -31,15 +32,15 @@ export function renderRulesView(
                 <span class="settings-note">(${r.matchMode === 'any' ? 'Match ANY' : 'Match ALL'})</span>
               </div>
               <div class="settings-note" style="margin-top:6px;">
-                <strong>If:</strong> ${r.conditions.map((c) => `${escapeHtml(c.field)} ${escapeHtml(c.operator)} "${escapeHtml(c.value)}"`).join(r.matchMode === 'any' ? ' OR ' : ' AND ')}
+                <strong>${th("If:")}</strong> ${r.conditions.map((c) => `${escapeHtml(c.field)} ${escapeHtml(c.operator)} "${escapeHtml(c.value)}"`).join(r.matchMode === 'any' ? ' OR ' : ' AND ')}
               </div>
               <div class="settings-note" style="margin-top:3px;">
-                <strong>Then:</strong> ${r.actions.map((a) => `${escapeHtml(a.type)}${a.value ? ` (${escapeHtml(a.value)})` : ''}`).join(', ')}
+                <strong>${th("Then:")}</strong> ${r.actions.map((a) => `${escapeHtml(a.type)}${a.value ? ` (${escapeHtml(a.value)})` : ''}`).join(', ')}
               </div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button type="button" class="btn" data-edit-rule="${r.id}">Edit</button>
-              <button type="button" class="btn btn-danger" data-del-rule="${r.id}">Delete</button>
+              <button type="button" class="btn" data-edit-rule="${r.id}">${th("Edit")}</button>
+              <button type="button" class="btn btn-danger" data-del-rule="${r.id}">${th("Delete")}</button>
             </div>
           </div>
         `,
@@ -50,12 +51,12 @@ export function renderRulesView(
     <div class="page-scroll">
       <div class="page-inner">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-          <h2 class="section-heading" style="margin:0;border:none;padding:0;">Rules</h2>
+          <h2 class="section-heading" style="margin:0;border:none;padding:0;">${th("Rules")}</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btn-new-rule">+ Add Rule</button>
-            <button type="button" class="btn" id="btn-run-rules">Run Rules on Existing Articles</button>
-            <button type="button" class="btn" id="btn-rules-import">Import JSON</button>
-            <button type="button" class="btn" id="btn-rules-export">Export JSON</button>
+            <button type="button" class="btn btn-primary" id="btn-new-rule">${th("+ Add Rule")}</button>
+            <button type="button" class="btn" id="btn-run-rules">${th("Run Rules on Existing Articles")}</button>
+            <button type="button" class="btn" id="btn-rules-import">${th("Import JSON")}</button>
+            <button type="button" class="btn" id="btn-rules-export">${th("Export JSON")}</button>
           </div>
         </div>
         ${rows}
@@ -140,7 +141,7 @@ function openRuleEditor(
               ? `<select class="form-select" style="flex:1" data-cval="${idx}">
                   ${folders.map((fl) => `<option value="${fl.id}" ${String(fl.id) === c.value ? 'selected' : ''}>${escapeHtml(fl.name)}</option>`).join('')}
                 </select>`
-              : `<input type="text" class="form-input-boxed" style="flex:1" data-cval="${idx}" value="${escapeHtml(c.value)}" placeholder="Match text or regex" />`
+              : `<input type="text" class="form-input-boxed" style="flex:1" data-cval="${idx}" value="${escapeHtml(c.value)}" placeholder="${th("Match text or regex")}" />`
         }
         ${draft.conditions.length > 1 ? `<button type="button" class="btn" data-rm-cond="${idx}">&times;</button>` : ''}
       </div>
@@ -159,8 +160,8 @@ function openRuleEditor(
         </select>
         ${
           a.type === 'add_tag'
-            ? `<input type="text" class="form-input-boxed" style="flex:1" data-aval="${idx}" value="${escapeHtml(a.value)}" placeholder="Tag name" />`
-            : `<span class="settings-note" style="flex:1">Applies automatically when matched</span>`
+            ? `<input type="text" class="form-input-boxed" style="flex:1" data-aval="${idx}" value="${escapeHtml(a.value)}" placeholder="${th("Tag name")}" />`
+            : `<span class="settings-note" style="flex:1">${th("Applies automatically when matched")}</span>`
         }
         ${draft.actions.length > 1 ? `<button type="button" class="btn" data-rm-act="${idx}">&times;</button>` : ''}
       </div>
@@ -176,33 +177,33 @@ function openRuleEditor(
         </div>
         <div class="modal-body">
           <div class="field-group">
-            <label for="rule-name">Rule Name</label>
-            <input type="text" id="rule-name" class="form-input-boxed" value="${escapeHtml(draft.name)}" placeholder="e.g. Highlight Education AI Posts" />
+            <label for="rule-name">${th("Rule Name")}</label>
+            <input type="text" id="rule-name" class="form-input-boxed" value="${escapeHtml(draft.name)}" placeholder="${th("e.g. Highlight Education AI Posts")}" />
           </div>
           <div style="display:flex;gap:16px;align-items:center;">
-            <label><input type="checkbox" id="rule-enabled" ${draft.enabled ? 'checked' : ''} /> Enabled</label>
+            <label><input type="checkbox" id="rule-enabled" ${draft.enabled ? 'checked' : ''} /> ${th("Enabled")}</label>
             <label>Match mode:
               <select class="form-select" id="rule-mode">
-                <option value="all" ${draft.matchMode === 'all' ? 'selected' : ''}>Match ALL conditions</option>
-                <option value="any" ${draft.matchMode === 'any' ? 'selected' : ''}>Match ANY condition</option>
+                <option value="all" ${draft.matchMode === 'all' ? 'selected' : ''}>${th("Match ALL conditions")}</option>
+                <option value="any" ${draft.matchMode === 'any' ? 'selected' : ''}>${th("Match ANY condition")}</option>
               </select>
             </label>
           </div>
           <div class="field-group">
-            <label>Conditions</label>
+            <label>${th("Conditions")}</label>
             ${condHtml}
-            <div><button type="button" class="btn" id="btn-add-cond">+ Add Condition</button></div>
+            <div><button type="button" class="btn" id="btn-add-cond">${th("+ Add Condition")}</button></div>
           </div>
           <div class="field-group">
-            <label>Actions</label>
+            <label>${th("Actions")}</label>
             ${actHtml}
-            <div><button type="button" class="btn" id="btn-add-act">+ Add Action</button></div>
+            <div><button type="button" class="btn" id="btn-add-act">${th("+ Add Action")}</button></div>
           </div>
           <div id="rule-err" style="color:var(--danger);font-size:12px;"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" id="rule-cancel">Cancel</button>
-          <button type="button" class="btn btn-primary" id="rule-save">Save Rule</button>
+          <button type="button" class="btn" id="rule-cancel">${th("Cancel")}</button>
+          <button type="button" class="btn btn-primary" id="rule-save">${th("Save Rule")}</button>
         </div>
       </div>
     `;

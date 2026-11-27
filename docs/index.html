@@ -214,7 +214,7 @@
         RSS<span>splat</span>
       </a>
       <nav aria-label="Primary">
-        <a href="#downloads">Downloads</a>
+        <a href="#downloads">Downloads</a><a href="#android">Android</a>
         <a href="#features">Features</a>
         <a href="#usb">Flash-Drive Setup</a>
         <a href="#privacy">Privacy &amp; Security</a>
@@ -245,14 +245,14 @@
         <h1>Read RSS, Atom &amp; RDF feeds off a flash drive — no browser required.</h1>
         <p><strong>RSSsplat</strong> is a clean-room, portable Go desktop feed reader for Linux and Windows. Sync articles, favicons, and embedded images into a single <code>./data/</code> folder and read completely offline.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/tag/v0.1.0">Download Portable v0.1.0</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
           <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
         </div>
       </div>
     </section>
 
     <section id="downloads">
-      <h2>Portable Downloads (v0.1.0 Prerelease)</h2>
+      <h2>Portable Downloads (v0.2.0-preview Prerelease)</h2>
       <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
       <table class="downloads-table">
         <thead>
@@ -266,35 +266,37 @@
         <tbody>
           <tr>
             <td><strong>Linux (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
             <td><code>libgtk-3</code> &amp; <code>libwebkit2gtk-4.1</code></td>
             <td><span class="badge">Tested on Debian 13</span></td>
           </tr>
           <tr>
             <td><strong>Windows (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
             <td>Windows 10/11 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
             <td><strong>Windows (ARM64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
             <td>Windows 11 ARM64 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
             <td><strong>Verification Checksums</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.1.0/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
             <td>SHA-256 digests</td>
             <td><a href="https://github.com/mguhlin/rsssplat/blob/main/RELEASE_EVIDENCE.md">Release Evidence</a></td>
           </tr>
         </tbody>
       </table>
       <div class="notice">
-        <strong>Note on unsigned prereleases:</strong> These v0.1.0 binaries are unsigned open-source builds. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
+        <strong>Note on unsigned prereleases:</strong> Desktop preview binaries are unsigned open-source builds. The Android APK has a preview signature. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
       </div>
     </section>
 
+    <section id="android"><h2>Android preview</h2><p>A native Android reader with saved-text reading, search, read/star state, RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages. It uses its own private database. Desktop images, KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p><p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. The final APK passed VCC artifact checks and installed Android 16 emulator checks, including real OPML provider import/export. Physical phones, TalkBack and minimum-OS testing remain unqualified. This is an evaluation download, not Play Store approval.</p></section>
+    <section id="languages"><h2>Seven small language packs</h2><p>English, Spanish, Vietnamese, Arabic, Chinese, Hindi and Urdu are available in Settings, with RTL layout for Arabic and Urdu. Optional desktop translations are ordinary JSON files in the adjacent <code>languages/</code> folder. Remove unwanted packs while the app is closed; English remains available. Android can remove installed packs, or a source build can include only selected languages. The APK still contains its original compressed assets until rebuilt. Feed text is never translated; some diagnostics use English fallback.</p><p>The portable ZIP includes all desktop executables and language packs. Individual desktop executables work in English without extra packs.</p></section>
     <section id="features">
       <h2>Built for Everyday Reading</h2>
       <div class="grid">
@@ -362,7 +364,7 @@
     <strong>RSSsplat</strong> — MIT License &middot; Created by Miguel Guhlin &middot;
     <a href="https://github.com/mguhlin/rsssplat">Source Repository</a> &middot;
     <a href="https://github.com/mguhlin/rsssplat/blob/main/THIRD_PARTY_NOTICES.md">Third-Party Notices</a> &middot;
-    <a href="https://mguhlin.github.io/vcc">Built with VCC standards</a>
+    <a href="privacy-policy.html">Privacy policy</a> &middot; <a href="https://mguhlin.github.io/vcc">VCC release checks</a>
   </footer>
 </body>
 </html>

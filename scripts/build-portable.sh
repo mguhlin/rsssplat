@@ -8,6 +8,7 @@ echo "==> Building frontend bundle..."
 (cd "${ROOT_DIR}/frontend" && npm run build)
 
 mkdir -p "${OUT_DIR}/data"
+python3 "${ROOT_DIR}/scripts/copy-languages.py" --destination "${OUT_DIR}/languages" --languages "${RSSSPLAT_LANGUAGES-es,vi,ar,zh,hi,ur}"
 cp "${ROOT_DIR}/README.md" "${OUT_DIR}/README.md"
 cp "${ROOT_DIR}/THIRD_PARTY_NOTICES.md" "${OUT_DIR}/THIRD_PARTY_NOTICES.md"
 

@@ -1458,3 +1458,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   gap: 10px;
   font-size: 15px;
 }
+
+/* Shared SplatWorks chrome. Document and reader colors remain independent. */
+.toolbar{border-top:4px solid transparent;border-image:linear-gradient(90deg,#7c3aed 0 32%,#a855f7 32% 52%,#f97316 52% 64%,#ef4444 64% 76%,#6d28d9 76% 88%,#22c55e 88% 96%,#facc15 96%) 1}
+[dir=rtl] .nav-item{ text-align:right }[dir=rtl] .reader-body{ text-align:start }[dir=rtl] .nav-item.nested{padding-left:12px;padding-right:30px}

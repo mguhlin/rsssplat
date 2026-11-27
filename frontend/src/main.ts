@@ -1,3 +1,4 @@
+import { th, setLanguage, t } from './i18n';
 import 'katex/dist/katex.min.css';
 import './styles/app.css';
 
@@ -103,6 +104,7 @@ class RSSsplatApp {
 
   private async reloadWorkspace(alsoReloadArticles: boolean): Promise<void> {
     this.workspace = await api.GetWorkspace();
+    setLanguage(this.workspace.settings.locale === 'custom' || this.workspace.languages.some(l => l.code === this.workspace.settings.locale) ? this.workspace.settings.locale : 'en_US', this.workspace.customLocale);
     this.applySettingsStyles(this.workspace.settings);
     if (alsoReloadArticles && this.page === 'articles') {
       await this.fetchArticles(false);
@@ -171,47 +173,47 @@ class RSSsplatApp {
   private render(): void {
     const cfg = this.workspace.settings;
     const viewButtons = [
-      { id: 1, icon: icons.view1, title: 'View 1: Full Articles Stream' },
-      { id: 2, icon: icons.view2, title: 'View 2: Titles List' },
-      { id: 3, icon: icons.view3, title: 'View 3: 3-Panel Vertical Split' },
-      { id: 4, icon: icons.view4, title: 'View 4: Card Grid' },
-      { id: 5, icon: icons.view5, title: 'View 5: Magazine' },
-      { id: 6, icon: icons.view6, title: 'View 6: Horizontal Split' },
+      { id: 1, icon: icons.view1, title: t("View 1: Full Articles Stream") },
+      { id: 2, icon: icons.view2, title: t("View 2: Titles List") },
+      { id: 3, icon: icons.view3, title: t("View 3: 3-Panel Vertical Split") },
+      { id: 4, icon: icons.view4, title: t("View 4: Card Grid") },
+      { id: 5, icon: icons.view5, title: t("View 5: Magazine") },
+      { id: 6, icon: icons.view6, title: t("View 6: Horizontal Split") },
     ];
 
     this.root.innerHTML = `
-      <header class="toolbar" role="toolbar" aria-label="Main toolbar">
+      <header class="toolbar" role="toolbar" aria-label="${th("Main toolbar")}">
         <div class="toolbar-left">
-          <button type="button" class="icon-btn" id="tb-toggle-sidebar" title="Toggle sidebar" aria-label="Toggle feed sidebar">${icons.menu}</button>
-          <button type="button" class="brand-btn" id="tb-brand-home" title="RSSsplat Home / Welcome" aria-label="RSSsplat Home">
+          <button type="button" class="icon-btn" id="tb-toggle-sidebar" title="${th("Toggle sidebar")}" aria-label="${th("Toggle feed sidebar")}">${icons.menu}</button>
+          <button type="button" class="brand-btn" id="tb-brand-home" title="${th("RSSsplat Home / Welcome")}" aria-label="${th("RSSsplat Home")}">
             ${icons.headerLogo}
             <span class="brand-wordmark">RSS<span class="brand-wordmark-accent">splat</span></span>
           </button>
           <span class="toolbar-sep"></span>
           <button type="button" class="icon-btn ${this.syncing ? 'spinning' : ''}" id="tb-refresh" title="${this.syncing ? 'Syncing… click to cancel' : 'Refresh feeds (r)'}" aria-label="${this.syncing ? 'Cancel feed sync' : 'Refresh feeds'}">${icons.refresh}</button>
-          <button type="button" class="icon-btn" id="tb-add-feed" title="Add a new Feed" aria-label="Add a new Feed">${icons.addFeed}</button>
-          <button type="button" class="icon-btn" id="tb-add-folder" title="Add a new Folder" aria-label="Add a new Folder">${icons.addFolder}</button>
-          <button type="button" class="icon-btn" id="tb-mark-read" title="Mark current view as read" aria-label="Mark current view as read">${icons.markRead}</button>
+          <button type="button" class="icon-btn" id="tb-add-feed" title="${th("Add a new Feed")}" aria-label="${th("Add a new Feed")}">${icons.addFeed}</button>
+          <button type="button" class="icon-btn" id="tb-add-folder" title="${th("Add a new Folder")}" aria-label="${th("Add a new Folder")}">${icons.addFolder}</button>
+          <button type="button" class="icon-btn" id="tb-mark-read" title="${th("Mark current view as read")}" aria-label="${th("Mark current view as read")}">${icons.markRead}</button>
         </div>
 
         <div class="toolbar-center">
-          <input type="search" id="tb-search" class="search-input" placeholder="Search offline articles… (/)" value="${escapeHtml(this.query.search)}" aria-label="Search articles" />
+          <input type="search" id="tb-search" class="search-input" placeholder="${th("Search offline articles… (/)")}" value="${escapeHtml(this.query.search)}" aria-label="${th("Search articles")}" />
         </div>
 
         <div class="toolbar-right">
-          <select id="tb-sort" class="toolbar-select" aria-label="Sort articles">
-            <option value="newest" ${this.query.sort === 'newest' ? 'selected' : ''}>Sort by newest</option>
-            <option value="oldest" ${this.query.sort === 'oldest' ? 'selected' : ''}>Sort by oldest</option>
+          <select id="tb-sort" class="toolbar-select" aria-label="${th("Sort articles")}">
+            <option value="newest" ${this.query.sort === 'newest' ? 'selected' : ''}>${th("Sort by newest")}</option>
+            <option value="oldest" ${this.query.sort === 'oldest' ? 'selected' : ''}>${th("Sort by oldest")}</option>
           </select>
-          <select id="tb-age" class="toolbar-select" aria-label="Article max age">
-            <option value="0" ${this.query.maxAgeDays === 0 ? 'selected' : ''}>Article max age unlimited</option>
-            <option value="1" ${this.query.maxAgeDays === 1 ? 'selected' : ''}>Max age: 1 day</option>
-            <option value="3" ${this.query.maxAgeDays === 3 ? 'selected' : ''}>Max age: 3 days</option>
-            <option value="7" ${this.query.maxAgeDays === 7 ? 'selected' : ''}>Max age: 7 days</option>
-            <option value="30" ${this.query.maxAgeDays === 30 ? 'selected' : ''}>Max age: 30 days</option>
-            <option value="90" ${this.query.maxAgeDays === 90 ? 'selected' : ''}>Max age: 90 days</option>
+          <select id="tb-age" class="toolbar-select" aria-label="${th("Article max age")}">
+            <option value="0" ${this.query.maxAgeDays === 0 ? 'selected' : ''}>${th("Article max age unlimited")}</option>
+            <option value="1" ${this.query.maxAgeDays === 1 ? 'selected' : ''}>${th("Max age: 1 day")}</option>
+            <option value="3" ${this.query.maxAgeDays === 3 ? 'selected' : ''}>${th("Max age: 3 days")}</option>
+            <option value="7" ${this.query.maxAgeDays === 7 ? 'selected' : ''}>${th("Max age: 7 days")}</option>
+            <option value="30" ${this.query.maxAgeDays === 30 ? 'selected' : ''}>${th("Max age: 30 days")}</option>
+            <option value="90" ${this.query.maxAgeDays === 90 ? 'selected' : ''}>${th("Max age: 90 days")}</option>
           </select>
-          <button type="button" class="icon-btn ${this.query.starredOnly ? 'active' : ''}" id="tb-star-filter" title="Filter starred articles only" aria-label="Filter starred articles only" aria-pressed="${this.query.starredOnly}">
+          <button type="button" class="icon-btn ${this.query.starredOnly ? 'active' : ''}" id="tb-star-filter" title="${th("Filter starred articles only")}" aria-label="${th("Filter starred articles only")}" aria-pressed="${this.query.starredOnly}">
             ${this.query.starredOnly ? icons.starFilled : icons.starOutline}
           </button>
           <span class="toolbar-sep"></span>
@@ -222,18 +224,18 @@ class RSSsplatApp {
             )
             .join('')}
           <span class="toolbar-sep"></span>
-          <button type="button" class="icon-btn" id="tb-help" title="Help &amp; Shortcuts" aria-label="Help and Keyboard Shortcuts">${icons.help}</button>
-          <button type="button" class="icon-btn ${this.page === 'settings' ? 'active' : ''}" id="tb-settings" title="Settings" aria-label="Settings" aria-pressed="${this.page === 'settings'}">${icons.settings}</button>
+          <button type="button" class="icon-btn" id="tb-help" title="${th("Help & Shortcuts")}" aria-label="${th("Help and Keyboard Shortcuts")}">${icons.help}</button>
+          <button type="button" class="icon-btn ${this.page === 'settings' ? 'active' : ''}" id="tb-settings" title="${th("Settings")}" aria-label="${th("Settings")}" aria-pressed="${this.page === 'settings'}">${icons.settings}</button>
         </div>
       </header>
 
       <div id="sync-bar" class="sync-bar ${this.syncing ? '' : 'hidden'}">
         <span id="sync-bar-text">${this.syncProgress ? `Syncing (${this.syncProgress.completed}/${this.syncProgress.total}): ${escapeHtml(this.syncProgress.currentFeed)}` : 'Syncing feeds…'}</span>
-        <button type="button" class="btn" id="btn-cancel-sync" style="padding:2px 10px;">Cancel</button>
+        <button type="button" class="btn" id="btn-cancel-sync" style="padding:2px 10px;">${th("Cancel")}</button>
       </div>
 
       <div class="workspace-body">
-        <aside class="sidebar ${this.sidebarCollapsed ? 'collapsed' : ''}" aria-label="Feed Navigator">
+        <aside class="sidebar ${this.sidebarCollapsed ? 'collapsed' : ''}" aria-label="${th("Feed Navigator")}">
           ${this.renderSidebarHtml(cfg)}
         </aside>
         <main class="main-pane" id="main-pane"></main>
@@ -299,27 +301,27 @@ class RSSsplatApp {
       <nav class="nav-section">
         <button type="button" class="nav-item ${isActiveScope('all') ? 'active' : ''}" data-nav-smart="all">
           ${icons.allItems}
-          <span class="nav-label">All Items</span>
+          <span class="nav-label">${th("All Items")}</span>
           ${this.workspace.allUnread > 0 ? `<span class="nav-count">${this.workspace.allUnread}</span>` : ''}
         </button>
         <button type="button" class="nav-item ${isActiveScope('starred') ? 'active' : ''}" data-nav-smart="starred">
           ${icons.starOutline}
-          <span class="nav-label">Starred Items</span>
+          <span class="nav-label">${th("Starred Items")}</span>
           ${this.workspace.starredCount > 0 ? `<span class="nav-count">${this.workspace.starredCount}</span>` : ''}
         </button>
         <button type="button" class="nav-item ${this.page === 'rules' ? 'active' : ''}" data-nav-smart="rules">
           ${icons.rules}
-          <span class="nav-label">Rules</span>
+          <span class="nav-label">${th("Rules")}</span>
           ${this.workspace.rules.length > 0 ? `<span class="nav-count">${this.workspace.rules.length}</span>` : ''}
         </button>
         <button type="button" class="nav-item ${this.page === 'tags' ? 'active' : ''}" data-nav-smart="tags">
           ${icons.tags}
-          <span class="nav-label">Tags</span>
+          <span class="nav-label">${th("Tags")}</span>
           ${this.workspace.tags.length > 0 ? `<span class="nav-count">${this.workspace.tags.length}</span>` : ''}
         </button>
         <button type="button" class="nav-item ${this.page === 'stats' ? 'active' : ''}" data-nav-smart="stats">
           ${icons.stats}
-          <span class="nav-label">Statistics</span>
+          <span class="nav-label">${th("Statistics")}</span>
         </button>
       </nav>
 
@@ -409,10 +411,9 @@ class RSSsplatApp {
       renderSettingsView(container, this.workspace.settings, {
         onSaveSettings: (next) =>
           this.runSafe('Save settings', async () => {
-            this.workspace.settings = await api.SaveSettings(next);
-            this.applySettingsStyles(this.workspace.settings);
+            await api.SaveSettings(next);
+            await this.reloadWorkspace(false);
             this.toast('Settings saved.');
-            this.render();
           }),
         onImportOPML: () => this.handleImportOPML(),
         onExportOPML: () =>
@@ -503,7 +504,7 @@ class RSSsplatApp {
             await this.reloadWorkspace(false);
             this.showFirstRunSplash();
           }),
-      });
+      }, this.workspace.languages);
       return;
     }
 
@@ -899,17 +900,17 @@ class RSSsplatApp {
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-header"><span>Add a new Folder</span><button type="button" class="btn" data-x="1">&times;</button></div>
+        <div class="modal-header"><span>${th("Add a new Folder")}</span><button type="button" class="btn" data-x="1">&times;</button></div>
         <div class="modal-body">
           <div class="field-group">
-            <label for="fld-name">Folder Name</label>
-            <input type="text" id="fld-name" class="form-input-boxed" placeholder="e.g. EdTech, Security, News" />
+            <label for="fld-name">${th("Folder Name")}</label>
+            <input type="text" id="fld-name" class="form-input-boxed" placeholder="${th("e.g. EdTech, Security, News")}" />
           </div>
           <div id="fld-err" style="color:var(--danger);font-size:12px;"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" data-x="1">Cancel</button>
-          <button type="button" class="btn btn-primary" id="fld-ok">Create Folder</button>
+          <button type="button" class="btn" data-x="1">${th("Cancel")}</button>
+          <button type="button" class="btn btn-primary" id="fld-ok">${th("Create Folder")}</button>
         </div>
       </div>
     `;
@@ -937,17 +938,17 @@ class RSSsplatApp {
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rnf-title">
-        <div class="modal-header"><span id="rnf-title">Rename Folder</span><button type="button" class="btn" data-x="1" aria-label="Close">&times;</button></div>
+        <div class="modal-header"><span id="rnf-title">${th("Rename Folder")}</span><button type="button" class="btn" data-x="1" aria-label="${th("Close")}">&times;</button></div>
         <div class="modal-body">
           <div class="field-group">
-            <label for="rnf-name">Folder Name</label>
+            <label for="rnf-name">${th("Folder Name")}</label>
             <input type="text" id="rnf-name" class="form-input-boxed" value="${escapeHtml(fl.name)}" />
           </div>
           <div id="rnf-err" style="color:var(--danger);font-size:13px;"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" data-x="1">Cancel</button>
-          <button type="button" class="btn btn-primary" id="rnf-ok">Save Name</button>
+          <button type="button" class="btn" data-x="1">${th("Cancel")}</button>
+          <button type="button" class="btn btn-primary" id="rnf-ok">${th("Save Name")}</button>
         </div>
       </div>
     `;
@@ -972,7 +973,7 @@ class RSSsplatApp {
 
   private openAddFeedModal(): void {
     const folderOpts = [
-      `<option value="0">(No folder)</option>`,
+      `<option value="0">${th("(No folder)")}</option>`,
       ...this.workspace.folders.map((f) => `<option value="${f.id}">${escapeHtml(f.name)}</option>`),
     ].join('');
 
@@ -980,25 +981,25 @@ class RSSsplatApp {
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-header"><span>Add a new Feed</span><button type="button" class="btn" data-x="1">&times;</button></div>
+        <div class="modal-header"><span>${th("Add a new Feed")}</span><button type="button" class="btn" data-x="1">&times;</button></div>
         <div class="modal-body">
           <div class="field-group">
-            <label for="fd-url">Feed or Website URL (RSS / Atom / RDF / JSON Feed)</label>
-            <input type="url" id="fd-url" class="form-input-boxed" placeholder="https://example.com/feed.xml" />
+            <label for="fd-url">${th("Feed or Website URL (RSS / Atom / RDF / JSON Feed)")}</label>
+            <input type="url" id="fd-url" class="form-input-boxed" placeholder="${th("https://example.com/feed.xml")}" />
           </div>
           <div class="field-group">
-            <label for="fd-title">Title (optional — auto-detected from feed)</label>
-            <input type="text" id="fd-title" class="form-input-boxed" placeholder="Leave blank to detect automatically" />
+            <label for="fd-title">${th("Title (optional — auto-detected from feed)")}</label>
+            <input type="text" id="fd-title" class="form-input-boxed" placeholder="${th("Leave blank to detect automatically")}" />
           </div>
           <div class="field-group">
-            <label for="fd-folder">Folder</label>
+            <label for="fd-folder">${th("Folder")}</label>
             <select id="fd-folder" class="form-input-boxed">${folderOpts}</select>
           </div>
           <div id="fd-err" style="color:var(--danger);font-size:12px;"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" data-x="1">Cancel</button>
-          <button type="button" class="btn btn-primary" id="fd-ok">Add &amp; Sync Feed</button>
+          <button type="button" class="btn" data-x="1">${th("Cancel")}</button>
+          <button type="button" class="btn btn-primary" id="fd-ok">${th("Add & Sync Feed")}</button>
         </div>
       </div>
     `;
@@ -1032,7 +1033,7 @@ class RSSsplatApp {
 
   private openEditFeedModal(fd: Feed): void {
     const folderOpts = [
-      `<option value="0" ${fd.folderId === 0 ? 'selected' : ''}>(No folder)</option>`,
+      `<option value="0" ${fd.folderId === 0 ? 'selected' : ''}>${th("(No folder)")}</option>`,
       ...this.workspace.folders.map((f) => `<option value="${f.id}" ${fd.folderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`),
     ].join('');
 
@@ -1040,17 +1041,17 @@ class RSSsplatApp {
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML = `
       <div class="modal-card" role="dialog" aria-modal="true">
-        <div class="modal-header"><span>Edit Feed</span><button type="button" class="btn" data-x="1">&times;</button></div>
+        <div class="modal-header"><span>${th("Edit Feed")}</span><button type="button" class="btn" data-x="1">&times;</button></div>
         <div class="modal-body">
-          <div class="field-group"><label for="ef-title">Title</label><input type="text" id="ef-title" class="form-input-boxed" value="${escapeHtml(fd.title)}" /></div>
-          <div class="field-group"><label for="ef-url">Feed URL</label><input type="url" id="ef-url" class="form-input-boxed" value="${escapeHtml(fd.feedUrl)}" /></div>
-          <div class="field-group"><label for="ef-folder">Folder</label><select id="ef-folder" class="form-input-boxed">${folderOpts}</select></div>
-          <div class="field-group"><label for="ef-max">Max entries to keep (0 = use global default)</label><input type="number" id="ef-max" class="form-input-boxed" min="0" max="2000" value="${fd.maxItems}" /></div>
+          <div class="field-group"><label for="ef-title">${th("Title")}</label><input type="text" id="ef-title" class="form-input-boxed" value="${escapeHtml(fd.title)}" /></div>
+          <div class="field-group"><label for="ef-url">${th("Feed URL")}</label><input type="url" id="ef-url" class="form-input-boxed" value="${escapeHtml(fd.feedUrl)}" /></div>
+          <div class="field-group"><label for="ef-folder">${th("Folder")}</label><select id="ef-folder" class="form-input-boxed">${folderOpts}</select></div>
+          <div class="field-group"><label for="ef-max">${th("Max entries to keep (0 = use global default)")}</label><input type="number" id="ef-max" class="form-input-boxed" min="0" max="2000" value="${fd.maxItems}" /></div>
           <div id="ef-err" style="color:var(--danger);font-size:12px;"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" data-x="1">Cancel</button>
-          <button type="button" class="btn btn-primary" id="ef-ok">Save</button>
+          <button type="button" class="btn" data-x="1">${th("Cancel")}</button>
+          <button type="button" class="btn btn-primary" id="ef-ok">${th("Save")}</button>
         </div>
       </div>
     `;
@@ -1147,24 +1148,24 @@ class RSSsplatApp {
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML = `
       <div class="modal-card modal-wide" role="dialog" aria-modal="true">
-        <div class="modal-header"><span>RSSsplat Help &amp; Keyboard Shortcuts</span><button type="button" class="btn" data-x="1">Close</button></div>
+        <div class="modal-header"><span>${th("RSSsplat Help & Keyboard Shortcuts")}</span><button type="button" class="btn" data-x="1">${th("Close")}</button></div>
         <div class="modal-body">
           <div><strong>RSSsplat v${escapeHtml(info.version)}</strong> (${escapeHtml(info.platform)}/${escapeHtml(info.arch)})</div>
-          <div class="settings-note">Portable data directory: <code>${escapeHtml(info.dataDir)}</code></div>
-          <p style="margin:6px 0">Copy the RSSsplat folder (containing the Linux/Windows binaries and the <code>data/</code> directory) onto a USB flash drive to carry your feeds, offline cached articles, images, favicons, tags, and rules between machines. Close RSSsplat cleanly before ejecting your flash drive so SQLite finishes its WAL checkpoint.</p>
+          <div class="settings-note">${th("Portable data directory:")} <code>${escapeHtml(info.dataDir)}</code></div>
+          <p style="margin:6px 0">${th("Copy the RSSsplat folder (containing the Linux/Windows binaries and the")} <code>data/</code> ${th("directory) onto a USB flash drive to carry your feeds, offline cached articles, images, favicons, tags, and rules between machines. Close RSSsplat cleanly before ejecting your flash drive so SQLite finishes its WAL checkpoint.")}</p>
           <table class="data-table">
-            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <thead><tr><th>${th("Shortcut")}</th><th>${th("Action")}</th></tr></thead>
             <tbody>
-              <tr><td><code>j</code> / <code>↓</code></td><td>Next article</td></tr>
-              <tr><td><code>k</code> / <code>↑</code></td><td>Previous article</td></tr>
-              <tr><td><code>s</code></td><td>Star / unstar selected article</td></tr>
-              <tr><td><code>m</code></td><td>Toggle read / unread</td></tr>
-              <tr><td><code>v</code></td><td>Open original article link in default browser</td></tr>
-              <tr><td><code>r</code></td><td>Refresh current feed / all feeds</td></tr>
-              <tr><td><code>/</code></td><td>Focus offline article search</td></tr>
-              <tr><td><code>1</code> – <code>6</code></td><td>Switch between the 6 view modes</td></tr>
-              <tr><td><code>Alt+1</code> – <code>Alt+5</code></td><td>Toggle configured tag shortcut on selected article</td></tr>
-              <tr><td><code>Esc</code></td><td>Close open dialog or menu</td></tr>
+              <tr><td><code>j</code> / <code>↓</code></td><td>${th("Next article")}</td></tr>
+              <tr><td><code>k</code> / <code>↑</code></td><td>${th("Previous article")}</td></tr>
+              <tr><td><code>s</code></td><td>${th("Star / unstar selected article")}</td></tr>
+              <tr><td><code>m</code></td><td>${th("Toggle read / unread")}</td></tr>
+              <tr><td><code>v</code></td><td>${th("Open original article link in default browser")}</td></tr>
+              <tr><td><code>r</code></td><td>${th("Refresh current feed / all feeds")}</td></tr>
+              <tr><td><code>/</code></td><td>${th("Focus offline article search")}</td></tr>
+              <tr><td><code>1</code> – <code>6</code></td><td>${th("Switch between the 6 view modes")}</td></tr>
+              <tr><td><code>Alt+1</code> – <code>Alt+5</code></td><td>${th("Toggle configured tag shortcut on selected article")}</td></tr>
+              <tr><td><code>Esc</code></td><td>${th("Close open dialog or menu")}</td></tr>
             </tbody>
           </table>
         </div>
@@ -1184,11 +1185,11 @@ class RSSsplatApp {
       backdrop.className = 'modal-backdrop';
       backdrop.innerHTML = `
         <div class="modal-card" role="dialog" aria-modal="true">
-          <div class="modal-header"><span>${escapeHtml(title)}</span></div>
+          <div class="modal-header"><span>${escapeHtml(t(title))}</span></div>
           <div class="modal-body"><p style="margin:0">${escapeHtml(message)}</p></div>
           <div class="modal-footer">
-            <button type="button" class="btn" id="cfm-no">Cancel</button>
-            <button type="button" class="btn btn-primary" id="cfm-yes">Confirm</button>
+            <button type="button" class="btn" id="cfm-no">${th("Cancel")}</button>
+            <button type="button" class="btn btn-primary" id="cfm-yes">${th("Confirm")}</button>
           </div>
         </div>
       `;
@@ -1238,6 +1239,7 @@ class RSSsplatApp {
   }
 
   private toast(msg: string, isError = false): void {
+    msg = t(msg);
     const stack = document.querySelector('.toast-stack');
     if (!stack) return;
     const el = document.createElement('div');
@@ -1252,6 +1254,6 @@ const appRoot = document.getElementById('app');
 if (appRoot) {
   const app = new RSSsplatApp(appRoot);
   app.init().catch((err) => {
-    appRoot.innerHTML = `<div class="empty-state"><h2>RSSsplat failed to start</h2><p>${escapeHtml(String(err))}</p></div>`;
+    appRoot.innerHTML = `<div class="empty-state"><h2>${th("RSSsplat failed to start")}</h2><p>${escapeHtml(String(err))}</p></div>`;
   });
 }

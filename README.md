@@ -34,6 +34,8 @@ RSSsplat/
 
 ## Prerequisites & Runtime Notes
 
+Source builds use Go 1.26 or newer and Node.js 20 or newer. Go/Wails, SQLite and browser dependencies are pinned by the module and frontend lockfiles.
+
 - **Linux (`amd64` / `arm64`):** Requires host desktop libraries `libgtk-3` and `libwebkit2gtk-4.1`.
   - To compile from source on Debian 13 (trixie) / Ubuntu 24.04+ (works on both `amd64` and `arm64` Linux hosts):
     ```bash
@@ -56,3 +58,27 @@ go test -race ./...
 go test -fuzz=FuzzArticleHTML -fuzztime=5s ./internal/core/sanitize
 go test -fuzz=FuzzParseOPML -fuzztime=5s ./internal/core/portable
 ```
+
+## Languages and SplatWorks appearance
+
+The interface uses the shared purple/neutral SplatWorks palette, compact reader controls, visible keyboard focus, and rainbow header. Choose English, Spanish, Vietnamese, Arabic, Chinese, Hindi or Urdu in Settings. Arabic and Urdu use RTL layout. Feed text, titles, folder names and tags remain as authored. Some diagnostics and long help text can fall back to English; translations are engineering drafts awaiting native-speaker review.
+
+Optional translations are small JSON text packs in `languages/` beside the desktop binary, not language engines compiled into it. Delete an unwanted `es.json`, `vi.json`, `ar.json`, `zh.json`, `hi.json` or `ur.json` while the app is closed. Missing packs disappear from the selector and fall back to English. Restore them from this source folder. Keep English without extra packs with `RSSSPLAT_LANGUAGES='' ./scripts/build-portable.sh`, or list only the codes you need. Download the portable ZIP for the complete set. The existing flat custom-locale import remains supported, with a full English UI template.
+
+## Native Android preview
+
+[Android download and checks](https://mguhlin.github.io/rsssplat/#android). This is a separate native Java/Android adapter; the desktop app remains Go/Wails. It does not embed a browser or expose a WebView JavaScript bridge.
+
+| Task | Desktop | Android preview |
+| --- | --- | --- |
+| RSS/Atom/RDF/JSON Feed, local reading, search, read/star | Supported | Supported; HTTPS feed URLs only |
+| OPML folders/import/export | Native file dialogs | Android document-provider streams |
+| Seven languages, RTL, removable text packs | Supported | Supported |
+| Images, KaTeX, six reader layouts, tags/rules, snapshots | Supported | Not included in this preview |
+| Storage | Portable adjacent data folder | App-private SQLite; OPML is portable, databases are separate formats |
+
+Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text works offline; refreshing needs a connection. Only INTERNET permission is declared; backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
+
+Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
+
+Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.

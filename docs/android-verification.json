@@ -1,0 +1,99 @@
+{
+  "artifact": "RSSSplat-Android-preview.apk",
+  "sha256": "76d8c2740435a1f0a6bb66d3d8c0254b5b533b647df94ad9ef2ad3cb61a7e54a",
+  "result": "PASS_SCOPED",
+  "checks": [
+    {
+      "check": "release-debug-flag",
+      "status": "PASS",
+      "evidence": "Compiled APK badging; release must not be debuggable"
+    },
+    {
+      "check": "declared-target",
+      "status": "PASS",
+      "evidence": "Compiled target 36; requested floor 36. Revalidate current channel policy."
+    },
+    {
+      "check": "cleartext-disabled",
+      "status": "PASS",
+      "evidence": "Compiled manifest explicitly disables cleartext traffic"
+    },
+    {
+      "check": "backup-disabled",
+      "status": "PASS",
+      "evidence": "Compiled manifest disables backup; independently inspect transfer rules/device behavior"
+    },
+    {
+      "check": "minimal-permissions",
+      "status": "PASS",
+      "evidence": {
+        "declared": [
+          "android.permission.INTERNET"
+        ],
+        "needs_app_specific_review": []
+      }
+    },
+    {
+      "check": "exposed-components",
+      "status": "PASS",
+      "evidence": [
+        {
+          "component": "E: activity (line=5)",
+          "launcher": true
+        }
+      ]
+    },
+    {
+      "check": "unique-archive-paths",
+      "status": "PASS",
+      "evidence": "APK ZIP names are unique and confined"
+    },
+    {
+      "check": "native-16kb-elf",
+      "status": "PASS",
+      "evidence": "No native libraries: Java/Kotlin-only APK. Runtime testing still required."
+    },
+    {
+      "check": "private-material-paths",
+      "status": "PASS",
+      "evidence": "No recognized key/env/catalog paths; not a complete secrets scan"
+    },
+    {
+      "check": "signature",
+      "status": "PASS",
+      "evidence": [
+        "Verified using v1 scheme (JAR signing): false",
+        "Verified using v2 scheme (APK Signature Scheme v2): true",
+        "Verified using v3 scheme (APK Signature Scheme v3): true",
+        "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+        "Verified using v4 scheme (APK Signature Scheme v4): false",
+        "Signer #1 certificate SHA-256 digest: 57bc6197501c88f623f45a21e3b12ef227ca68240f9eedff76bfa50c2b250285",
+        "Signer #1 public key SHA-256 digest: 3d887e679fcdde4a57033b3174a1d280399d1f9062d829b3b2b915f80577d7bb"
+      ]
+    },
+    {
+      "check": "package-alignment",
+      "status": "PASS",
+      "evidence": "zipalign -c -P 16 4 passed on signed APK"
+    }
+  ],
+  "not_checked": [
+    "installed runtime / task recovery",
+    "TalkBack / large text / orientation",
+    "actual network recipients and SDK behavior",
+    "privacy/store declarations and account readiness",
+    "publisher identity / store approval",
+    "complete secret/dependency/source security audit"
+  ],
+  "runtime": {
+    "android16_emulator": "PASS",
+    "parser_and_installed_checks": 12,
+    "SAF_import_export": "PASS actual document-provider streams and resulting OPML",
+    "locale_switch": "PASS Spanish / Arabic / English",
+    "large_text_rotation": "PASS 150% system font and landscape",
+    "physical_phone": "NOT_RUN",
+    "TalkBack": "NOT_RUN",
+    "minimum_api26_runtime": "NOT_RUN"
+  },
+  "channel": "preview download; not store qualification"
+}
