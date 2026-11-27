@@ -97,6 +97,16 @@
       font-size: 17px;
       max-width: 62ch;
     }
+    .reading-selections {
+      background: var(--purple-soft);
+      border: 1px solid #ddd6fe;
+      border-left: 4px solid var(--purple);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .reading-selections h2 { margin-top: 0; }
+    .reading-selections .import-help { margin-bottom: 0; color: var(--muted); font-size: 15px; }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
@@ -214,7 +224,7 @@
         RSS<span>splat</span>
       </a>
       <nav aria-label="Primary">
-        <a href="#downloads">Downloads</a><a href="#android">Android</a>
+        <a href="#downloads">Downloads</a><a href="#reading-selections">Reading Selections</a><a href="#android">Android</a>
         <a href="#features">Features</a>
         <a href="#usb">Flash-Drive Setup</a>
         <a href="#privacy">Privacy &amp; Security</a>
@@ -249,6 +259,13 @@
           <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
         </div>
       </div>
+    </section>
+
+    <section id="reading-selections" class="reading-selections" aria-labelledby="reading-selections-title">
+      <h2 id="reading-selections-title">Miguel's Reading Selections</h2>
+      <p>Explore 46 feed subscriptions selected by Miguel. Download the OPML collection and import it into RSSsplat or another reader that supports OPML.</p>
+      <a class="btn btn-primary" href="downloads/MiguelsReads_RSSsplat.opml" download="MiguelsReads_RSSsplat.opml">Download Miguel's Reading Selections (OPML)</a>
+      <p class="import-help">Desktop: <strong>Settings → Import OPML Subscriptions</strong>. Android: <strong>Settings → Import OPML</strong>; the preview imports the HTTPS subscriptions and skips one HTTP address.</p>
     </section>
 
     <section id="downloads">

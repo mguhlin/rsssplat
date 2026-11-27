@@ -11,6 +11,10 @@
 - **Import & Export:** OPML 2.0 subscriptions, JSON rules (`rsssplat-rules/v1`), Firefox Bookmarks HTML, and custom locale templates — all via native OS file pickers.
 - **Safety & Recovery:** Untrusted feed HTML is sanitized in Go (`bluemonday` allowlist) before storage; SQLite checkpoints its WAL on clean shutdown before USB ejection; destructive bulk deletes automatically snapshot `reader.db` into `data/backups/`.
 
+## Miguel's Reading Selections
+
+[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 46 feed subscriptions selected by Miguel. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Import OPML** on Android. The Android preview skips the collection's one HTTP address.
+
 ## Portable USB Folder Layout
 
 ```text
