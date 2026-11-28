@@ -155,6 +155,16 @@
       color: var(--ink);
     }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .android-art { margin: 24px 0; }
+    .android-art a { display: block; border-radius: 12px; }
+    .android-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .android-art figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
     .screenshots-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -339,7 +349,12 @@
       </div>
     </section>
 
-    <section id="android"><h2>Android v0.3.3-preview</h2><p>Dates and times appear beneath article titles in subscription lists, search results and the reading view, formatted for your selected language and device time zone. Entries without a usable date show “Date unavailable”; refresh feeds to recover older missing dates when available. Read with compact icon controls, a docked subscription list beside your entries, full-width phone articles, and A−/A+ text sizing. Settings offers System, Light and Dark themes plus very pale purple/yellow alternating rows. A native Android reader with swipe navigation, system share buttons, article images, read/unread controls and long-press bulk actions above or below an entry. Play MP4, M4A, OGG and MP3 attachments or selected files in the app. Get Miguel’s Reads imports the featured selections without replacing existing subscriptions. RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages remain available. KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.3-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p><p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. Signed APK checks and Android 16 emulator evidence are linked above. Only INTERNET is requested. Settings → Check for updates reads release metadata and opens the official download page; RSSSplat no longer downloads APKs or requests installer permission. Local erase disconnects sync before deleting records, including when cache cleanup fails. Install over the existing app to retain feeds and reading state. Physical phones, TalkBack and minimum-OS testing remain unqualified. Play Protect clearance for this candidate is unverified. A warning was reported for v0.3.0; keep protection enabled and do not override an unresolved warning. This is an evaluation download, not Play Store approval.</p></section>
+    <section id="android"><h2>Android v0.3.3-preview</h2><p>Dates and times appear beneath article titles in subscription lists, search results and the reading view, formatted for your selected language and device time zone. Entries without a usable date show “Date unavailable”; refresh feeds to recover older missing dates when available. Read with compact icon controls, a docked subscription list beside your entries, full-width phone articles, and A−/A+ text sizing. Settings offers System, Light and Dark themes plus very pale purple/yellow alternating rows. A native Android reader with swipe navigation, system share buttons, article images, read/unread controls and long-press bulk actions above or below an entry. Play MP4, M4A, OGG and MP3 attachments or selected files in the app. Get Miguel’s Reads imports the featured selections without replacing existing subscriptions. RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages remain available. KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.3-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p>
+      <figure class="android-art">
+        <a href="images/rsssplat-android-sunlit-workspace.png" aria-label="View full-size RSSSplat Android promotional illustration"><img src="images/rsssplat-android-sunlit-workspace.png" width="1672" height="941" loading="lazy" decoding="async" alt="RSSSplat for Android illustrated on a phone beside a laptop, RSS mug and USB drive in a sunlit workspace. The image reads: A mobile RSS reader, pretty darn close to ideal." /></a>
+        <figcaption>Promotional illustration. See the Android screenshots below for the current interface.</figcaption>
+      </figure>
+      <p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. Signed APK checks and Android 16 emulator evidence are linked above. Only INTERNET is requested. Settings → Check for updates reads release metadata and opens the official download page; RSSSplat no longer downloads APKs or requests installer permission. Local erase disconnects sync before deleting records, including when cache cleanup fails. Install over the existing app to retain feeds and reading state. Physical phones, TalkBack and minimum-OS testing remain unqualified. Play Protect clearance for this candidate is unverified. A warning was reported for v0.3.0; keep protection enabled and do not override an unresolved warning. This is an evaluation download, not Play Store approval.</p></section>
     <section id="android-screenshots" aria-labelledby="android-screenshots-title">
       <h2 id="android-screenshots-title">RSSSplat on Android</h2>
       <p>Examples from Android v0.3.2-preview. Select any screenshot to view it at full size.</p>
