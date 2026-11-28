@@ -41,10 +41,21 @@ public class MainActivity extends Activity {
  private UpdateController updater;
  private SyncController sync;
  private static final int IMPORT=41,EXPORT=42,LANGUAGE=43,MEDIA=44,SYNC_FILE=45,SYNC_CREATE=46,MAX_BYTES=4*1024*1024;
- private final int purple=Color.rgb(124,58,237),ink=Color.rgb(15,23,42);
+ private int purple=0xff7c3aed,ink=0xff0f172a,paper=Color.WHITE,surface=0xfff5f6fa,muted=0xff64748b,lineColor=0xffe2e5ec,stripe=0xfff8f5ff;
+ private boolean dark,sidebarOpen=true,searchOpen=false;
+ private LinearLayout workspace,mainPane;
+ private ListView sidebar;
+ private ScrollView articleScroll,articleListScroll;
+ private long renderedArticleId;
+ private String renderedListScope="";
+ private int sidebarFirst,sidebarOffset,readingSize=18;
+ private final HashMap<String,Integer> listOffsets=new HashMap<>();
+ private final HashMap<Long,Integer> articleOffsets=new HashMap<>();
 
  @Override public void onCreate(Bundle state){
+  applyAppearance();setTheme(dark?android.R.style.Theme_Material_NoActionBar:android.R.style.Theme_Material_Light_NoActionBar);
   super.onCreate(state);
+  getWindow().setStatusBarColor(paper);getWindow().setNavigationBarColor(paper);getWindow().getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   packs=new File(getFilesDir(),"languages");packs.mkdirs();
   seedLanguages();
   db=openOrCreateDatabase("reader.db",MODE_PRIVATE,null);
@@ -57,13 +68,13 @@ public class MainActivity extends Activity {
   imageCache=new AssetCache(new File(getFilesDir(),"article-images"),64L*1024*1024);
   player=new MediaController(this);updater=new UpdateController(this);sync=new SyncController(this,db);
   locale=getPreferences(0).getString("locale","en_US");loadLanguage();
-  if(state!=null){selectedFeed=state.getLong("feed");articleId=state.getLong("article");starred=state.getBoolean("starred");search=state.getString("search","");}
+  if(state!=null){selectedFeed=state.getLong("feed");articleId=state.getLong("article");starred=state.getBoolean("starred");search=state.getString("search","");sidebarOpen=state.getBoolean("sidebar",true);searchOpen=state.getBoolean("searchOpen",false);sidebarFirst=state.getInt("sidebarFirst");sidebarOffset=state.getInt("sidebarOffset");articleOffsets.put(articleId,state.getInt("articleOffset"));if(articleId!=0&&wide()!=state.getBoolean("wideLayout",wide()))sidebarOpen=wide();}
   if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->navigateBack());
   show();player.restore(state);sync.onOpen();
  }
- private void navigateBack(){if(articleId!=0){articleId=0;show();}else finish();}
+ private void navigateBack(){if(articleId!=0){articleId=0;sidebarOpen=true;show();}else if(searchOpen){searchOpen=false;search="";show();}else finish();}
  @Override public void onBackPressed(){navigateBack();}
- @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putLong("feed",selectedFeed);b.putLong("article",articleId);b.putBoolean("starred",starred);b.putString("search",search);if(player!=null)player.save(b);}
+ @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putLong("feed",selectedFeed);b.putLong("article",articleId);b.putBoolean("starred",starred);b.putString("search",search);b.putBoolean("wideLayout",wide());b.putBoolean("sidebar",sidebarOpen);b.putBoolean("searchOpen",searchOpen);if(sidebar!=null){sidebarFirst=sidebar.getFirstVisiblePosition();View first=sidebar.getChildAt(0);sidebarOffset=first==null?0:first.getTop();}b.putInt("sidebarFirst",sidebarFirst);b.putInt("sidebarOffset",sidebarOffset);b.putInt("articleOffset",articleScroll==null?0:articleScroll.getScrollY());if(player!=null)player.save(b);}
  @Override protected void onResume(){super.onResume();resumed=true;if(sync!=null)sync.onOpen();}
  @Override protected void onPause(){resumed=false;if(player!=null)player.pause();super.onPause();}
  @Override public void onDestroy(){stopped=true;if(player!=null)player.close();if(updater!=null)updater.close();if(sync!=null)sync.close();if(imageCache!=null)imageCache.close();imageWorker.shutdownNow();if(activeConnection!=null)activeConnection.disconnect();worker.shutdownNow();if(db!=null)db.close();super.onDestroy();}
@@ -80,7 +91,7 @@ public class MainActivity extends Activity {
  String t(String s){return strings.optString(s,s);}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  TextView label(String value,int size){TextView v=new TextView(this);v.setText(value);v.setTextColor(ink);v.setTextSize(size);v.setPadding(dp(8),dp(8),dp(8),dp(8));return v;}
- Button button(String text,Runnable action){Button b=new Button(this);b.setText(t(text));b.setAllCaps(false);b.setMinHeight(dp(48));b.setTextColor(purple);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(Color.WHITE);bg.setCornerRadius(dp(8));bg.setStroke(dp(1),0xffddd6fe);b.setBackground(bg);b.setElevation(0);b.setOnFocusChangeListener((v,focused)->{bg.setStroke(dp(focused?2:1),focused?purple:0xffddd6fe);bg.setColor(focused?0xfff5f3ff:Color.WHITE);});b.setOnClickListener(v->{try{action.run();}catch(RuntimeException e){notice("This action could not be completed. Your saved data is still available.");}});return b;}
+ Button button(String text,Runnable action){Button b=new Button(this);b.setText(t(text));b.setAllCaps(false);b.setMinHeight(dp(48));b.setTextColor(purple);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(paper);bg.setCornerRadius(dp(8));bg.setStroke(dp(1),lineColor);b.setBackground(bg);b.setElevation(0);b.setOnFocusChangeListener((v,focused)->{bg.setStroke(dp(focused?2:1),focused?purple:lineColor);bg.setColor(focused?stripe:paper);});b.setOnClickListener(v->{try{action.run();}catch(RuntimeException e){notice("This action could not be completed. Your saved data is still available.");}});return b;}
  private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);return r;}
  private void addRow(LinearLayout parent,Button...buttons){LinearLayout r=row();for(Button b:buttons){LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(0,-2,1);layout.setMargins(dp(3),dp(3),dp(3),dp(3));r.addView(b,layout);}parent.addView(r);}
  private void installView() {
@@ -89,25 +100,49 @@ public class MainActivity extends Activity {
  }
  boolean foreground(){return resumed && alive();}
  boolean alive() { return !stopped && !isFinishing() && !isDestroyed(); }
- private void show() {
-  if(sync!=null)sync.flushPosition();pageGeneration++; imageCache.cancel(); imageWorker.getQueue().clear();
-  root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.WHITE);root.setLayoutDirection((locale.equals("ar")||locale.equals("ur"))?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
-  root.setOnApplyWindowInsetsListener((v,insets)->{int top,bottom;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());top=i.top;bottom=i.bottom;}else{top=insets.getSystemWindowInsetTop();bottom=insets.getSystemWindowInsetBottom();}v.setPadding(0,top,0,bottom);return insets;});
-  LinearLayout band=row();int[] colors={0xff7c3aed,0xffa855f7,0xfff97316,0xffef4444,0xff22c55e,0xfffacc15};for(int color:colors){View v=new View(this);v.setBackgroundColor(color);band.addView(v,new LinearLayout.LayoutParams(0,dp(5),1));}root.addView(band);
-  TextView title=label("RSSSplat",24);title.setTextColor(purple);title.setTypeface(null,1);root.addView(title);
-  if(articleId!=0){articleScreen();installView();return;}
-  addRow(root,button("Add a new Feed",()->addFeedDialog()),button("Refresh feeds",()->refresh()),button("Settings",()->settings()));
-  addRow(root,button("All Items",()->{selectedFeed=0;starred=false;listPage=0;show();}),button("Starred Items",()->{selectedFeed=0;starred=true;listPage=0;show();}),button("Subscriptions",()->feedList()));
-  TextView current=label(scopeName(),18);current.setTypeface(null,1);root.addView(current);
-  addRow(root,button("Previous feed",()->navigateSubscription(-1)),button("Next feed",()->navigateSubscription(1)));
-  EditText query=new EditText(this);query.setSingleLine(true);query.setFilters(new InputFilter[]{new InputFilter.LengthFilter(250)});query.setText(search);query.setHint(t("Search articles"));query.setContentDescription(t("Search articles"));root.addView(query);
-  query.setOnTouchListener((v,e)->{v.getParent().requestDisallowInterceptTouchEvent(true);return false;});
-  status=label(busy?t("Working…"):"",14);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);root.addView(status);
-  try(Cursor count=db.rawQuery("SELECT count(*) FROM read_undo",null)){if(count.moveToFirst()&&count.getInt(0)>0)root.addView(button("Undo read changes",()->undoReadChanges()));}
-  if(sync!=null)sync.addContinueButton(root);
-  ScrollView scroll=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(1);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));installView();renderArticles();
-  query.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){search=s.toString();listPage=0;renderArticles();}public void afterTextChanged(Editable e){}});
+ private void applyAppearance(){
+  String mode=getPreferences(0).getString("appearance","system");dark=mode.equals("dark")||(mode.equals("system")&&(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES);
+  paper=dark?0xff17191f:0xffffffff;surface=dark?0xff1e2028:0xfff5f6fa;ink=dark?0xffedeef4:0xff172033;muted=dark?0xffb0b6c6:0xff667085;purple=dark?0xffc4a7ff:0xff7132cf;lineColor=dark?0xff343744:0xffe5e7ef;
+  String highlight=getPreferences(0).getString("rowHighlight","purple");stripe=highlight.equals("none")?paper:highlight.equals("yellow")?(dark?0xff29271e:0xfffffbed):(dark?0xff23212e:0xfff8f5ff);
+  readingSize=Math.max(14,Math.min(30,getPreferences(0).getInt("readingSize",18)));
  }
+ private android.graphics.drawable.Drawable fill(int color){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);return d;}
+ private ImageButton icon(String glyph,String name,Runnable action){ImageButton b=new ImageButton(this);b.setImageDrawable(new ReaderIcon(glyph,purple));b.setPadding(dp(12),dp(12),dp(12),dp(12));b.setContentDescription(t(name));b.setTooltipText(t(name));b.setTag("action:"+name);b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(dark?0x44c4a7ff:0x227132cf),fill(paper),null));b.setMinimumWidth(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->{try{action.run();}catch(RuntimeException e){notice(t("This action could not be completed. Your saved data is still available."));}});b.setOnFocusChangeListener((v,f)->b.setBackgroundColor(f?stripe:paper));return b;}
+ private void addIcon(LinearLayout bar,String glyph,String name,Runnable action){bar.addView(icon(glyph,name,action),new LinearLayout.LayoutParams(dp(48),dp(48)));}
+ private boolean wide(){return getResources().getConfiguration().screenWidthDp>=600;}
+ private void rememberScroll(){if(sidebar!=null){sidebarFirst=sidebar.getFirstVisiblePosition();View first=sidebar.getChildAt(0);sidebarOffset=first==null?0:first.getTop();}if(articleListScroll!=null)listOffsets.put(renderedListScope,articleListScroll.getScrollY());if(articleScroll!=null&&renderedArticleId!=0)articleOffsets.put(renderedArticleId,articleScroll.getScrollY());}
+ private void show() {
+  rememberScroll();if(sync!=null)sync.flushPosition();pageGeneration++;imageCache.cancel();imageWorker.getQueue().clear();applyAppearance();articleScroll=null;articleListScroll=null;sidebar=null;body=null;
+  root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(paper);root.setLayoutDirection((locale.equals("ar")||locale.equals("ur"))?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+  root.setOnApplyWindowInsetsListener((v,insets)->{int top,bottom;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());top=i.top;bottom=i.bottom;}else{top=insets.getSystemWindowInsetTop();bottom=insets.getSystemWindowInsetBottom();}v.setPadding(0,top,0,bottom);return insets;});
+  LinearLayout band=row();for(int color:new int[]{0xff7c3aed,0xffa855f7,0xfff97316,0xffef4444,0xff22c55e,0xfffacc15}){View segment=new View(this);segment.setBackgroundColor(color);band.addView(segment,new LinearLayout.LayoutParams(0,dp(2),1));}root.addView(band);
+  LinearLayout toolbar=row();toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setTag("reader:toolbar");
+  addIcon(toolbar,articleId==0?"menu":"back",articleId==0?"Subscriptions":"Back to list",()->{if(articleId==0){sidebarOpen=!sidebarOpen;show();}else navigateBack();});
+  TextView title=label(articleId==0?"RSSSplat":scopeName(),16);title.setPadding(dp(8),0,dp(8),0);title.setTooltipText(articleId==0?"RSSSplat":scopeName());title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTypeface(null,1);toolbar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+  if(articleId==0){addIcon(toolbar,"refresh","Refresh feeds",()->refresh());addIcon(toolbar,"search","Search articles",()->{searchOpen=!searchOpen;if(!searchOpen)search="";show();});}else addIcon(toolbar,"share","Share",()->shareArticle(articleId));
+  ImageButton more=icon("more","More options",()->{});more.setOnClickListener(v->overflow(more));toolbar.addView(more,new LinearLayout.LayoutParams(dp(48),dp(48)));root.addView(toolbar,new LinearLayout.LayoutParams(-1,dp(48)));
+  status=label(busy?t("Working…"):"",12);status.setVisibility(busy?View.VISIBLE:View.GONE);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);root.addView(status);
+  workspace=row();workspace.setTag("reader:workspace");root.addView(workspace,new LinearLayout.LayoutParams(-1,0,1));
+  if(sidebarOpen)buildSidebar();mainPane=new LinearLayout(this);mainPane.setOrientation(1);workspace.addView(mainPane,new LinearLayout.LayoutParams(0,-1,1));
+  if(articleId!=0){articleScreen();}else{
+   TextView context=label(scopeName(),14);context.setTypeface(null,1);context.setTextColor(muted);mainPane.addView(context);
+   if(searchOpen){LinearLayout searchRow=row();EditText query=new EditText(this);query.setSingleLine(true);query.setTextColor(ink);query.setHintTextColor(muted);query.setText(search);query.setHint(t("Search articles"));query.setContentDescription(t("Search articles"));query.setFilters(new InputFilter[]{new InputFilter.LengthFilter(250)});searchRow.addView(query,new LinearLayout.LayoutParams(0,dp(48),1));addIcon(searchRow,"close","Close search",()->{search="";searchOpen=false;show();});mainPane.addView(searchRow);query.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){search=s.toString();listPage=0;renderArticles();}public void afterTextChanged(Editable e){}});}
+   articleListScroll=new ScrollView(this);articleListScroll.setTag("reader:entries");body=new LinearLayout(this);body.setOrientation(1);articleListScroll.addView(body);mainPane.addView(articleListScroll,new LinearLayout.LayoutParams(-1,0,1));renderedListScope=scopeKey();renderArticles();ScrollView list=articleListScroll;list.post(()->list.scrollTo(0,listOffsets.getOrDefault(renderedListScope,0)));
+  }
+  installView();
+ }
+ private String scopeKey(){return selectedFeed+":"+starred+":"+search+":"+listPage;}
+ private void selectFeed(long id,boolean stars){articleId=0;selectedFeed=id;starred=stars;search="";listPage=0;sidebarOpen=true;show();}
+ private static final class FeedRow{long id;String title;int unread;boolean stars;FeedRow(long id,String title,int unread,boolean stars){this.id=id;this.title=title;this.unread=unread;this.stars=stars;}}
+ private void buildSidebar(){
+  ArrayList<FeedRow> feeds=new ArrayList<>();feeds.add(new FeedRow(0,t("All Items"),(int)count(new Scope("read=0",new String[]{})),false));feeds.add(new FeedRow(0,t("Starred Items"),(int)count(new Scope("star=1 AND read=0",new String[]{})),true));
+  try(Cursor c=db.rawQuery("SELECT f.id,f.title,f.folder,(SELECT count(*) FROM articles a WHERE a.feed_id=f.id AND a.read=0) FROM feeds f ORDER BY folder COLLATE NOCASE,title COLLATE NOCASE,id",null)){while(c.moveToNext())feeds.add(new FeedRow(c.getLong(0),(c.getString(2).isEmpty()?"":c.getString(2)+" / ")+c.getString(1),c.getInt(3),false));}
+  sidebar=new ListView(this);sidebar.setTag("reader:subscriptions");sidebar.setBackgroundColor(surface);sidebar.setDivider(new android.graphics.drawable.ColorDrawable(lineColor));sidebar.setDividerHeight(dp(1));sidebar.setContentDescription(t("Subscriptions"));
+  sidebar.setAdapter(new BaseAdapter(){public int getCount(){return feeds.size();}public Object getItem(int n){return feeds.get(n);}public long getItemId(int n){return n;}public View getView(int n,View convert,ViewGroup parent){FeedRow feed=feeds.get(n);boolean selected=selectedFeed==feed.id&&starred==feed.stars;LinearLayout item=new LinearLayout(MainActivity.this);item.setOrientation(1);item.setGravity(Gravity.CENTER_VERTICAL);item.setMinimumHeight(dp(60));item.setPadding(dp(10),dp(8),dp(8),dp(8));item.setBackgroundColor(selected?stripe:surface);TextView name=label(feed.title,13);name.setPadding(0,0,0,0);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setTypeface(null,selected?1:0);item.addView(name);TextView count=label(feed.unread+" "+t("Unread"),11);count.setPadding(0,dp(3),0,0);count.setTextColor(muted);item.addView(count);name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);count.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);item.setContentDescription(feed.title+". "+feed.unread+" "+t("Unread")+(selected?". "+t("Selected"):""));item.setSelected(selected);item.setOnClickListener(v->selectFeed(feed.id,feed.stars));item.setTooltipText(feed.title);return item;}});
+  sidebar.setOnItemClickListener((parent,view,n,id)->selectFeed(feeds.get(n).id,feeds.get(n).stars));workspace.addView(sidebar,new LinearLayout.LayoutParams(dp(wide()?190:116),-1));sidebar.setSelectionFromTop(sidebarFirst,sidebarOffset);
+ }
+ private void overflow(View anchor){PopupMenu menu=new PopupMenu(this,anchor);String[] actions=articleId==0?new String[]{"Add a new Feed","Settings","Continue reading","Undo read changes","Previous feed","Next feed"}:new String[]{"Subscriptions","Open original","Settings","Undo read changes"};for(String text:actions)menu.getMenu().add(t(text)).setOnMenuItemClickListener(item->{if(text.equals("Settings"))settings();else if(text.equals("Add a new Feed"))addFeedDialog();else if(text.equals("Subscriptions")){sidebarOpen=!sidebarOpen;show();}else if(text.equals("Undo read changes"))undoReadChanges();else if(text.equals("Previous feed"))navigateSubscription(-1);else if(text.equals("Next feed"))navigateSubscription(1);else if(text.equals("Open original")){try(Cursor c=db.rawQuery("SELECT url FROM articles WHERE id=?",new String[]{""+articleId})){if(c.moveToFirst())external(c.getString(0));}}else if(text.equals("Continue reading")){LinearLayout holder=new LinearLayout(this);sync.addContinueButton(holder);if(holder.getChildCount()>0)holder.getChildAt(0).performClick();else notice(t("No shared reading position yet."));}return true;});menu.show();}
+ private void changeReadingSize(int delta){int next=Math.max(14,Math.min(30,readingSize+delta));if(next==readingSize)return;getPreferences(0).edit().putInt("readingSize",next).apply();show();notice(t("Text size")+": "+next);}
  private static final class Scope {
   final String where; final String[] args;
   Scope(String where,String[] args){this.where=where;this.args=args;}
@@ -120,15 +155,15 @@ public class MainActivity extends Activity {
  private void renderArticles(){
   if(body==null)return;body.removeAllViews();Scope scope=scope();long total=count(scope);if(listPage*100>=total)listPage=Math.max(0,(int)(total-1)/100);
   try(Cursor c=db.query("articles",new String[]{"id","title","read","star"},scope.where,scope.args,null,null,"published DESC,id DESC","100 OFFSET "+listPage*100)){
-   while(c.moveToNext()){
-    final long id=c.getLong(0);String name=(c.getInt(3)==1?"★ ":"")+c.getString(1);Button b=button(name,()->openArticle(id));b.setText(name);b.setTextColor(ink);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setTypeface(null,c.getInt(2)==0?1:0);b.setContentDescription(name+". "+t(c.getInt(2)==0?"Unread":"Read"));b.setOnLongClickListener(v->{articleActions(id);return true;});body.addView(b,new LinearLayout.LayoutParams(-1,-2));
+   int rowIndex=0;while(c.moveToNext()){
+    final int rowColor=(rowIndex++%2==0)?paper:stripe;final long id=c.getLong(0);String name=(c.getInt(3)==1?"★ ":"")+c.getString(1);Button b=button(name,()->openArticle(id));b.setText(name);b.setBackgroundColor(rowColor);b.setPadding(dp(12),dp(12),dp(12),dp(12));b.setTextSize(16);b.setTag("entry:"+id);b.setTextColor(ink);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setTypeface(null,c.getInt(2)==0?1:0);b.setContentDescription(name+". "+t(c.getInt(2)==0?"Unread":"Read"));b.setOnLongClickListener(v->{articleActions(id);return true;});body.addView(b,new LinearLayout.LayoutParams(-1,-2));
    }
   }
   if(total==0)body.addView(label(t("No matching entries. Add a feed or refresh your subscriptions."),18));
   if(total>100){body.addView(label(t("Entries:")+" "+(listPage*100+1)+"–"+Math.min((listPage+1)*100,total)+" / "+total,14));Button previous=button("Previous page",()->{listPage--;renderArticles();((ScrollView)body.getParent()).fullScroll(View.FOCUS_UP);});previous.setEnabled(listPage>0);Button next=button("Next page",()->{listPage++;renderArticles();((ScrollView)body.getParent()).fullScroll(View.FOCUS_UP);});next.setEnabled((listPage+1)*100<total);addRow(body,previous,next);}
  }
  private void setRead(long id,boolean value){db.beginTransaction();try{db.execSQL("UPDATE articles SET read=? WHERE id=?",new Object[]{value?1:0,id});db.execSQL("DELETE FROM read_undo WHERE article_id=?",new Object[]{id});if(sync!=null)sync.articleChanged(id);db.setTransactionSuccessful();}finally{db.endTransaction();}}
- void openArticle(long id){boolean placeholder=false;try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){placeholder=c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}articleId=id;if(placeholder){show();runJob(()->refreshEntry(id),()->{if(articleId==id&&!isPlaceholder(id)){setRead(id,true);if(sync!=null)sync.opened(id,sync.positionFor(id));}},null);}else{setRead(id,true);show();if(sync!=null)sync.opened(id,sync.positionFor(id));}}
+ void openArticle(long id){boolean placeholder=false;try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){placeholder=c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}articleId=id;sidebarOpen=wide();if(placeholder){show();runJob(()->refreshEntry(id),()->{if(articleId==id&&!isPlaceholder(id)){setRead(id,true);if(sync!=null)sync.opened(id,sync.positionFor(id));}},null);}else{setRead(id,true);show();if(sync!=null)sync.opened(id,sync.positionFor(id));}}
  private boolean isPlaceholder(long id){try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){return c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}}
  void refreshEntry(long id)throws Exception{try(Cursor c=db.rawQuery("SELECT f.id,f.url FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE a.id=?",new String[]{""+id})){if(c.moveToFirst())saveEntries(c.getLong(0),parse(fetch(c.getString(1))));}}
 
@@ -145,18 +180,19 @@ public class MainActivity extends Activity {
  private void articleScreen(){
   try(Cursor c=db.rawQuery("SELECT a.title,a.body,a.url,a.star,a.read,coalesce(h.html,''),f.url FROM articles a JOIN feeds f ON f.id=a.feed_id LEFT JOIN article_content h ON h.article_id=a.id WHERE a.id=?",new String[]{""+articleId})){
    if(!c.moveToFirst()){articleId=0;show();return;}String title=c.getString(0),text=c.getString(1),url=c.getString(2),html=c.getString(5),base=url.isEmpty()?c.getString(6):url;boolean star=c.getInt(3)==1,read=c.getInt(4)==1;
-   addRow(root,button("Back to list",()->{articleId=0;show();}),button("Share",()->shareArticle(articleId)),button(read?"Mark unread":"Mark read",()->{setRead(articleId,!read);show();}));
-   addRow(root,button("Previous",()->navigateArticle(-1)),button(star?"Unstar":"Star",()->{db.beginTransaction();try{db.execSQL("UPDATE articles SET star=? WHERE id=?",new Object[]{star?0:1,articleId});if(sync!=null)sync.articleChanged(articleId);db.setTransactionSuccessful();}finally{db.endTransaction();}show();}),button("Next",()->navigateArticle(1)));
-   ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(1);TextView heading=label(title,24);heading.setTextIsSelectable(true);content.addView(heading);content.addView(button("Open original",()->external(url)));
+   ScrollView scroll=new ScrollView(this);articleScroll=scroll;renderedArticleId=articleId;scroll.setTag("reader:article");LinearLayout content=new LinearLayout(this);content.setOrientation(1);content.setPadding(dp(8),dp(6),dp(8),dp(20));TextView heading=label(title,24);heading.setTextIsSelectable(true);content.addView(heading);
    for(ArticleContent.Block block:ArticleContent.blocks(html,text,base)){
     if(block.source.isEmpty()){
      SpannableStringBuilder styled=new SpannableStringBuilder(block.text);for(android.text.style.URLSpan link:styled.getSpans(0,styled.length(),android.text.style.URLSpan.class)){int start=styled.getSpanStart(link),end=styled.getSpanEnd(link);String safe=ArticleContent.assetURL(link.getURL(),base,false);styled.removeSpan(link);if(!safe.isEmpty())styled.setSpan(new android.text.style.ClickableSpan(){public void onClick(View v){external(safe);}},start,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
-     TextView article=label("",18);article.setText(styled);article.setTextIsSelectable(true);article.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());article.setLineSpacing(dp(4),1.1f);content.addView(article);
+     for(android.text.style.ForegroundColorSpan color:styled.getSpans(0,styled.length(),android.text.style.ForegroundColorSpan.class))styled.removeSpan(color);for(android.text.style.BackgroundColorSpan color:styled.getSpans(0,styled.length(),android.text.style.BackgroundColorSpan.class))styled.removeSpan(color);
+     TextView article=label("",readingSize);article.setTag("reader:body");article.setLinkTextColor(purple);article.setText(styled);article.setTextIsSelectable(true);article.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());article.setLineSpacing(dp(4),1.1f);content.addView(article);
     }else addImage(content,block);
    }
    if(html.isEmpty()&&text.indexOf('\ufffc')>=0)content.addView(label(t("Refresh feeds once to recover images in older saved entries."),15));
    for(ArticleContent.Media media:ArticleContent.media(html,base))content.addView(button(t("Play in app")+": "+media.title,()->player.open(media.url,media.title,media.video)));
-   scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));final long open=articleId;scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(sync!=null&&articleId==open&&!Boolean.TRUE.equals(scroll.getTag())){float fraction=(float)y/Math.max(1,content.getHeight()-scroll.getHeight());sync.opened(open,fraction);}});if(sync!=null)sync.restorePosition(scroll,content,articleId);
+   scroll.addView(content);mainPane.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+   LinearLayout tools=row();tools.setTag("reader:actions");tools.setBackgroundColor(paper);String[] glyphs={"previous",star?"starred":"star",read?"read":"unread","minus","plus","next"};String[] names={"Previous",star?"Unstar":"Star",read?"Mark unread":"Mark read","Decrease text size","Increase text size","Next"};Runnable[] actions={()->navigateArticle(-1),()->{db.beginTransaction();try{db.execSQL("UPDATE articles SET star=? WHERE id=?",new Object[]{star?0:1,articleId});sync.articleChanged(articleId);db.setTransactionSuccessful();}finally{db.endTransaction();}show();},()->{setRead(articleId,!read);show();},()->changeReadingSize(-1),()->changeReadingSize(1),()->navigateArticle(1)};for(int n=0;n<names.length;n++)tools.addView(icon(glyphs[n],names[n],actions[n]),new LinearLayout.LayoutParams(0,dp(48),1));root.addView(tools,new LinearLayout.LayoutParams(-1,dp(48)));
+   Integer offset=articleOffsets.get(articleId);if(offset!=null)scroll.post(()->scroll.scrollTo(0,offset));final long open=articleId;scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(sync!=null&&articleId==open&&!Boolean.TRUE.equals(scroll.getTag())){float fraction=(float)y/Math.max(1,content.getHeight()-scroll.getHeight());sync.opened(open,fraction);}});if(sync!=null)sync.restorePosition(scroll,content,articleId);
   }
  }
  private void addImage(LinearLayout content,ArticleContent.Block block){
@@ -164,18 +200,21 @@ public class MainActivity extends Activity {
   Runnable load=()->{message.setText(t("Loading image…"));try{imageWorker.execute(()->{try{File file=imageCache.obtain(block.source,3*1024*1024,(requested.get()||getPreferences(0).getBoolean("loadImages",true)),(a,b)->{});android.graphics.Bitmap bitmap=ArticleContent.bitmap(file);runOnUiThread(()->{if(!alive()||generation!=pageGeneration){bitmap.recycle();return;}imageBox.removeAllViews();view.setImageBitmap(bitmap);imageBox.addView(view,new LinearLayout.LayoutParams(-1,-2));if(!block.alt.isEmpty())imageBox.addView(label(block.alt,14));});}catch(Exception e){runOnUiThread(()->{if(!alive()||generation!=pageGeneration)return;message.setText(t("Image unavailable. Tap to retry.")+(block.alt.isEmpty()?"":" "+block.alt));});}});}catch(RejectedExecutionException e){message.setText(t("Image unavailable. Tap to retry."));}};
   message.setMinHeight(dp(48));message.setFocusable(true);message.setOnClickListener(v->{requested.set(true);load.run();});message.setContentDescription(t("Image unavailable. Tap to retry."));load.run();
  }
- private void feedList(){ArrayList<Long> ids=new ArrayList<>();ArrayList<String> names=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT f.id,f.title,f.folder,(SELECT count(*) FROM articles a WHERE a.feed_id=f.id AND a.read=0) FROM feeds f ORDER BY folder COLLATE NOCASE,title COLLATE NOCASE,id",null)){while(c.moveToNext()){ids.add(c.getLong(0));names.add((c.getString(2).isEmpty()?"":c.getString(2)+" / ")+c.getString(1)+" · "+c.getInt(3)+" "+t("Unread"));}}
-  new AlertDialog.Builder(this).setTitle(t("Subscriptions")).setItems(names.toArray(new String[0]),(d,n)->{selectedFeed=ids.get(n);starred=false;listPage=0;show();}).setNegativeButton(t("Close"),null).show();}
+ private void feedList(){sidebarOpen=true;show();}
  private void addFeedDialog(){EditText url=new EditText(this);url.setHint("https://…/feed.xml");url.setInputType(17);url.setSingleLine(true);new AlertDialog.Builder(this).setTitle(t("Add a new Feed")).setView(url).setPositiveButton(t("Save"),(d,w)->job(()->{String u=validUrl(url.getText().toString().trim()).toString();List<Entry> entries=parse(fetch(u));db.execSQL("INSERT OR IGNORE INTO feeds(url,title) VALUES(?,?)",new Object[]{u,new URL(u).getHost()});long id;try(Cursor c=db.rawQuery("SELECT id FROM feeds WHERE url=?",new String[]{u})){c.moveToFirst();id=c.getLong(0);}saveEntries(id,entries);},"Feed saved")).setNegativeButton(t("Cancel"),null).show();}
  private void refresh(){job(()->{ArrayList<String[]> feeds=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT id,url FROM feeds",null)){while(c.moveToNext())feeds.add(new String[]{c.getString(0),c.getString(1)});}int failures=0;for(String[] f:feeds){if(Thread.currentThread().isInterrupted())throw new IOException("Cancelled");try{saveEntries(Long.parseLong(f[0]),parse(fetch(f[1])));}catch(Exception e){failures++;}}if(failures>0)throw new IOException(failures+" feed(s) failed; saved articles remain available.");},"Refresh complete");}
  void job(Work action,String done){runJob(action,null,done);}
- void runJob(Work action,Runnable success,String done){if(busy){notice(t("An operation is already running."));return;}busy=true;if(status!=null)status.setText(t("Working…"));worker.execute(()->{String error=null;try{action.run();}catch(Exception e){error=e.getMessage()==null?"Operation failed":e.getMessage();}final String failure=error;runOnUiThread(()->{if(!alive())return;busy=false;if(failure!=null){show();notice(failure);}else{if(success!=null)success.run();show();if(done!=null&&!done.isEmpty())notice(done);}if(sync!=null)sync.schedule();});});}
+ void runJob(Work action,Runnable success,String done){if(busy){notice(t("An operation is already running."));return;}busy=true;if(status!=null){status.setVisibility(View.VISIBLE);status.setText(t("Working…"));}worker.execute(()->{String error=null;try{action.run();}catch(Exception e){error=e.getMessage()==null?"Operation failed":e.getMessage();}final String failure=error;runOnUiThread(()->{if(!alive())return;busy=false;if(failure!=null){show();notice(failure);}else{if(success!=null)success.run();show();if(done!=null&&!done.isEmpty())notice(done);}if(sync!=null)sync.schedule();});});}
  interface Work{void run()throws Exception;}
  void notice(String text){if(!stopped)Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
  boolean isWorking(){return busy;}
  void openSyncedArticle(long id){try(Cursor c=db.rawQuery("SELECT feed_id FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst())selectedFeed=c.getLong(0);}starred=false;search="";openArticle(id);}
  private void settings(){
-  LinearLayout view=new LinearLayout(this);view.setOrientation(1);addRow(view,button("Import OPML",()->pick(IMPORT,"text/*")),button("Export OPML",()->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("text/x-opml");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,"rsssplat-subscriptions.opml");startActivityForResult(i,EXPORT);}));
+  LinearLayout view=new LinearLayout(this);view.setOrientation(1);view.setPadding(dp(12),dp(8),dp(12),dp(16));view.setBackgroundColor(paper);
+  view.addView(label(t("Appearance"),18));RadioGroup modes=new RadioGroup(this);String[] modeKeys={"system","light","dark"},modeLabels={"System","Light","Dark"};for(int n=0;n<modeKeys.length;n++){final String mode=modeKeys[n];RadioButton choice=new RadioButton(this);choice.setId(View.generateViewId());choice.setText(t(modeLabels[n]));choice.setTextColor(ink);choice.setButtonTintList(android.content.res.ColorStateList.valueOf(purple));modes.addView(choice);choice.setChecked(getPreferences(0).getString("appearance","system").equals(mode));choice.setOnClickListener(v->{getPreferences(0).edit().putString("appearance",mode).apply();recreate();});}view.addView(modes);
+  TextView sizeLabel=label(t("Text size")+": "+readingSize,16);view.addView(sizeLabel);LinearLayout textTools=row();addIcon(textTools,"minus","Decrease text size",()->{changeReadingSize(-1);sizeLabel.setText(t("Text size")+": "+readingSize);});addIcon(textTools,"plus","Increase text size",()->{changeReadingSize(1);sizeLabel.setText(t("Text size")+": "+readingSize);});view.addView(textTools);
+  view.addView(button("Alternating article rows",()->new AlertDialog.Builder(this).setTitle(t("Alternating article rows")).setItems(new String[]{t("Pale purple"),t("Pale yellow"),t("None")},(d,n)->{getPreferences(0).edit().putString("rowHighlight",new String[]{"purple","yellow","none"}[n]).apply();show();}).show()));
+  addRow(view,button("Import OPML",()->pick(IMPORT,"text/*")),button("Export OPML",()->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("text/x-opml");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,"rsssplat-subscriptions.opml");startActivityForResult(i,EXPORT);}));
   view.addView(button("Get Miguel’s Reads",()->getMiguelReads()));
   view.addView(button("Check for updates",()->updater.check()));
   view.addView(button("Open media file",()->pick(MEDIA,"audio/*")));

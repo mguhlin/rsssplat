@@ -267,6 +267,19 @@
     "Loading image…": "جارٍ تحميل الصورة…",
     "Loading media…": "جارٍ تحميل الوسائط…",
     "Playback position": "موضع التشغيل",
-    "Ready to play": "جاهز للتشغيل"
+    "Ready to play": "جاهز للتشغيل",
+    "Appearance": "المظهر",
+    "System": "النظام",
+    "Text size": "حجم النص",
+    "Decrease text size": "تصغير النص",
+    "Increase text size": "تكبير النص",
+    "Alternating article rows": "صفوف مقالات متناوبة",
+    "Pale purple": "بنفسجي باهت",
+    "Pale yellow": "أصفر باهت",
+    "None": "بلا",
+    "More options": "المزيد من الخيارات",
+    "Selected": "محدد",
+    "Close search": "إغلاق البحث",
+    "No shared reading position yet.": "لا يوجد موضع قراءة مشترك بعد."
   }
 }

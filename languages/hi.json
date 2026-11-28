@@ -267,6 +267,19 @@
     "Loading image…": "चित्र लोड हो रहा है…",
     "Loading media…": "मीडिया लोड हो रहा है…",
     "Playback position": "प्लेबैक स्थिति",
-    "Ready to play": "चलाने के लिए तैयार"
+    "Ready to play": "चलाने के लिए तैयार",
+    "Appearance": "दिखावट",
+    "System": "सिस्टम",
+    "Text size": "पाठ का आकार",
+    "Decrease text size": "पाठ छोटा करें",
+    "Increase text size": "पाठ बड़ा करें",
+    "Alternating article rows": "लेखों की वैकल्पिक पंक्तियाँ",
+    "Pale purple": "हल्का बैंगनी",
+    "Pale yellow": "हल्का पीला",
+    "None": "कोई नहीं",
+    "More options": "और विकल्प",
+    "Selected": "चयनित",
+    "Close search": "खोज बंद करें",
+    "No shared reading position yet.": "अभी कोई साझा पढ़ने की स्थिति नहीं है।"
   }
 }

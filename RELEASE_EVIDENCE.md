@@ -1,3 +1,19 @@
+# RSSSplat Android v0.3.2-preview release evidence
+
+The current Android SHA-256 and package identity are in `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop remains v0.3.0-preview. This Android UI release preserves the same package/signing identity and INTERNET-only manifest; no installer provider, APK self-installer, telemetry, new SDK or runtime font download is added.
+
+## Android reading controls and appearance
+
+The subscription popup is replaced by a docked, scroll-preserving list. Phone article reading hides that rail by default for full width; wider layouts keep it beside the content. A compact header and bottom icon bar replace the stacked text-button rows. Icons have 48 dp targets, accessible names and tooltips. System/light/dark palettes, local 14–30 sp reading-size controls, and optional pale purple/yellow alternating entry rows are available. Publisher foreground/background text colors are removed from native body spans to keep text legible in the selected theme; links retain explicit styling.
+
+Installed Android 16 emulator checks cover docked selection and sidebar position, over-80-percent reading viewport within the content pane, labeled icon controls, reading-size changes, alternating backgrounds and system/light/dark palette rules. Native screenshots were inspected in light/dark reading and dark settings. Upgrade tests preserve subscriptions/read/star state, a custom language pack and a deliberately removed pack, while updating an unchanged bundled pack. Existing parser, media, shared-state and cleanup-denial tests remain in the release workflow. Synthetic data only; test APKs and signing keys are excluded from downloads.
+
+Final signed candidate checks: 41 upgrade/reader/sync/media/boundary cases, 27 layout/theme/48 dp-target cases and six cleanup-denial cases passed. The previous release's 12 baseline/parser cases established the upgrade fixture. Native 320 dp/150% system-text, actual system-night switching and wide reading/sidebar checks passed. Go race tests pass. VCC final-APK preflight returns PASS_SCOPED with INTERNET only. `android/check.py` reproduces the upgrade checks on an explicitly selected disposable emulator and requires reset consent; it never resets a physical phone.
+
+Physical phones, TalkBack, minimum API 26 execution and real Drive/Dropbox delivery remain NOT_RUN. Play Protect clearance is unverified. These UI and local checks do not establish Google Play approval or eliminate a reported installation warning. Keep protection enabled and do not bypass an unresolved warning. Distribution remains a conditional technical preview; Play submission/account/listing prerequisites remain open.
+
+## Prior Android v0.3.1 and desktop evidence
+
 # RSSSplat Android v0.3.1-preview release evidence
 
 Current Android identity and SHA-256 are in `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop remains v0.3.0-preview; its package manifest below is historical and unchanged. v0.3.1 removes REQUEST_INSTALL_PACKAGES, the APK downloader/installer and private APK provider. The update button checks metadata and opens the official release page. Package/signing identity is unchanged.

@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.0-preview · Android v0.3.1-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.0-preview · Android v0.3.2-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -94,6 +94,12 @@ Android requires API 26 or newer and targets API 36. It uses Java bytecode, with
 Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
 
 Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
+
+## Android reading layout
+
+Android v0.3.2 uses a compact icon toolbar and docked subscription list. Select a subscription on the left to see its entries beside it; the list no longer opens in a popup. The menu icon collapses the rail. Opening an article on a phone uses full-width reading, with Previous, Star, Read/Unread, A−, A+ and Next icons along the bottom. Share and additional actions remain in the header. On wider screens the subscription rail can stay alongside the article. Feed and entry-list scrolling is preserved when controls rerender.
+
+**Settings → Appearance** offers System (default), Light and Dark. A−/A+ adjusts reading text from 14–30 sp and saves the size on this device, in addition to Android's own text scaling. Alternating rows default to pale purple; Settings can select pale yellow or no tint. Theme, row highlight and text-size preferences stay local. Icon controls have accessible names, tooltips and 48 dp touch areas. The release has emulator layout checks; physical-device/TalkBack qualification remains open.
 
 ## Android reading and updates
 

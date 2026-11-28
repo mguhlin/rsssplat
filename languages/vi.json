@@ -267,6 +267,19 @@
     "Loading image…": "Đang tải hình ảnh…",
     "Loading media…": "Đang tải đa phương tiện…",
     "Playback position": "Vị trí phát",
-    "Ready to play": "Sẵn sàng phát"
+    "Ready to play": "Sẵn sàng phát",
+    "Appearance": "Giao diện",
+    "System": "Hệ thống",
+    "Text size": "Cỡ chữ",
+    "Decrease text size": "Giảm cỡ chữ",
+    "Increase text size": "Tăng cỡ chữ",
+    "Alternating article rows": "Các hàng xen kẽ",
+    "Pale purple": "Tím nhạt",
+    "Pale yellow": "Vàng nhạt",
+    "None": "Không",
+    "More options": "Tùy chọn khác",
+    "Selected": "Đã chọn",
+    "Close search": "Đóng tìm kiếm",
+    "No shared reading position yet.": "Chưa có vị trí đọc được chia sẻ."
   }
 }

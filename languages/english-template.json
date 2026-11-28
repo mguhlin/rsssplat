@@ -251,6 +251,19 @@
     "Loading image…": "Loading image…",
     "Loading media…": "Loading media…",
     "Playback position": "Playback position",
-    "Ready to play": "Ready to play"
+    "Ready to play": "Ready to play",
+    "Appearance": "Appearance",
+    "System": "System",
+    "Text size": "Text size",
+    "Decrease text size": "Decrease text size",
+    "Increase text size": "Increase text size",
+    "Alternating article rows": "Alternating article rows",
+    "Pale purple": "Pale purple",
+    "Pale yellow": "Pale yellow",
+    "None": "None",
+    "More options": "More options",
+    "Selected": "Selected",
+    "Close search": "Close search",
+    "No shared reading position yet.": "No shared reading position yet."
   }
 }

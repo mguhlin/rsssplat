@@ -267,6 +267,19 @@
     "Loading image…": "Cargando imagen…",
     "Loading media…": "Cargando multimedia…",
     "Playback position": "Posición de reproducción",
-    "Ready to play": "Listo para reproducir"
+    "Ready to play": "Listo para reproducir",
+    "Appearance": "Apariencia",
+    "System": "Sistema",
+    "Text size": "Tamaño del texto",
+    "Decrease text size": "Reducir texto",
+    "Increase text size": "Ampliar texto",
+    "Alternating article rows": "Filas alternas",
+    "Pale purple": "Morado muy claro",
+    "Pale yellow": "Amarillo muy claro",
+    "None": "Ninguno",
+    "More options": "Más opciones",
+    "Selected": "Seleccionado",
+    "Close search": "Cerrar búsqueda",
+    "No shared reading position yet.": "Aún no hay una posición de lectura compartida."
   }
 }

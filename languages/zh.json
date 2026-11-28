@@ -267,6 +267,19 @@
     "Loading image…": "正在加载图片…",
     "Loading media…": "正在加载媒体…",
     "Playback position": "播放位置",
-    "Ready to play": "可以播放"
+    "Ready to play": "可以播放",
+    "Appearance": "外观",
+    "System": "跟随系统",
+    "Text size": "文字大小",
+    "Decrease text size": "缩小文字",
+    "Increase text size": "放大文字",
+    "Alternating article rows": "交替文章行",
+    "Pale purple": "淡紫色",
+    "Pale yellow": "淡黄色",
+    "None": "无",
+    "More options": "更多选项",
+    "Selected": "已选择",
+    "Close search": "关闭搜索",
+    "No shared reading position yet.": "尚无共享阅读位置。"
   }
 }
