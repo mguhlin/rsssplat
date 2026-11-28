@@ -1,3 +1,30 @@
+# RSSSplat Android v0.3.1-preview release evidence
+
+Current Android identity and SHA-256 are in `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop remains v0.3.0-preview; its package manifest below is historical and unchanged. v0.3.1 removes REQUEST_INSTALL_PACKAGES, the APK downloader/installer and private APK provider. The update button checks metadata and opens the official release page. Package/signing identity is unchanged.
+
+The Erase workflow now disconnects sync and invalidates pending work before deleting records. Cache/media cleanup failures are handled independently and reported. The actual UI confirmation was tested with a non-writable synthetic cache: the old v0.3.0 failed the disconnection invariant; the corrected candidate passed six recovery checks. No user records were used.
+
+Final signed APK preflight: PASS_SCOPED, including the minimal-permissions check (INTERNET only). Installed Android 16 emulator: 12 baseline checks, 38 upgrade/reader/media/sync/boundary checks, six cleanup-denial checks. Signed v0.3.0 → v0.3.1 upgrade preserves synthetic subscription/read/star state. Existing scoped native SAF OPML tests rerun on v0.3.1. Go race/vet, production dependency audit and vulnerability checks pass; bounded HTML/OPML fuzz campaigns pass. Public/source/history secret-pattern inspection found no candidate secrets in its reviewed 146 objects/artifacts; this is not exhaustive secret detection.
+
+## Ten-domain audit decision
+
+| Domain | Assessment and scope |
+| --- | --- |
+| Malware/device abuse | Conditional: no malicious behavior confirmed by scoped source/artifact review; Google Play Protect verdict unavailable |
+| Deception/MUwS | Pass scoped source: visible RSS reader, normal launcher/install/uninstall, no system impersonation or hidden service |
+| Permissions/APIs | Pass scoped artifact: INTERNET only, native document grants, no installer provider; physical revocation variants remain unqualified |
+| Data/privacy | Conditional: source disclosures and local erase tests pass; Play Console Data Safety and actual cloud-provider delivery not verified |
+| Dynamic code/updates | Pass scoped source/artifact: no executable updater or loader; the prior installer was removed; a Play submission still requires channel-specific packaging and managed updates |
+| Network/cryptography | Conditional: HTTPS/default TLS and bounded content; Android DNS precheck is not socket-level pinning, and a controlled DNS-rebinding test was not run |
+| Third-party SDKs | Pass scoped Android inventory: no third-party ad/analytics SDKs or bundled native libraries; platform decoder/OS patch level varies |
+| Target/platform integrity | Conditional: packaged target 36 meets the consulted Google Play phone-app floor; physical/minimum-OS tests unavailable |
+| Monetization/ads | N/A: no purchases, billing or advertising in this native adapter |
+| Content/safety/IP | Conditional: externally selected feeds, no hosted social/AI generation; owner audience/content-rating and store-listing evidence not supplied |
+
+Verdict: conditional direct-download technical preview for evaluation, **Hold for Google Play submission/production promotion**. No Play Protect clearance claim. A generic installation-risk warning was reported for v0.3.0; its exact classification remains unestablished. Keep protection enabled, allow Google scanning where offered and do not bypass an unresolved warning. Zero identified policy failures in the scoped candidate does not guarantee Google acceptance. No app/appeal was submitted to Google. Workspace Marketplace and OAuth review do not clear Android warnings.
+
+## Prior desktop / Android v0.3.0 evidence
+
 # RSSSplat v0.3.0-preview release evidence
 
 Exact published artifacts and SHA-256 digests are recorded in `docs/release-manifest.json` and the release `SHA256SUMS.txt`. The portable ZIP is built from an explicit whitelist, with an empty data directory and six optional text packs. It includes no user subscriptions, article databases, caches, backups, test APKs or signing keys. The featured OPML remains a separate, intentional public download.
@@ -20,7 +47,7 @@ Exact published artifacts and SHA-256 digests are recorded in `docs/release-mani
 | Sync interoperability | PASS, Go-authored document decoded by installed Android; Android-authored fixture decoded by Go; deterministic offline merge, GUID identity, read counts, independent read/star changes and reading positions tested |
 | Sync file authority | PASS, off connection does no shared-file work; unrelated OPML, symlink target and disconnected worker writes rejected without changing protected files |
 | Android updater | PASS, wrong digest/package/signer and same-version APK rejected; higher-version same-signer fixture accepted; private provider rejects invalid token/write mode; real Android installer showed its Update/Cancel consent dialog for the synthetic fixture |
-| Final signed APK preflight | CONDITIONAL_PREVIEW: all baseline checks pass except minimal-permissions, which flags REQUEST_INSTALL_PACKAGES for app-specific review; raw finding retained in `docs/android-verification.json` |
+| Final signed APK preflight | CONDITIONAL_PREVIEW: all baseline checks pass except minimal-permissions, which flags REQUEST_INSTALL_PACKAGES for app-specific review; raw historical finding retained in the [v0.3.0 release attachment](https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/Android-verification.json) |
 | Physical phones, TalkBack, API 26 runtime, real Google Drive/Dropbox delivery, Windows execution, Linux ARM64 | NOT_RUN; preview gaps |
 
 ## Updater permission review

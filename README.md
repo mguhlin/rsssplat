@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current release: v0.3.0-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.0-preview · Android v0.3.1-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -89,7 +89,7 @@ Optional translations are small JSON text packs in `languages/` beside the deskt
 | KaTeX, six reader layouts, tags/rules, snapshots | Supported | Remain desktop features |
 | Storage | Portable adjacent data folder | App-private SQLite; OPML is portable, databases are separate formats |
 
-Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text, cached images and downloaded media work offline; refreshing or downloading new content needs a connection. INTERNET and REQUEST_INSTALL_PACKAGES are declared. The latter supports user-requested APK updates and still requires Android installation consent; it is not a Play Store approval. Backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
+Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text, cached images and downloaded media work offline; refreshing or downloading new content needs a connection. Only INTERNET is declared in Android v0.3.1. The app no longer downloads APK updates, requests installation permission, or supplies an installer file provider. Backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
 
 Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
 
@@ -101,7 +101,12 @@ Swipe left/right in the entry list to change subscriptions, or in an article to 
 
 Share opens the system share sheet for compatible installed apps, including messaging and bookmarking apps. Embedded images render as images rather than OBJ placeholders. Refresh once to recover markup for articles saved by the older text-only preview. Settings can disable automatic remote images and clear image/media caches. MP4, M4A, OGG and MP3 attachments open a native foreground player with play/pause, seek and stop; Settings also opens a selected media file. Limits: 3 MiB per remote image, 64 MiB image cache, 256 MiB per media file and 512 MiB media cache. Device codecs determine which encodings play.
 
-Install this preview over the existing APK using the same package/signing identity; do not uninstall first. Imported OPML subscriptions and reading state remain in the app. Then **Settings → Check for updates** finds newer preview releases, downloads the APK, verifies its SHA-256, package, higher version code and current signer, and opens Android's installer. Android may ask to allow updates from RSSSplat and always requires installation confirmation. GitHub must provide the release asset digest. There is no silent/background installation.
+Install this preview over the existing APK using the same package/signing identity; do not uninstall first. Imported OPML subscriptions and reading state remain in the app. **Settings → Check for updates** reads release metadata and can open the official GitHub release page. Download and install through Android's ordinary controls. This replaces the preview's APK-downloading installer to remove the restricted installation permission. A Google Play edition would use Play-managed updates.
+
+Android v0.3.1 also disconnects sync and invalidates pending work before deleting records. A cache-cleanup error cannot skip that disconnection; remaining cache files are reported for retry. The same package and signing key preserve subscriptions across an in-place upgrade.
+
+A Play Protect installation warning has been reported for v0.3.0. Its precise classification has not been established. Removing the installer permission fixes a known policy concern, but does not establish that Google has cleared v0.3.1. Keep Play Protect enabled, allow its scan if offered, and do not bypass an unresolved warning. This remains a conditional technical preview, not a Google Play submission or approval.
+
 
 ## Optional shared-file sync
 
