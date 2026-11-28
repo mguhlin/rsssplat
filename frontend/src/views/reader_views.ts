@@ -11,7 +11,7 @@ import {
   faviconMarkup,
   formatArticleDate,
   formatRelativeAge,
-  formatShortTime,
+  formatArticleListDate,
 } from '../format';
 
 export interface ReaderCallbacks {
@@ -476,6 +476,14 @@ function renderOfflineMath(root: HTMLElement): void {
   });
 }
 
+function articleListDateMarkup(article: Article, settings: Settings): string {
+  const date = new Date(article.publishedAt * 1000);
+  if (article.publishedAt <= 0 || !Number.isFinite(date.getTime())) {
+    return `<span class="article-row-time">${th("Date unavailable")}</span>`;
+  }
+  return `<time class="article-row-time" datetime="${date.toISOString()}" title="${escapeHtml(formatArticleDate(article.publishedAt, settings.dateFormat))}">${escapeHtml(formatArticleListDate(article.publishedAt, settings.dateFormat))}</time>`;
+}
+
 function buildDateGroupedListHtml(
   articles: Article[],
   selectedId: number | null,
@@ -502,7 +510,7 @@ function buildDateGroupedListHtml(
           ${iconHtml}
           <span class="article-row-feed">${escapeHtml(art.feedTitle)}</span>
           ${art.isStarred ? `<span aria-label="${th("Starred")}">${icons.starFilled}</span>` : ''}
-          <span class="article-row-time">${escapeHtml(formatShortTime(art.publishedAt))}</span>
+          ${articleListDateMarkup(art, settings)}
         </div>
       </div>
     `;
@@ -607,7 +615,7 @@ export function renderArticlesWorkspace(
               </span>
               <span class="title-line-text ${settings.truncateLongTitles ? 'truncated' : ''}">${escapeHtml(art.title)}</span>
               ${art.isStarred ? icons.starFilled : ''}
-              <span class="article-row-time">${escapeHtml(formatShortTime(art.publishedAt))}</span>
+              ${articleListDateMarkup(art, settings)}
             </div>
             ${expanded ? `<div class="title-line-expanded">${renderSingleArticleMarkup(art, i + 1, settings)}</div>` : ''}
           </div>
@@ -641,7 +649,7 @@ export function renderArticlesWorkspace(
               <div class="article-row-meta">
                 ${faviconMarkup(art.feedFaviconFile, icons.feedDefault)}
                 <span class="article-row-feed">${escapeHtml(art.feedTitle)}</span>
-                <span class="article-row-time">${escapeHtml(formatRelativeAge(art.publishedAt))}</span>
+                ${articleListDateMarkup(art, settings)}
               </div>
               <div class="article-card-title">${escapeHtml(art.title)}</div>
               <div class="article-card-summary">${escapeHtml(art.summary)}</div>

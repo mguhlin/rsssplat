@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.0-preview · Android v0.3.2-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.3-preview · Android v0.3.3-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -94,6 +94,12 @@ Android requires API 26 or newer and targets API 36. It uses Java bytecode, with
 Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
 
 Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
+
+## Article dates
+
+Desktop v0.3.3 shows an absolute date and time in split lists, compact titles and cards, including search results. Stream and magazine views retain their full timestamps. List dates follow **Settings → Timestamp format**; hovering shows the full timestamp. Desktop retains its existing date inference for feeds without a publisher timestamp.
+
+Android v0.3.3 places a date/time beneath each title in All Items, subscriptions, starred items and search results, and beneath the open article heading. Dates use the selected interface language and device time zone. RSS, Atom, RDF and JSON Feed publication dates fall back to valid update dates. An entry without a usable stored timestamp says **Date unavailable**, rather than showing an import date. Refresh feeds once to recover dates for older entries where the feed still provides them; this cannot recover dates omitted by the publisher.
 
 ## Android reading layout
 

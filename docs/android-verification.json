@@ -1,6 +1,6 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "2d2a3a2029988cdfbb30f2e08f0a7ac1da69a1cf2737b6a20413022b7df6cafe",
+  "sha256": "527aa23a1079ceb71ea768b481f9ede966352bc507270e0a7e1b97057881b4f7",
   "result": "PASS_SCOPED",
   "checks": [
     {
@@ -85,19 +85,16 @@
     "publisher identity / store approval",
     "complete secret/dependency/source security audit"
   ],
-  "version": "0.3.2-preview",
+  "version": "0.3.3-preview",
   "review_verdict": "CONDITIONAL_TECHNICAL_PREVIEW_NOT_PLAY_APPROVAL",
   "runtime": {
     "Android16_x86_64_emulator": "PASS",
     "prior_release_seed_checks": 12,
     "signed_upgrade_reader_sync_media_boundary_checks": 41,
     "layout_theme_and_icon_target_checks": 27,
+    "publisher_dates_and_rendering_checks": 17,
     "privacy_cleanup_failure_checks": 6,
-    "320dp_150_percent_text": "PASS native rendered controls",
-    "system_night_transition": "PASS actual Android configuration change",
-    "wide_reading_sidebar": "PASS native window resize",
-    "visual_inspection": "PASS light/dark article and list, dark settings; synthetic data",
-    "v031_to_v032_state": "PASS subscriptions/read/star plus custom/deleted/managed language packs",
+    "v032_to_v033_state": "PASS subscriptions/read/star plus custom/deleted/managed language packs",
     "physical_phone": "NOT_RUN",
     "TalkBack": "NOT_RUN",
     "minimum_API26": "NOT_RUN",
@@ -107,8 +104,8 @@
   "policy_review": {
     "distribution": "conditional direct APK preview, not Google Play approval",
     "permissions": "INTERNET only; no APK installer provider or self-installer",
-    "new_network_or_SDKs": "none for icons, themes or text sizing",
-    "storage": "appearance and reading size saved privately per device",
+    "new_network_or_SDKs": "none for date formatting or display",
+    "storage": "existing publisher timestamps; no database migration",
     "warning": "prior reported installation warning remains unclassified; no clearance claim"
   }
 }

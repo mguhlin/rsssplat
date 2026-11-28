@@ -20,6 +20,21 @@ with sync_playwright() as pw:
  row=page.locator('[data-article-id="80070"]');row.scroll_into_view_if_needed();list_top=page.locator('.article-list-pane').evaluate('(e)=>e.scrollTop');row.focus();page.keyboard.press('Enter');expect(page.locator('[data-article-body="80070"]')).to_be_visible();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2;assert abs(page.locator('.article-list-pane').evaluate('(e)=>e.scrollTop')-list_top)<2
  page.locator('#tb-toggle-sidebar').click();page.locator('#tb-toggle-sidebar').click();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
  page.locator('[data-article-id="80071"]').click();page.locator('[data-nav-feed="81"]').click();expect(page.locator('[data-article-body="81001"]')).to_be_visible();expect(page.locator('[data-nav-feed="81"]')).to_have_class(__import__('re').compile('active'))
+ # Every desktop listing needs a visible absolute date, including filtered searches.
+ for mode in [2,3,4,6]:
+  page.locator(f'[data-view-mode="{mode}"]').click()
+  dates=page.locator('time.article-row-time');expect(dates.first).to_be_visible()
+  assert '2025' in dates.first.inner_text(),(mode,dates.first.inner_text())
+  assert dates.first.get_attribute('datetime').startswith('2025-')
+  assert dates.first.get_attribute('title')
+ for mode in [1,5]:
+  page.locator(f'[data-view-mode="{mode}"]').click()
+  expect(page.locator('.reader-timestamp' if mode==1 else '.magazine-row .article-row-meta').first).to_contain_text('2025')
+ page.locator('[data-view-mode="3"]').click();page.locator('#tb-search').fill('Entry')
+ page.wait_for_timeout(500);expect(page.locator('time.article-row-time').first).to_contain_text('2025')
+ formats=page.evaluate("""async()=>{const m=await import('/src/format.ts');return ['full','iso','us','eu'].map(f=>m.formatArticleListDate(1760000000,f))}""")
+ assert all('2025' in value and ':' in value for value in formats),formats
+ print('PASS: absolute dates across all six desktop layouts and search results; timestamp-format settings retained')
  assert not errors,errors
  print('PASS: sidebar and article-list positions, keyboard selection, read/star updates, collapse/reopen and fast feed switching')
  browser.close()

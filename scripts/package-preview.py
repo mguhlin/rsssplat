@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Package only approved binaries, empty data and optional text packs."""
 from pathlib import Path
-import hashlib,json,shutil,zipfile
+import hashlib,json,shutil,zipfile,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
-out=root/'dist/release-v0.3.0-preview';out.mkdir(parents=True,exist_ok=True)
+version=ET.parse(root/'android/AndroidManifest.xml').getroot().attrib['{http://schemas.android.com/apk/res/android}versionName']
+out=root/('dist/release-v'+version);out.mkdir(parents=True,exist_ok=True)
+report=json.loads((root/'docs/android-verification.json').read_text())
+apk=root/'dist/android/RSSSplat-Android-preview.apk'
+if report.get('sha256')!=hashlib.sha256(apk.read_bytes()).hexdigest() or report.get('version')!=version or report.get('result')!='PASS_SCOPED':raise SystemExit('Verify final signed Android bytes before packaging')
 names=['rsssplat-linux-amd64','rsssplat-windows-amd64.exe','rsssplat-windows-arm64.exe']
 for name in names:shutil.copy2(root/'dist/RSSsplat'/name,out/name)
 shutil.copy2(root/'dist/android/RSSSplat-Android-preview.apk',out/'RSSSplat-Android-preview.apk')
@@ -17,7 +21,7 @@ with zipfile.ZipFile(out/'RSSSplat-Portable.zip','w',zipfile.ZIP_DEFLATED,compre
 with zipfile.ZipFile(out/'RSSSplat-Language-Packs.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
  for path in packs:z.write(path,'languages/'+path.name)
 artifacts=[out/n for n in names+['RSSSplat-Android-preview.apk','RSSSplat-Portable.zip','RSSSplat-Language-Packs.zip']]
-records=[{'artifact':p.name,'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),'bytes':p.stat().st_size} for p in sorted(artifacts)]
+records=[{'artifact':p.name,'version':version,'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),'bytes':p.stat().st_size} for p in sorted(artifacts)]
 (root/'docs/release-manifest.json').write_text(json.dumps(records,indent=2)+'\n')
 (out/'SHA256SUMS.txt').write_text(''.join(r['sha256']+'  '+r['artifact']+'\n' for r in records))
 print(json.dumps(records,indent=2))

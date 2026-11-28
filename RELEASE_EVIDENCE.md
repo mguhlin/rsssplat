@@ -1,3 +1,25 @@
+# RSSSplat desktop and Android v0.3.3-preview release evidence
+
+Current artifact identities and hashes are recorded in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop and Android retain existing data locations. The Android package and preview signing certificate are unchanged; the higher version code supports an in-place upgrade from v0.3.2.
+
+## Visible article dates
+
+Desktop split lists, compact titles and cards now show an absolute date and time, including subscription and search results. Stream and magazine views retain full timestamps. Compact metadata respects the selected timestamp format and exposes the full value in a tooltip and semantic time element. Desktop retains its existing inference for feeds without timestamps.
+
+Android shows a date/time beneath list titles and the open article heading, using the selected interface language and device time zone. RSS/Atom/RDF/JSON Feed publication dates can fall back to usable update dates. Missing dates remain unknown and display a translated “Date unavailable”; refreshing can recover dates still supplied by a feed. Date formatting does not fetch new content or change stored reading state.
+
+## Verification and limits
+
+- Final signed Android 16 emulator: 12 prior-release parser/baseline checks, 41 signed-upgrade/reader/media/sync/boundary checks, 27 layout/theme/target checks, 17 publisher-date/rendering checks, and six cleanup-denial checks passed. The date suite covers timezone offsets, RDF namespace dates, Atom/JSON fallback, unknown dates, subscription/search/star scopes, reading display, device time zone, locale and overflow handling.
+- VCC final signed APK preflight: PASS_SCOPED, INTERNET only, release debug/backup/cleartext restrictions, launcher export, signature and package alignment. No added permissions, SDKs, executable downloads or date-related network recipients.
+- Desktop production frontend build and Go race suite pass. Real-frontend browser fixtures verify dates in all six layouts and search, timestamp-format settings and the existing sidebar/list scroll, keyboard, read/star and rapid feed-switching regressions. Fixture UI rendering is not native assistive-technology qualification.
+- Linux amd64 built with GTK3/WebKitGTK 4.1; Windows amd64/arm64 cross-compiled. Windows hardware and native ARM execution remain NOT_RUN. Existing desktop signatures/runtime prerequisites remain unchanged.
+- Physical Android phones, TalkBack, minimum API 26 execution, real Google Drive/Dropbox delivery and Google Play Protect clearance remain NOT_RUN. This is a conditional technical preview, not store approval or a guarantee concerning the previously reported warning.
+
+Release archives use explicit file allowlists, empty desktop data and optional language JSON packs. Test apps, fixtures, personal feeds/data and private signing material are excluded.
+
+## Prior Android v0.3.2 and desktop evidence
+
 # RSSSplat Android v0.3.2-preview release evidence
 
 The current Android SHA-256 and package identity are in `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop remains v0.3.0-preview. This Android UI release preserves the same package/signing identity and INTERNET-only manifest; no installer provider, APK self-installer, telemetry, new SDK or runtime font download is added.

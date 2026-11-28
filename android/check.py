@@ -22,4 +22,4 @@ def suite(name):
  print(next(line for line in result.splitlines()if 'result=PASS:' in line),flush=True)
 suite('ReaderChecks')
 adb('install','-r',root/'dist/android/RSSSplat-Android-preview.apk')
-for name in ['UpgradeChecks','UXChecks','SecurityChecks']:suite(name)
+for name in ['UpgradeChecks','UXChecks','DateChecks','SecurityChecks']:suite(name)

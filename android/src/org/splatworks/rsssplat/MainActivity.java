@@ -150,13 +150,24 @@ public class MainActivity extends Activity {
  }
  private Scope scope(){String where="(title LIKE ? OR body LIKE ?)";ArrayList<String> args=new ArrayList<>();args.add("%"+search+"%");args.add("%"+search+"%");if(selectedFeed!=0){where+=" AND feed_id=?";args.add(""+selectedFeed);}if(starred)where+=" AND star=1";return new Scope(where,args.toArray(new String[0]));}
  private String scopeName(){if(selectedFeed==0)return t(starred?"Starred Items":"All Items");try(Cursor c=db.rawQuery("SELECT title,folder FROM feeds WHERE id=?",new String[]{""+selectedFeed})){if(c.moveToFirst())return(c.getString(1).isEmpty()?"":c.getString(1)+" / ")+c.getString(0);}return t("Subscriptions");}
+ String articleDate(long seconds){
+  if(seconds<=0||seconds>253402300799L)return t("Date unavailable");
+  java.util.Locale language=Locale.forLanguageTag(locale.replace('_','-'));
+  return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT,language).format(new Date(seconds*1000));
+ }
+ private CharSequence entryText(String name,String date){
+  SpannableString value=new SpannableString(name+"\n"+date);int start=name.length()+1;
+  value.setSpan(new android.text.style.RelativeSizeSpan(.8f),start,value.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+  value.setSpan(new android.text.style.ForegroundColorSpan(muted),start,value.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+  value.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.NORMAL),start,value.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);return value;
+ }
  private long published(long id){try(Cursor c=db.rawQuery("SELECT published FROM articles WHERE id=?",new String[]{""+id})){return c.moveToFirst()?c.getLong(0):0;}}
  private long count(Scope scope){try(Cursor c=db.rawQuery("SELECT count(*) FROM articles WHERE "+scope.where,scope.args)){return c.moveToFirst()?c.getLong(0):0;}}
  private void renderArticles(){
   if(body==null)return;body.removeAllViews();Scope scope=scope();long total=count(scope);if(listPage*100>=total)listPage=Math.max(0,(int)(total-1)/100);
-  try(Cursor c=db.query("articles",new String[]{"id","title","read","star"},scope.where,scope.args,null,null,"published DESC,id DESC","100 OFFSET "+listPage*100)){
+  try(Cursor c=db.query("articles",new String[]{"id","title","read","star","published"},scope.where,scope.args,null,null,"published DESC,id DESC","100 OFFSET "+listPage*100)){
    int rowIndex=0;while(c.moveToNext()){
-    final int rowColor=(rowIndex++%2==0)?paper:stripe;final long id=c.getLong(0);String name=(c.getInt(3)==1?"★ ":"")+c.getString(1);Button b=button(name,()->openArticle(id));b.setText(name);b.setBackgroundColor(rowColor);b.setPadding(dp(12),dp(12),dp(12),dp(12));b.setTextSize(16);b.setTag("entry:"+id);b.setTextColor(ink);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setTypeface(null,c.getInt(2)==0?1:0);b.setContentDescription(name+". "+t(c.getInt(2)==0?"Unread":"Read"));b.setOnLongClickListener(v->{articleActions(id);return true;});body.addView(b,new LinearLayout.LayoutParams(-1,-2));
+    final int rowColor=(rowIndex++%2==0)?paper:stripe;final long id=c.getLong(0);String name=(c.getInt(3)==1?"★ ":"")+c.getString(1);String date=articleDate(c.getLong(4));Button b=button(name,()->openArticle(id));b.setText(entryText(name,date));b.setBackgroundColor(rowColor);b.setPadding(dp(12),dp(12),dp(12),dp(12));b.setTextSize(16);b.setTag("entry:"+id);b.setTextColor(ink);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setTypeface(null,c.getInt(2)==0?1:0);b.setContentDescription(name+". "+date+". "+t(c.getInt(2)==0?"Unread":"Read"));b.setOnLongClickListener(v->{articleActions(id);return true;});body.addView(b,new LinearLayout.LayoutParams(-1,-2));
    }
   }
   if(total==0)body.addView(label(t("No matching entries. Add a feed or refresh your subscriptions."),18));
@@ -178,9 +189,9 @@ public class MainActivity extends Activity {
  static Intent shareIntent(String title,String url){if(title.length()>1000)title=title.substring(0,1000);String safe=ArticleContent.shareURL(url);if(safe.isEmpty())throw new IllegalArgumentException("This entry has no shareable web link.");return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,safe).putExtra(Intent.EXTRA_SUBJECT,title).putExtra(Intent.EXTRA_TITLE,title);}
  private void shareArticle(long id){try(Cursor c=db.rawQuery("SELECT title,url FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst())try{startActivity(Intent.createChooser(shareIntent(c.getString(0),c.getString(1)),t("Share")));}catch(Exception e){notice(e.getMessage());}}}
  private void articleScreen(){
-  try(Cursor c=db.rawQuery("SELECT a.title,a.body,a.url,a.star,a.read,coalesce(h.html,''),f.url FROM articles a JOIN feeds f ON f.id=a.feed_id LEFT JOIN article_content h ON h.article_id=a.id WHERE a.id=?",new String[]{""+articleId})){
+  try(Cursor c=db.rawQuery("SELECT a.title,a.body,a.url,a.star,a.read,coalesce(h.html,''),f.url,a.published FROM articles a JOIN feeds f ON f.id=a.feed_id LEFT JOIN article_content h ON h.article_id=a.id WHERE a.id=?",new String[]{""+articleId})){
    if(!c.moveToFirst()){articleId=0;show();return;}String title=c.getString(0),text=c.getString(1),url=c.getString(2),html=c.getString(5),base=url.isEmpty()?c.getString(6):url;boolean star=c.getInt(3)==1,read=c.getInt(4)==1;
-   ScrollView scroll=new ScrollView(this);articleScroll=scroll;renderedArticleId=articleId;scroll.setTag("reader:article");LinearLayout content=new LinearLayout(this);content.setOrientation(1);content.setPadding(dp(8),dp(6),dp(8),dp(20));TextView heading=label(title,24);heading.setTextIsSelectable(true);content.addView(heading);
+   ScrollView scroll=new ScrollView(this);articleScroll=scroll;renderedArticleId=articleId;scroll.setTag("reader:article");LinearLayout content=new LinearLayout(this);content.setOrientation(1);content.setPadding(dp(8),dp(6),dp(8),dp(20));TextView heading=label(title,24);heading.setTextIsSelectable(true);content.addView(heading);TextView date=label(articleDate(c.getLong(7)),13);date.setTextColor(muted);date.setTag("reader:date");date.setTextIsSelectable(true);content.addView(date);
    for(ArticleContent.Block block:ArticleContent.blocks(html,text,base)){
     if(block.source.isEmpty()){
      SpannableStringBuilder styled=new SpannableStringBuilder(block.text);for(android.text.style.URLSpan link:styled.getSpans(0,styled.length(),android.text.style.URLSpan.class)){int start=styled.getSpanStart(link),end=styled.getSpanEnd(link);String safe=ArticleContent.assetURL(link.getURL(),base,false);styled.removeSpan(link);if(!safe.isEmpty())styled.setSpan(new android.text.style.ClickableSpan(){public void onClick(View v){external(safe);}},start,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
@@ -258,6 +269,7 @@ public class MainActivity extends Activity {
  static Document xml(byte[] bytes)throws Exception{String data=new String(bytes,StandardCharsets.UTF_8);if(data.indexOf('\0')>=0||data.toUpperCase(Locale.ROOT).contains("<!DOCTYPE")||data.toUpperCase(Locale.ROOT).contains("<!ENTITY"))throw new IOException("XML declarations with entities are not supported");if(bytes.length>MAX_BYTES)throw new IOException("XML exceeds 4 MiB");javax.xml.parsers.SAXParserFactory sf=javax.xml.parsers.SAXParserFactory.newInstance();sf.setNamespaceAware(true);org.xml.sax.XMLReader reader=sf.newSAXParser().getXMLReader();reader.setEntityResolver((p,s)->{throw new org.xml.sax.SAXException("External entities disabled");});reader.setContentHandler(new org.xml.sax.helpers.DefaultHandler(){int depth=0,count=0;public void startElement(String u,String l,String q,org.xml.sax.Attributes a)throws org.xml.sax.SAXException{if(++depth>64||++count>20000||a.getLength()>100)throw new org.xml.sax.SAXException("XML structure exceeds limits");}public void endElement(String u,String l,String q){depth--;}});reader.parse(new org.xml.sax.InputSource(new ByteArrayInputStream(bytes)));DocumentBuilderFactory f=DocumentBuilderFactory.newInstance();f.setNamespaceAware(true);f.setExpandEntityReferences(false);DocumentBuilder b=f.newDocumentBuilder();b.setEntityResolver((p,s)->{throw new org.xml.sax.SAXException("External entities disabled");});return b.parse(new ByteArrayInputStream(bytes));}
  static class Entry{String guid,title,body,url,html;long published;Entry(String g,String t,String b,String u){this(g,t,b,u,"");}Entry(String g,String t,String b,String u,String h){guid=g;title=t;body=b;url=u;html=h;}}
  static String child(Element e,String...names){for(String n:names){NodeList all=e.getElementsByTagNameNS("*",n);if(all.getLength()>0)return all.item(0).getTextContent();all=e.getElementsByTagName(n);if(all.getLength()>0)return all.item(0).getTextContent();}return "";}
+ static long parseDates(String...values){for(String value:values){long time=parseDate(value);if(time>0)return time;}return 0;}
  static long parseDate(String value){try{return Math.max(0,java.time.Instant.parse(value.trim()).getEpochSecond());}catch(Exception ignored){}for(String pattern:new String[]{"EEE, d MMM yyyy HH:mm:ss Z","d MMM yyyy HH:mm:ss Z","yyyy-MM-dd'T'HH:mm:ssXXX"})try{return Math.max(0,new java.text.SimpleDateFormat(pattern,Locale.US).parse(value.trim()).getTime()/1000);}catch(Exception ignored){}return 0;}
  static String plain(String text){return ArticleContent.plain(text);}
  private static String content(Element element){
@@ -295,7 +307,7 @@ public class MainActivity extends Activity {
     if(html.isEmpty())html="<p>"+escape(item.optString("content_text",item.optString("summary","")))+"</p>";
     for(String key:new String[]{"image","banner_image"})html=attachment(html,item.optString(key,""),"image/*",item.optString("title",""));
     JSONArray attached=item.optJSONArray("attachments");if(attached!=null)for(int n=0;n<Math.min(attached.length(),12);n++){JSONObject a=attached.getJSONObject(n);html=attachment(html,a.optString("url",""),a.optString("mime_type",""),a.optString("title",item.optString("title","Media")));}
-    html=ArticleContent.clean(html);Entry parsed=new Entry(id,item.optString("title",url),plain(html),url,html);parsed.published=parseDate(item.optString("date_published",item.optString("date_modified","")));result.add(parsed);
+    html=ArticleContent.clean(html);Entry parsed=new Entry(id,item.optString("title",url),plain(html),url,html);parsed.published=parseDates(item.optString("date_published",""),item.optString("date_modified",""));result.add(parsed);
    }return result;
   }
   Document doc=xml(bytes);NodeList items=doc.getElementsByTagNameNS("*","item");if(items.getLength()==0)items=doc.getElementsByTagNameNS("*","entry");if(items.getLength()==0)items=doc.getElementsByTagName("item");if(items.getLength()==0)items=doc.getElementsByTagName("entry");
@@ -306,7 +318,7 @@ public class MainActivity extends Activity {
     NodeList enclosed=item.getElementsByTagNameNS("*",name);if(enclosed.getLength()==0)enclosed=item.getElementsByTagName(name);
     for(int n=0;n<Math.min(enclosed.getLength(),12);n++){Element element=(Element)enclosed.item(n);String src=element.getAttribute("url");if(name.equals("link")&&element.getAttribute("rel").equals("enclosure"))src=element.getAttribute("href");String type=element.getAttribute("type");if(name.equals("thumbnail")||element.getAttribute("medium").equals("image"))type="image/*";html=attachment(html,src,type,title);}
    }
-   String guid=child(item,"guid","id").trim();if(guid.isEmpty()){guid=url.trim();if(guid.isEmpty())guid=AssetCache.key(child(item,"title")+"|"+child(item,"pubDate","published","date","updated")+"|"+child(item,"description","summary")).substring(0,32);}html=ArticleContent.clean(html);Entry parsed=new Entry(guid,title,plain(html),url,html);parsed.published=parseDate(child(item,"pubDate","published","date","updated"));result.add(parsed);
+   String guid=child(item,"guid","id").trim();if(guid.isEmpty()){guid=url.trim();if(guid.isEmpty())guid=AssetCache.key(child(item,"title")+"|"+child(item,"pubDate","published","date","updated")+"|"+child(item,"description","summary")).substring(0,32);}html=ArticleContent.clean(html);Entry parsed=new Entry(guid,title,plain(html),url,html);parsed.published=parseDates(child(item,"pubDate"),child(item,"published"),child(item,"date"),child(item,"updated"));result.add(parsed);
   }
   if(result.isEmpty())throw new IOException("No RSS, Atom, RDF or JSON Feed entries found.");return result;
  }

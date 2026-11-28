@@ -62,6 +62,12 @@ export function formatArticleDate(unixSec: number, format: Settings['dateFormat'
   }
 }
 
+// Absolute date and minute precision for compact list metadata; full timestamp stays in the tooltip.
+export function formatArticleListDate(unixSec: number, format: Settings['dateFormat']): string {
+  const full = formatArticleDate(unixSec, format);
+  return (format === 'full' ? full.replace(/^\S+ /, '') : full).replace(/:\d{2}$/, '');
+}
+
 export function dayGroupLabel(unixSec: number): string {
   const d = new Date(unixSec * 1000);
   const now = new Date();
