@@ -3,7 +3,7 @@
 from pathlib import Path
 import hashlib,json,shutil,zipfile
 root=Path(__file__).resolve().parents[1]
-out=root/'dist/release-v0.2.0-preview';out.mkdir(parents=True,exist_ok=True)
+out=root/'dist/release-v0.3.0-preview';out.mkdir(parents=True,exist_ok=True)
 names=['rsssplat-linux-amd64','rsssplat-windows-amd64.exe','rsssplat-windows-arm64.exe']
 for name in names:shutil.copy2(root/'dist/RSSsplat'/name,out/name)
 shutil.copy2(root/'dist/android/RSSSplat-Android-preview.apk',out/'RSSSplat-Android-preview.apk')

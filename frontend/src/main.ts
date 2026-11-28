@@ -31,11 +31,85 @@ class RSSsplatApp {
   private sidebarCollapsed = false;
   private articles: Article[] = [];
   private selectedArticleId: number | null = null;
+  private selectionGeneration = 0;
+  private renderedScope = "";
+  private lastSidebarTop = 0;
   private expandedTitleIds = new Set<number>();
   private statsCache: DashboardStats | null = null;
   private syncing = false;
   private syncProgress: SyncProgress | null = null;
   private searchTimer: number | null = null;
+
+  private cloudBusy = false;
+  private cloudTimer: number | null = null;
+  private readingPositions = new Map<number, number>();
+
+  private scheduleCloud(): void {
+    if (!this.workspace?.cloudSync?.enabled) return;
+    if (this.cloudTimer !== null) window.clearTimeout(this.cloudTimer);
+    this.cloudTimer = window.setTimeout(() => { this.cloudTimer = null; void this.syncCloud(false); }, 2000);
+  }
+
+  private async syncCloud(manual: boolean): Promise<void> {
+    if (this.cloudBusy || !this.workspace?.cloudSync?.enabled) return;
+    this.cloudBusy = true;
+    try {
+      await api.CloudSyncNow();
+      await this.reloadWorkspace(true);
+      if (manual) this.toast(t('Sync complete'));
+    } catch (error) {
+      if (manual) this.toast(String(error), true);
+    } finally { this.cloudBusy = false; }
+  }
+
+  private async continueCloudReading(): Promise<void> {
+    await this.runSafe('Continue reading', async () => {
+      const article = await api.ContinueCloudReading();
+      this.query.scope = 'feed'; this.query.targetId = article.feedId;
+      this.query.search = ''; this.query.unreadOnly = false; this.query.starredOnly = false;
+      this.selectedArticleId = article.id; this.page = 'articles'; this.viewMode = 3;
+      this.readingPositions.delete(article.id);
+      await this.reloadWorkspace(true);
+      if (!this.articles.some(a => a.id === article.id)) this.articles.unshift(article);
+      this.render();
+    });
+  }
+
+  private wireReadingPositions(container: HTMLElement): void {
+    const bodies = [...container.querySelectorAll<HTMLElement>('[data-article-body]')];
+    if (!bodies.length) return;
+    let scroller: HTMLElement | null = bodies[0].parentElement;
+    while (scroller && scroller !== container && !['auto', 'scroll'].includes(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    if (!scroller) return;
+    const pane = scroller;
+    const active = bodies.find(b => Number(b.dataset.articleBody) === this.selectedArticleId) || bodies[0];
+    const id = Number(active.dataset.articleBody);
+    let touched = false;
+    pane.addEventListener('pointerdown', () => { touched = true; }, { passive: true });
+    pane.addEventListener('wheel', () => { touched = true; }, { passive: true });
+    const restore = (position: number) => {
+      if (!container.isConnected || touched) return;
+      const top = active.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+      pane.scrollTop = top + position / 10000 * Math.max(0, active.scrollHeight - pane.clientHeight);
+    };
+    if (this.readingPositions.has(id)) requestAnimationFrame(() => restore(this.readingPositions.get(id)!));
+    else void api.GetReadingPosition(id).then(position => { if (!touched) { this.readingPositions.set(id, position); restore(position); } }).catch(() => {});
+    let timer: number | null = null;
+    pane.addEventListener('scroll', () => {
+      if (!touched) return;
+      const bounds = pane.getBoundingClientRect();
+      const current = bodies.find(b => b.getBoundingClientRect().bottom > bounds.top + 80 && b.getBoundingClientRect().top < bounds.bottom) || active;
+      const currentId = Number(current.dataset.articleBody);
+      const inside = Math.max(0, bounds.top - current.getBoundingClientRect().top);
+      const fraction = Math.min(10000, Math.round(inside / Math.max(1, current.scrollHeight - pane.clientHeight) * 10000));
+      this.readingPositions.set(currentId, fraction);
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!container.isConnected) return;
+        void api.SaveReadingPosition(currentId, fraction).then(() => this.scheduleCloud()).catch(() => {});
+      }, 700);
+    }, { passive: true });
+  }
 
   private query: ArticleQuery = {
     scope: 'all',
@@ -56,6 +130,8 @@ class RSSsplatApp {
 
   async init(): Promise<void> {
     this.ensureToastContainer();
+    window.addEventListener('focus',()=>void this.syncCloud(false));
+    window.setInterval(()=>{if(document.visibilityState==='visible')void this.syncCloud(false);},120000);
     onSyncProgress((ev) => {
       this.syncing = true;
       this.syncProgress = ev;
@@ -100,6 +176,7 @@ class RSSsplatApp {
 
     window.addEventListener('keydown', (e) => this.handleGlobalKey(e));
     window.addEventListener('click', () => this.closeContextMenu());
+    void this.syncCloud(false);
   }
 
   private async reloadWorkspace(alsoReloadArticles: boolean): Promise<void> {
@@ -130,6 +207,7 @@ class RSSsplatApp {
     targetId: number,
     tagName: string,
   ): Promise<void> {
+    this.selectionGeneration++;
     this.page = 'articles';
     this.query = {
       ...this.query,
@@ -161,6 +239,7 @@ class RSSsplatApp {
   }
 
   private async maybeAutoMarkRead(article: Article): Promise<void> {
+    if (!article.contentHtml && article.summary.startsWith('This entry is in your shared reading list.')) return;
     if (article.isRead) return;
     if (this.workspace.settings.markReadMode === 'manual') return;
     article.isRead = true;
@@ -171,6 +250,14 @@ class RSSsplatApp {
   }
 
   private render(): void {
+    const oldSidebar=this.root.querySelector<HTMLElement>('.sidebar');
+    const sidebarTop=oldSidebar&&oldSidebar.clientHeight>0?oldSidebar.scrollTop:this.lastSidebarTop;this.lastSidebarTop=sidebarTop;
+    const scope=JSON.stringify([this.query.scope,this.query.targetId,this.query.tagName,this.query.search,this.query.sort,this.query.starredOnly,this.query.unreadOnly,this.viewMode]);
+    const listTop=scope===this.renderedScope?(this.root.querySelector<HTMLElement>('.article-list-pane')?.scrollTop??0):0;
+    const active=document.activeElement instanceof HTMLElement&&this.root.contains(document.activeElement)?document.activeElement:null;
+    let focusSelector=active?.id?'#'+CSS.escape(active.id):'';
+    if(active&&!focusSelector)for(const name of ['data-nav-feed','data-nav-folder','data-nav-smart','data-article-id','data-read','data-star']){const value=active.getAttribute(name);if(value!==null){focusSelector=`[${name}="${CSS.escape(value)}"]`;break;}}
+    this.renderedScope=scope;
     const cfg = this.workspace.settings;
     const viewButtons = [
       { id: 1, icon: icons.view1, title: t("View 1: Full Articles Stream") },
@@ -247,6 +334,9 @@ class RSSsplatApp {
 
     const mainPane = this.root.querySelector<HTMLElement>('#main-pane')!;
     this.renderMainPane(mainPane);
+    const sidebar=this.root.querySelector<HTMLElement>('.sidebar');if(sidebar)sidebar.scrollTop=sidebarTop;
+    const list=this.root.querySelector<HTMLElement>('.article-list-pane');if(list)list.scrollTop=listTop;
+    if(focusSelector)this.root.querySelector<HTMLElement>(focusSelector)?.focus({preventScroll:true});
   }
 
   private renderSidebarHtml(cfg: Settings): string {
@@ -337,13 +427,18 @@ class RSSsplatApp {
   private renderMainPane(container: HTMLElement): void {
     const readerCb = {
       onSelectArticle: async (id: number) => {
+        const generation=++this.selectionGeneration;
         this.selectedArticleId = id;
-        const art = this.articles.find((a) => a.id === id);
-        if (art) await this.maybeAutoMarkRead(art);
+        let art = this.articles.find((a) => a.id === id);
+        if(art && !art.contentHtml && art.summary.startsWith('This entry is in your shared reading list.')) {try {const loaded=await api.LoadSyncedArticle(id);Object.assign(art,loaded);}catch(error){this.toast(String(error),true);}}
+        if(generation!==this.selectionGeneration)return;
+        if (art) {await this.maybeAutoMarkRead(art);if(generation!==this.selectionGeneration)return;const position=this.readingPositions.get(id)??await api.GetReadingPosition(id);this.readingPositions.set(id,position);await api.SaveReadingPosition(id,position);this.scheduleCloud();}
+        if(generation!==this.selectionGeneration)return;
         this.render();
       },
       onToggleStar: async (id: number, starred: boolean) => {
         await api.SetArticleStarred(id, starred);
+        this.scheduleCloud();
         const art = this.articles.find((a) => a.id === id);
         if (art) art.isStarred = starred;
         this.workspace.starredCount = Math.max(0, this.workspace.starredCount + (starred ? 1 : -1));
@@ -351,6 +446,7 @@ class RSSsplatApp {
       },
       onToggleRead: async (id: number, isRead: boolean) => {
         await api.SetArticleRead(id, isRead);
+        this.scheduleCloud();
         await this.reloadWorkspace(true);
       },
       onDeleteArticle: async (id: number) => {
@@ -404,11 +500,16 @@ class RSSsplatApp {
         this.workspace.settings,
         readerCb,
       );
+      this.wireReadingPositions(container);
       return;
     }
 
     if (this.page === 'settings') {
       renderSettingsView(container, this.workspace.settings, {
+        onChooseCloudSync:(create)=>this.runSafe('Connect optional sync',async()=>{await api.ChooseCloudSyncFile(create);await this.reloadWorkspace(false);}),
+        onCloudSync:()=>this.syncCloud(true),
+        onDisconnectCloudSync:()=>this.runSafe('Disconnect sync',async()=>{await api.DisconnectCloudSync();await this.reloadWorkspace(false);this.toast(t('Sync disconnected. Local data is kept.'));}),
+        onContinueReading:()=>this.continueCloudReading(),
         onSaveSettings: (next) =>
           this.runSafe('Save settings', async () => {
             await api.SaveSettings(next);
@@ -504,7 +605,7 @@ class RSSsplatApp {
             await this.reloadWorkspace(false);
             this.showFirstRunSplash();
           }),
-      }, this.workspace.languages);
+      }, this.workspace.languages,this.workspace.cloudSync);
       return;
     }
 
@@ -798,6 +899,7 @@ class RSSsplatApp {
     try {
       const sum = await api.ImportOPMLDialog();
       if (sum.feedsAdded > 0 || sum.feedsSkipped > 0 || sum.foldersAdded > 0) {
+        this.scheduleCloud();
         this.toast(`OPML imported: ${sum.feedsAdded} feed(s), ${sum.foldersAdded} folder(s), ${sum.feedsSkipped} skipped.`);
         await this.reloadWorkspace(false);
         if (sum.feedsAdded > 0) {

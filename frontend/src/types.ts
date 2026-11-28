@@ -142,6 +142,7 @@ export interface AppInfo {
 }
 
 export interface WorkspaceSnapshot {
+ cloudSync?: CloudSyncInfo;
   info: AppInfo;
   folders: Folder[];
   feeds: Feed[];
@@ -230,3 +231,5 @@ export interface PruneResult {
   removedFiles: number;
   reclaimedBytes: number;
 }
+
+export interface CloudSyncInfo { enabled: boolean; fileName: string; status: string; lastArticleId: number; lastTitle: string; lastPosition: number; }

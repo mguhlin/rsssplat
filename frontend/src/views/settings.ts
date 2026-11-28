@@ -1,8 +1,12 @@
-import { th } from '../i18n';
-import type { Settings } from '../types';
+import { th,t } from '../i18n';
+import type { Settings, CloudSyncInfo } from '../types';
 import { escapeHtml } from '../format';
 
 export interface SettingsCallbacks {
+ onChooseCloudSync:(create:boolean)=>Promise<void>;
+ onCloudSync:()=>Promise<void>;
+ onDisconnectCloudSync:()=>Promise<void>;
+ onContinueReading:()=>Promise<void>;
   onSaveSettings: (cfg: Settings) => Promise<void>;
   onImportOPML: () => Promise<void>;
   onExportOPML: () => Promise<void>;
@@ -27,7 +31,7 @@ const FONT_FAMILIES = [
 
 const WIDTH_OPTIONS = ['default', '700px', '800px', '900px', '950px', '1100px', '1280px', '100%'];
 
-export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: SettingsCallbacks, languages: {code: string; name: string}[] = []): void {
+export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: SettingsCallbacks, languages: {code: string; name: string}[] = [], cloud?:CloudSyncInfo): void {
   const numOpts = (vals: number[], current: number) =>
     vals.map((v) => `<option value="${v}" ${v === current ? 'selected' : ''}>${v}</option>`).join('');
 
@@ -44,6 +48,18 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
   container.innerHTML = `
     <div class="page-scroll">
       <div class="page-inner">
+        <section class="settings-group">
+          <h2 class="section-heading">${th("Shared file sync (optional)")}</h2>
+          <p class="settings-note">${th("Off by default. Choose the same writable JSON file in a Google Drive or Dropbox synced folder, or an Android document provider. Sync shares subscriptions, article headers, read state, stars and reading position. Article text and media stay local. Provider delivery may take time.")}</p>
+          <p role="status">${escapeHtml(tCloud(cloud))}</p>
+          <div class="settings-controls">
+            <button class="btn" type="button" id="choose-cloud-file">${th("Choose sync file")}</button>
+            <button class="btn" type="button" id="create-cloud-file">${th("Create sync file")}</button>
+            ${cloud?.enabled ? `<button class="btn" type="button" id="cloud-sync-now">${th("Sync now")}</button><button class="btn" type="button" id="cloud-disconnect">${th("Disconnect sync")}</button>` : ''}
+            ${cloud?.enabled && cloud.lastTitle ? `<button class="btn" type="button" id="cloud-continue">${th("Continue reading")}: ${escapeHtml(cloud.lastTitle)}</button>` : ''}
+          </div>
+          <p class="settings-note">${th("Sync is not required. Disconnecting keeps local data. Feed removals, tags, rules and app-specific settings stay local. Keep the shared file private; it contains feed and article addresses and reading state.")}</p>
+        </section>
         <section class="settings-group">
           <h2 class="section-heading">${th("Subscriptions, Rules & Local Storage")}</h2>
           <div class="settings-row">
@@ -293,6 +309,11 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
   `;
 
   // Wire import/export/destructive buttons
+  container.querySelector('#choose-cloud-file')?.addEventListener('click',()=>cb.onChooseCloudSync(false));
+  container.querySelector('#create-cloud-file')?.addEventListener('click',()=>cb.onChooseCloudSync(true));
+  container.querySelector('#cloud-sync-now')?.addEventListener('click',()=>cb.onCloudSync());
+  container.querySelector('#cloud-disconnect')?.addEventListener('click',()=>cb.onDisconnectCloudSync());
+  container.querySelector('#cloud-continue')?.addEventListener('click',()=>cb.onContinueReading());
   container.querySelector('#btn-import-opml')?.addEventListener('click', () => cb.onImportOPML());
   container.querySelector('#btn-export-opml')?.addEventListener('click', () => cb.onExportOPML());
   container.querySelector('#btn-delete-feeds')?.addEventListener('click', () => cb.onDeleteAllFeeds());
@@ -386,3 +407,5 @@ function checkboxRow(id: string, label: string, checked: boolean, note?: string)
     </div>
   `;
 }
+
+function tCloud(cloud?:CloudSyncInfo):string { return cloud?.enabled ? `${cloud.fileName} · ${t(cloud.status)}` : t('Off'); }

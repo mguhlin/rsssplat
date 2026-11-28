@@ -1,7 +1,7 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "76d8c2740435a1f0a6bb66d3d8c0254b5b533b647df94ad9ef2ad3cb61a7e54a",
-  "result": "PASS_SCOPED",
+  "sha256": "e98463020348d0fbba55a5682a3612431242247803b0ef21ef307301ecd7d177",
+  "result": "FAIL",
   "checks": [
     {
       "check": "release-debug-flag",
@@ -25,12 +25,15 @@
     },
     {
       "check": "minimal-permissions",
-      "status": "PASS",
+      "status": "FAIL",
       "evidence": {
         "declared": [
-          "android.permission.INTERNET"
+          "android.permission.INTERNET",
+          "android.permission.REQUEST_INSTALL_PACKAGES"
         ],
-        "needs_app_specific_review": []
+        "needs_app_specific_review": [
+          "android.permission.REQUEST_INSTALL_PACKAGES"
+        ]
       }
     },
     {
@@ -38,7 +41,7 @@
       "status": "PASS",
       "evidence": [
         {
-          "component": "E: activity (line=5)",
+          "component": "E: activity (line=6)",
           "launcher": true
         }
       ]
@@ -85,15 +88,35 @@
     "publisher identity / store approval",
     "complete secret/dependency/source security audit"
   ],
+  "review_verdict": "CONDITIONAL_PREVIEW",
+  "app_specific_review": {
+    "permission": "android.permission.REQUEST_INSTALL_PACKAGES",
+    "disposition": "Reviewed sideload-preview exception; baseline FAIL retained",
+    "purpose": "Explicit user-requested signed APK update through Android consent UI",
+    "controls": [
+      "fixed release repository",
+      "SHA-256 digest",
+      "matching package and installed signer",
+      "strictly higher version code",
+      "private read-only expiring provider grant",
+      "Android installer Update/Cancel confirmation observed"
+    ],
+    "store_qualification": "NOT_RUN; no Play approval claim"
+  },
   "runtime": {
     "android16_emulator": "PASS",
-    "parser_and_installed_checks": 12,
-    "SAF_import_export": "PASS actual document-provider streams and resulting OPML",
-    "locale_switch": "PASS Spanish / Arabic / English",
-    "large_text_rotation": "PASS 150% system font and landscape",
+    "legacy_parser_installed_checks": 12,
+    "new_upgrade_reader_sync_media_boundary_checks": 41,
+    "signed_v02_to_v03_retention": "PASS",
+    "native_SAF_OPML_import_export": "PASS",
+    "native_SAF_sync_create_reopen_disconnect": "PASS",
+    "featured_OPML_additive_import": "PASS 45 HTTPS plus existing synthetic feed",
+    "Go_Android_sync_fixtures": "PASS both directions",
+    "native_media": "PASS MP3/M4A/OGG/H264-AAC MP4",
+    "native_installer_consent": "PASS observed Update/Cancel; synthetic update cancelled",
     "physical_phone": "NOT_RUN",
     "TalkBack": "NOT_RUN",
-    "minimum_api26_runtime": "NOT_RUN"
-  },
-  "channel": "preview download; not store qualification"
+    "minimum_API26": "NOT_RUN",
+    "live_Google_Drive_Dropbox_delivery": "NOT_RUN"
+  }
 }

@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Native-frontend regression with synthetic data. Needs Python Playwright and a local Vite server."""
+import argparse,json,shutil,subprocess
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+root=Path(__file__).resolve().parents[1]
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--url',default='http://127.0.0.1:4190');args=p.parse_args()
+settings=json.loads(subprocess.check_output(['go','run','-buildvcs=false','scripts/ui-fixture.go'],cwd=root,text=True))
+feeds=[{'id':n,'title':f'Synthetic feed {n:03}','feedUrl':f'https://example.org/{n}/feed','folderId':0,'unreadCount':100,'totalCount':100,'lastError':'','faviconFile':''}for n in range(1,101)]
+fixture={'info':{'name':'RSSSplat','version':'0.3.0','dataDir':'./data','platform':'linux','arch':'amd64','portableMode':True},'folders':[],'feeds':feeds,'tags':[],'rules':[],'settings':settings,'languages':[{'code':'en_US','name':'English','direction':'ltr'}],'allUnread':10000,'starredCount':0,'cloudSync':{'enabled':False,'status':'Off','fileName':'','lastTitle':'','lastArticleId':0,'lastPosition':0}}
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
+ page=browser.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.add_init_script('''(()=>{const fixture='''+json.dumps(fixture)+''';const data={};let cfg=fixture.settings;window.go={app:{Service:new Proxy({},{get:(_,method)=>async(...args)=>{if(method==='GetWorkspace')return {...fixture,settings:cfg,customLocale:{}};if(method==='GetSettings')return cfg;if(method==='SaveSettings'){cfg=args[0];return cfg;}if(method==='QueryArticles'){let id=args[0].targetId||1;if(!data[id])data[id]=Array.from({length:100},(_,i)=>({id:id*1000+i+1,feedId:id,feedTitle:'Synthetic feed '+id,guid:''+(i+1),title:'Entry '+id+' / '+(i+1),url:'https://example.org/'+id+'/'+i,author:'',summary:'Synthetic text',contentHtml:'<p>Synthetic saved article.</p>'.repeat(60),publishedAt:1760000000-i*3600,fetchedAt:1760000000,isRead:false,isStarred:false,isDeleted:false,tags:[]}));return data[id];}if(method==='SetArticleRead'){await new Promise(r=>setTimeout(r,40));for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isRead=args[1];return;}if(method==='SetArticleStarred'){for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isStarred=args[1];return;}if(method==='GetReadingPosition')return 0;if(method==='SaveReadingPosition')return;return {};}})}};})();''')
+ page.goto(args.url);feed=page.locator('[data-nav-feed="80"]');feed.scroll_into_view_if_needed();feed.click();expect(page.locator('[data-article-id="80001"]')).to_be_visible()
+ sidebar=page.locator('.sidebar');top=sidebar.evaluate('(e)=>e.scrollTop');assert top>500
+ page.locator('[data-article-id="80003"]').click();expect(page.locator('[data-article-body="80003"]')).to_be_visible();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
+ page.locator('[data-star="80003"]').click();expect(page.locator('[data-star="80003"]')).to_have_attribute('data-starred','1');assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
+ page.locator('[data-read="80003"]').click();expect(page.locator('[data-read="80003"]')).to_have_attribute('data-isread','0');assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
+ row=page.locator('[data-article-id="80070"]');row.scroll_into_view_if_needed();list_top=page.locator('.article-list-pane').evaluate('(e)=>e.scrollTop');row.focus();page.keyboard.press('Enter');expect(page.locator('[data-article-body="80070"]')).to_be_visible();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2;assert abs(page.locator('.article-list-pane').evaluate('(e)=>e.scrollTop')-list_top)<2
+ page.locator('#tb-toggle-sidebar').click();page.locator('#tb-toggle-sidebar').click();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
+ page.locator('[data-article-id="80071"]').click();page.locator('[data-nav-feed="81"]').click();expect(page.locator('[data-article-body="81001"]')).to_be_visible();expect(page.locator('[data-nav-feed="81"]')).to_have_class(__import__('re').compile('active'))
+ assert not errors,errors
+ print('PASS: sidebar and article-list positions, keyboard selection, read/star updates, collapse/reopen and fast feed switching')
+ browser.close()

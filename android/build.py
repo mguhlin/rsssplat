@@ -42,6 +42,7 @@ def main():
  for code in filter(None,a.languages.split(',')):
   if code not in ['es','vi','ar','zh','hi','ur']:raise SystemExit('Unknown language: '+code)
   shutil.copy2(PROJECT/'languages'/f'{code}.json',build/'assets/languages'/f'{code}.json')
+ shutil.copy2(ROOT/'language-history.json',build/'assets/language-history.json')
  run([tools/'aapt2','compile','--dir',ROOT/'res','-o',build/'resources.zip'])
  run([tools/'aapt2','link','-I',android,'--manifest',ROOT/'AndroidManifest.xml','--min-sdk-version','26','--target-sdk-version','36','-o',build/'unsigned.apk','-A',build/'assets',build/'resources.zip'])
  run(['java','com.sun.tools.javac.Main','-source','8','-target','8','-bootclasspath',str(tools/'core-lambda-stubs.jar')+os.pathsep+str(android),'-encoding','UTF-8','-d',build/'classes',*sorted((ROOT/'src').rglob('*.java'))])

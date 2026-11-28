@@ -147,6 +147,10 @@ func sanitizeLabel(s string) string {
 
 func (s *Store) migrate() error {
 	schema := `
+ CREATE TABLE IF NOT EXISTS cloud_meta(name TEXT PRIMARY KEY,value TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS cloud_records(kind TEXT NOT NULL,record_key TEXT NOT NULL,record TEXT NOT NULL,PRIMARY KEY(kind,record_key));
+ CREATE TABLE IF NOT EXISTS cloud_ignored(feed_url TEXT PRIMARY KEY);
+
 	CREATE TABLE IF NOT EXISTS schema_meta (
 		key TEXT PRIMARY KEY,
 		value TEXT NOT NULL
@@ -481,6 +485,7 @@ func (s *Store) CreateFeed(ctx context.Context, f model.Feed) (model.Feed, error
 	}
 	f.ID, _ = res.LastInsertId()
 	f.CreatedAt = now
+	_, _ = s.db.ExecContext(ctx, "DELETE FROM cloud_ignored WHERE feed_url=?", f.FeedURL)
 	return f, nil
 }
 
@@ -515,8 +520,18 @@ func (s *Store) UpdateFeedSyncState(ctx context.Context, feedID int64, title, si
 }
 
 func (s *Store) DeleteFeed(ctx context.Context, id int64) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM feeds WHERE id = ?`, id)
-	return err
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO cloud_ignored(feed_url) SELECT feed_url FROM feeds WHERE id=?", id); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM feeds WHERE id=?", id); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Store) DeleteAllFeedsAndFolders(ctx context.Context) error {
@@ -525,6 +540,9 @@ func (s *Store) DeleteAllFeedsAndFolders(ctx context.Context) error {
 		return err
 	}
 	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO cloud_ignored(feed_url) SELECT feed_url FROM feeds"); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM articles`); err != nil {
 		return err
 	}
@@ -543,40 +561,55 @@ func (s *Store) DeleteAllFeedsAndFolders(ctx context.Context) error {
 // without disturbing read, starred, deleted, or tag state.
 // Returns (articleID, isNew, error).
 func (s *Store) UpsertArticle(ctx context.Context, a model.Article) (int64, bool, error) {
-	var existingID int64
-	err := s.db.QueryRowContext(ctx, `SELECT id FROM articles WHERE feed_id = ? AND guid = ?`, a.FeedID, a.GUID).Scan(&existingID)
-	if err == nil {
-		_, _ = s.db.ExecContext(ctx, `
-			UPDATE articles
-			SET title = ?, url = ?, author = ?, summary = ?, content_html = ?,
-			    thumbnail_file = CASE WHEN ? != '' THEN ? ELSE thumbnail_file END,
-			    published_at = ?
-			WHERE id = ?
-		`, a.Title, a.URL, a.Author, a.Summary, a.ContentHTML, a.ThumbnailFile, a.ThumbnailFile, a.PublishedAt, existingID)
-		return existingID, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return 0, false, err
-	}
-	readInt, starInt, delInt := boolToInt(a.IsRead), boolToInt(a.IsStarred), boolToInt(a.IsDeleted)
-	res, err := s.db.ExecContext(ctx, `
-		INSERT INTO articles(feed_id, guid, title, url, author, summary, content_html, thumbnail_file, published_at, fetched_at, is_read, is_starred, is_deleted)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, a.FeedID, a.GUID, a.Title, a.URL, a.Author, a.Summary, a.ContentHTML, a.ThumbnailFile, a.PublishedAt, a.FetchedAt, readInt, starInt, delInt)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, false, err
 	}
-	id, _ := res.LastInsertId()
-	for _, tagName := range a.Tags {
-		_ = s.AddTagToArticle(ctx, id, tagName)
+	defer tx.Rollback()
+	var id int64
+	fresh := false
+	err = tx.QueryRowContext(ctx, "SELECT id FROM articles WHERE feed_id=? AND guid=?", a.FeedID, a.GUID).Scan(&id)
+	if err == nil {
+		_, err = tx.ExecContext(ctx, `UPDATE articles SET title=?,url=?,author=?,summary=?,content_html=?,thumbnail_file=CASE WHEN ?!='' THEN ? ELSE thumbnail_file END,published_at=? WHERE id=?`, a.Title, a.URL, a.Author, a.Summary, a.ContentHTML, a.ThumbnailFile, a.ThumbnailFile, a.PublishedAt, id)
+	} else if errors.Is(err, sql.ErrNoRows) {
+		var result sql.Result
+		result, err = tx.ExecContext(ctx, `INSERT INTO articles(feed_id,guid,title,url,author,summary,content_html,thumbnail_file,published_at,fetched_at,is_read,is_starred,is_deleted) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, a.FeedID, a.GUID, a.Title, a.URL, a.Author, a.Summary, a.ContentHTML, a.ThumbnailFile, a.PublishedAt, a.FetchedAt, boolToInt(a.IsRead), boolToInt(a.IsStarred), boolToInt(a.IsDeleted))
+		if err == nil {
+			id, _ = result.LastInsertId()
+			fresh = true
+		}
 	}
-	return id, true, nil
+	if err != nil {
+		return 0, false, err
+	}
+	if fresh {
+		if err = cloudRestoreArticle(ctx, tx, id); err != nil {
+			return 0, false, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return 0, false, err
+	}
+	if fresh {
+		for _, name := range a.Tags {
+			_ = s.AddTagToArticle(ctx, id, name)
+		}
+	}
+	return id, fresh, nil
 }
 
 // PruneFeedArticles removes oldest non-starred articles exceeding maxKeep for one feed.
 func (s *Store) PruneFeedArticles(ctx context.Context, feedID int64, maxKeep int) error {
 	if maxKeep <= 0 {
 		return nil
+	}
+	path, cloudErr := s.CloudPath(ctx)
+	if cloudErr != nil {
+		return cloudErr
+	}
+	if path != "" {
+		_, err := s.db.ExecContext(ctx, `UPDATE articles SET content_html='',summary=? WHERE feed_id=? AND is_starred=0 AND id NOT IN (SELECT id FROM articles WHERE feed_id=? AND is_deleted=0 ORDER BY published_at DESC,id DESC LIMIT ?)`, CloudPlaceholder, feedID, feedID, maxKeep)
+		return err
 	}
 	_, err := s.db.ExecContext(ctx, `
 		DELETE FROM articles
@@ -759,13 +792,11 @@ func (s *Store) GetArticle(ctx context.Context, id int64) (model.Article, error)
 }
 
 func (s *Store) SetArticleRead(ctx context.Context, id int64, isRead bool) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE articles SET is_read = ? WHERE id = ?`, boolToInt(isRead), id)
-	return err
+	return s.cloudSetState(ctx, id, "is_read", isRead)
 }
 
 func (s *Store) SetArticleStarred(ctx context.Context, id int64, starred bool) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE articles SET is_starred = ? WHERE id = ?`, boolToInt(starred), id)
-	return err
+	return s.cloudSetState(ctx, id, "is_starred", starred)
 }
 
 func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
@@ -774,19 +805,24 @@ func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
 }
 
 func (s *Store) MarkReadByScope(ctx context.Context, scope string, targetID int64, tagName string) (int64, error) {
+	tx, beginErr := s.db.BeginTx(ctx, nil)
+	if beginErr != nil {
+		return 0, beginErr
+	}
+	defer tx.Rollback()
 	var res sql.Result
 	var err error
 	switch scope {
 	case "all":
-		res, err = s.db.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0`)
+		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0`)
 	case "starred":
-		res, err = s.db.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_starred = 1 AND is_read = 0 AND is_deleted = 0`)
+		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_starred = 1 AND is_read = 0 AND is_deleted = 0`)
 	case "feed":
-		res, err = s.db.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE feed_id = ? AND is_read = 0 AND is_deleted = 0`, targetID)
+		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE feed_id = ? AND is_read = 0 AND is_deleted = 0`, targetID)
 	case "folder":
-		res, err = s.db.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0 AND feed_id IN (SELECT id FROM feeds WHERE folder_id = ?)`, targetID)
+		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0 AND feed_id IN (SELECT id FROM feeds WHERE folder_id = ?)`, targetID)
 	case "tag":
-		res, err = s.db.ExecContext(ctx, `
+		res, err = tx.ExecContext(ctx, `
 			UPDATE articles SET is_read = 1
 			WHERE is_read = 0 AND is_deleted = 0 AND id IN (
 				SELECT at.article_id FROM article_tags at JOIN tags t ON t.id = at.tag_id WHERE LOWER(t.name) = LOWER(?)
@@ -799,7 +835,8 @@ func (s *Store) MarkReadByScope(ctx context.Context, scope string, targetID int6
 		return 0, err
 	}
 	n, _ := res.RowsAffected()
-	return n, nil
+	_ = s.cloudCapture(ctx, tx)
+	return n, tx.Commit()
 }
 
 // --- Tags ---
@@ -955,6 +992,9 @@ func (s *Store) ResetAllData(ctx context.Context) error {
 		`DELETE FROM folders`,
 		`DELETE FROM rules`,
 		`DELETE FROM settings`,
+		`DELETE FROM cloud_records`,
+		`DELETE FROM cloud_ignored`,
+		`DELETE FROM cloud_meta`,
 	} {
 		if _, err := tx.ExecContext(ctx, stmt); err != nil {
 			return err

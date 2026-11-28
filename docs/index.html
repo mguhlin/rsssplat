@@ -255,7 +255,7 @@
         <h1>Read RSS, Atom &amp; RDF feeds off a flash drive — no browser required.</h1>
         <p><strong>RSSsplat</strong> is a clean-room, portable Go desktop feed reader for Linux and Windows. Sync articles, favicons, and embedded images into a single <code>./data/</code> folder and read completely offline.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
           <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
         </div>
       </div>
@@ -265,11 +265,11 @@
       <h2 id="reading-selections-title">Miguel's Reading Selections</h2>
       <p>Explore 46 feed subscriptions selected by Miguel. Download the OPML collection and import it into RSSsplat or another reader that supports OPML.</p>
       <a class="btn btn-primary" href="downloads/MiguelsReads_RSSsplat.opml" download="MiguelsReads_RSSsplat.opml">Download Miguel's Reading Selections (OPML)</a>
-      <p class="import-help">Desktop: <strong>Settings → Import OPML Subscriptions</strong>. Android: <strong>Settings → Import OPML</strong>; the preview imports the HTTPS subscriptions and skips one HTTP address.</p>
+      <p class="import-help">Desktop: <strong>Settings → Import OPML Subscriptions</strong>. Android: <strong>Settings → Get Miguel’s Reads</strong> or Import OPML; the preview imports the HTTPS subscriptions and skips one HTTP address.</p>
     </section>
 
     <section id="downloads">
-      <h2>Portable Downloads (v0.2.0-preview Prerelease)</h2>
+      <h2>Portable Downloads (v0.3.0-preview Prerelease)</h2>
       <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
       <table class="downloads-table">
         <thead>
@@ -283,25 +283,25 @@
         <tbody>
           <tr>
             <td><strong>Linux (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
             <td><code>libgtk-3</code> &amp; <code>libwebkit2gtk-4.1</code></td>
             <td><span class="badge">Tested on Debian 13</span></td>
           </tr>
           <tr>
             <td><strong>Windows (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
             <td>Windows 10/11 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
             <td><strong>Windows (ARM64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
             <td>Windows 11 ARM64 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
             <td><strong>Verification Checksums</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
             <td>SHA-256 digests</td>
             <td><a href="https://github.com/mguhlin/rsssplat/blob/main/RELEASE_EVIDENCE.md">Release Evidence</a></td>
           </tr>
@@ -312,7 +312,8 @@
       </div>
     </section>
 
-    <section id="android"><h2>Android preview</h2><p>A native Android reader with saved-text reading, search, read/star state, RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages. It uses its own private database. Desktop images, KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.2.0-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p><p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. The final APK passed VCC artifact checks and installed Android 16 emulator checks, including real OPML provider import/export. Physical phones, TalkBack and minimum-OS testing remain unqualified. This is an evaluation download, not Play Store approval.</p></section>
+    <section id="android"><h2>Android v0.3.0-preview</h2><p>A native Android reader with swipe navigation, system share buttons, article images, read/unread controls and long-press bulk actions above or below an entry. Play MP4, M4A, OGG and MP3 attachments or selected files in the app. Get Miguel’s Reads imports the featured selections without replacing existing subscriptions. RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages remain available. KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.0-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p><p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. Signed APK checks and Android 16 emulator evidence are linked above. The updater permission has an explicit app-specific review; the baseline VCC minimal-permissions check flags it for review. Settings → Check for updates downloads verified newer APKs and opens Android’s installer with your confirmation. Install over the existing app to retain feeds and reading state. Physical phones, TalkBack and minimum-OS testing remain unqualified. This is an evaluation download, not Play Store approval.</p></section>
+    <section id="sync"><h2>Optional desktop ↔ Android sync</h2><p>Create a shared JSON file in an existing Google Drive/Dropbox desktop folder, then choose the same writable file through Android’s document provider. Subscriptions, article headers, read counts, read/unread, stars and reading position merge across devices. Bodies and media stay local. Sync starts off; RSSSplat works independently without it. Your provider handles cloud delivery; read-only links, separate downloaded copies and provider conflict copies need attention.</p><p>Desktop v0.3.0 also preserves your subscription sidebar scroll position when you select entries or change read/star state. <a href="https://github.com/mguhlin/rsssplat#optional-shared-file-sync">Setup and preview limits</a>.</p></section>
     <section id="languages"><h2>Seven small language packs</h2><p>English, Spanish, Vietnamese, Arabic, Chinese, Hindi and Urdu are available in Settings, with RTL layout for Arabic and Urdu. Optional desktop translations are ordinary JSON files in the adjacent <code>languages/</code> folder. Remove unwanted packs while the app is closed; English remains available. Android can remove installed packs, or a source build can include only selected languages. The APK still contains its original compressed assets until rebuilt. Feed text is never translated; some diagnostics use English fallback.</p><p>The portable ZIP includes all desktop executables and language packs. Individual desktop executables work in English without extra packs.</p></section>
     <section id="features">
       <h2>Built for Everyday Reading</h2>
@@ -363,7 +364,7 @@
       <div class="grid">
         <div class="card">
           <h3>Zero Accounts or Telemetry</h3>
-          <p>No cloud accounts, no analytics, no ads, no API keys, and no AI calls. Network traffic goes strictly to the feeds you subscribe to (plus optional site icons and article images).</p>
+          <p>No RSSSplat account, analytics, ads, API keys or AI calls. Feed/image/media hosts receive content requests. Optional shared-file sync uses your chosen provider; Android updates and Miguel’s Reads contact GitHub. Sharing goes to the app you select.</p>
         </div>
         <div class="card">
           <h3>Hardened Feed &amp; HTML Parsing</h3>

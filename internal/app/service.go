@@ -25,7 +25,7 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.2.0"
+const AppVersion = "0.3.0"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -42,6 +42,7 @@ type AppInfo struct {
 
 // WorkspaceSnapshot bundles sidebar, rules, tags, settings, and locale in one call.
 type WorkspaceSnapshot struct {
+	CloudSync    CloudSyncInfo     `json:"cloudSync"`
 	Info         AppInfo           `json:"info"`
 	Folders      []model.Folder    `json:"folders"`
 	Feeds        []model.Feed      `json:"feeds"`
@@ -69,18 +70,22 @@ type DialogResult struct {
 
 // Service is the Wails-bound desktop backend facade.
 type Service struct {
-	ctx        context.Context
-	store      *sqlite.Store
-	media      *mediacache.Cache
-	fetcher    *feed.Fetcher
-	dataDir    string
-	logPath    string
-	portable   bool
-	syncMu     sync.Mutex
-	syncCancel context.CancelFunc
-	syncGen    atomic.Uint64
-	bgStop     chan struct{}
-	bgOnce     sync.Once
+	ctx           context.Context
+	store         *sqlite.Store
+	media         *mediacache.Cache
+	fetcher       *feed.Fetcher
+	dataDir       string
+	logPath       string
+	portable      bool
+	syncMu        sync.Mutex
+	syncCancel    context.CancelFunc
+	syncGen       atomic.Uint64
+	bgStop        chan struct{}
+	bgOnce        sync.Once
+	cloudRun      sync.Mutex
+	cloudEpoch    atomic.Uint64
+	cloudStatusMu sync.RWMutex
+	cloudMessage  string
 }
 
 // NewService constructs a Service wired to portable SQLite and media storage.
@@ -105,6 +110,7 @@ func (s *Service) Startup(ctx context.Context) {
 	s.logLine("info", "RSSsplat started (v%s, %s/%s)", AppVersion, runtime.GOOS, runtime.GOARCH)
 	go s.autoScanLoop()
 	go s.periodicSaveLoop()
+	go s.cloudSyncLoop()
 }
 
 // periodicSaveLoop flushes any pending SQLite WAL changes into reader.db every 2 minutes
@@ -136,6 +142,7 @@ func (s *Service) checkpointNow(reason string) {
 
 // Shutdown cancels active work, stops background scanning, and checkpoints SQLite for safe USB unplug.
 func (s *Service) Shutdown(_ context.Context) {
+	s.cloudEpoch.Add(1)
 	s.bgOnce.Do(func() { close(s.bgStop) })
 	s.CancelSync()
 	if s.store != nil {
@@ -232,7 +239,9 @@ func (s *Service) GetWorkspace() (WorkspaceSnapshot, error) {
 	}
 	stats, _ := s.store.GetDashboardStats(ctx, cfg.InactiveFeedDays)
 
+	cloud, _ := s.GetCloudSyncInfo()
 	return WorkspaceSnapshot{
+		CloudSync:    cloud,
 		Info:         s.GetAppInfo(),
 		Folders:      folders,
 		Feeds:        feeds,
@@ -844,6 +853,7 @@ func (s *Service) CreateBackupNow() (DialogResult, error) {
 // Intended for resetting a shared computer or preparing a portable USB drive for handoff.
 func (s *Service) EraseAllLocalData() (DialogResult, error) {
 	s.CancelSync()
+	_ = s.DisconnectCloudSync()
 	if err := s.store.ResetAllData(context.Background()); err != nil {
 		return DialogResult{}, fmt.Errorf("reset database: %w", err)
 	}

@@ -1,5 +1,6 @@
 import type {
   AppInfo,
+ CloudSyncInfo,
   Article,
   ArticleQuery,
   DashboardStats,
@@ -16,6 +17,14 @@ import type {
 } from './types';
 
 interface WailsServiceProxy {
+ GetCloudSyncInfo(): Promise<CloudSyncInfo>;
+ ChooseCloudSyncFile(create: boolean): Promise<CloudSyncInfo>;
+ CloudSyncNow(): Promise<CloudSyncInfo>;
+ DisconnectCloudSync(): Promise<void>;
+ SaveReadingPosition(id:number,position:number):Promise<void>;
+ GetReadingPosition(id:number):Promise<number>;
+ ContinueCloudReading():Promise<Article>;
+ LoadSyncedArticle(id:number):Promise<Article>;
   GetAppInfo(): Promise<AppInfo>;
   GetWorkspace(): Promise<WorkspaceSnapshot>;
   GetSettings(): Promise<Settings>;
@@ -80,6 +89,14 @@ function svc(): WailsServiceProxy {
 }
 
 export const api: WailsServiceProxy = {
+ GetCloudSyncInfo:()=>svc().GetCloudSyncInfo(),
+ ChooseCloudSyncFile:(create)=>svc().ChooseCloudSyncFile(create),
+ CloudSyncNow:()=>svc().CloudSyncNow(),
+ DisconnectCloudSync:()=>svc().DisconnectCloudSync(),
+ SaveReadingPosition:(id,position)=>svc().SaveReadingPosition(id,position),
+ GetReadingPosition:(id)=>svc().GetReadingPosition(id),
+ ContinueCloudReading:()=>svc().ContinueCloudReading(),
+ LoadSyncedArticle:(id)=>svc().LoadSyncedArticle(id),
   GetAppInfo: () => svc().GetAppInfo(),
   GetWorkspace: () => svc().GetWorkspace(),
   GetSettings: () => svc().GetSettings(),

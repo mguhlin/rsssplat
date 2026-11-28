@@ -2,6 +2,8 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
+**Current release: v0.3.0-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
 - **Portable USB storage:** All feeds, articles, read/star states, tags, rules, settings, favicons, and cached embedded images are stored inside `./data/` next to the binary (`--data-dir` overrides the path).
@@ -9,11 +11,13 @@
 - **Offline Reading with Images & Math:** Embedded article images and favicons are cached locally in `data/media/` with a configurable LRU cap (pinned favicons and starred-article images are preserved). Bundled offline KaTeX math rendering is included with zero external CDN calls.
 - **Rules Engine & Tag Shortcuts:** Automate tagging, starring, marking read, deleting, notifications, and audio chimes. Quick-tag with `Alt+1`–`Alt+5`.
 - **Import & Export:** OPML 2.0 subscriptions, JSON rules (`rsssplat-rules/v1`), Firefox Bookmarks HTML, and custom locale templates — all via native OS file pickers.
+- **Stable desktop navigation:** Selecting articles, changing read/star state and using the keyboard preserve your subscription sidebar position.
+- **Optional desktop/Android sync:** Share subscriptions, article headers, read/unread state, stars and reading position through one writable sync file. Sync starts off; local reading never requires a cloud account.
 - **Safety & Recovery:** Untrusted feed HTML is sanitized in Go (`bluemonday` allowlist) before storage; SQLite checkpoints its WAL on clean shutdown before USB ejection; destructive bulk deletes automatically snapshot `reader.db` into `data/backups/`.
 
 ## Miguel's Reading Selections
 
-[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 46 feed subscriptions selected by Miguel. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Import OPML** on Android. The Android preview skips the collection's one HTTP address.
+[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 46 feed subscriptions selected by Miguel. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Get Miguel’s Reads** on Android (or import the OPML manually). The Android preview skips the collection's one HTTP address.
 
 ## Portable USB Folder Layout
 
@@ -78,11 +82,33 @@ Optional translations are small JSON text packs in `languages/` beside the deskt
 | RSS/Atom/RDF/JSON Feed, local reading, search, read/star | Supported | Supported; HTTPS feed URLs only |
 | OPML folders/import/export | Native file dialogs | Android document-provider streams |
 | Seven languages, RTL, removable text packs | Supported | Supported |
-| Images, KaTeX, six reader layouts, tags/rules, snapshots | Supported | Not included in this preview |
+| Article images | Cached locally | Native images with private offline cache; refresh older saved entries once |
+| MP4, M4A, OGG, MP3 | Existing article rendering depends on OS webview codecs | Native in-app playback of feed attachments or document-selected files; codec support depends on device |
+| Swipe navigation, native share, read/unread, bulk above/below | Existing keyboard and menu controls | Swipe between subscriptions or entries; share through Android; long-press an entry for scoped bulk actions and Undo |
+| Optional shared-file sync | Native file picker | Writable Android document provider |
+| KaTeX, six reader layouts, tags/rules, snapshots | Supported | Remain desktop features |
 | Storage | Portable adjacent data folder | App-private SQLite; OPML is portable, databases are separate formats |
 
-Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text works offline; refreshing needs a connection. Only INTERNET permission is declared; backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
+Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text, cached images and downloaded media work offline; refreshing or downloading new content needs a connection. INTERNET and REQUEST_INSTALL_PACKAGES are declared. The latter supports user-requested APK updates and still requires Android installation consent; it is not a Play Store approval. Backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
 
 Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
 
 Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
+
+## Android reading and updates
+
+Swipe left/right in the entry list to change subscriptions, or in an article to move between entries. RTL languages reverse the direction; Previous/Next buttons are also available. Long-press an entry for read/unread and this-and-above/below actions. Bulk changes follow the current subscription/search/starred scope, include the selected entry and other pages, and offer Undo.
+
+Share opens the system share sheet for compatible installed apps, including messaging and bookmarking apps. Embedded images render as images rather than OBJ placeholders. Refresh once to recover markup for articles saved by the older text-only preview. Settings can disable automatic remote images and clear image/media caches. MP4, M4A, OGG and MP3 attachments open a native foreground player with play/pause, seek and stop; Settings also opens a selected media file. Limits: 3 MiB per remote image, 64 MiB image cache, 256 MiB per media file and 512 MiB media cache. Device codecs determine which encodings play.
+
+Install this preview over the existing APK using the same package/signing identity; do not uninstall first. Imported OPML subscriptions and reading state remain in the app. Then **Settings → Check for updates** finds newer preview releases, downloads the APK, verifies its SHA-256, package, higher version code and current signer, and opens Android's installer. Android may ask to allow updates from RSSSplat and always requires installation confirmation. GitHub must provide the release asset digest. There is no silent/background installation.
+
+## Optional shared-file sync
+
+1. On desktop, open Settings and create `RSSSplat-sync.json` inside a Google Drive/Dropbox folder already synchronized by your desktop client.
+2. On Android, choose that **same writable file** through its document provider. A provider must support persistent read/write access; a downloaded copy or read-only link will not sync.
+3. Use **Sync now** on each device initially and before switching. While connected, changes also sync automatically on foreground use and periodically. Use **Continue reading** to reopen the last shared entry.
+
+Sync is off by default and disconnecting keeps local data. RSSSplat does not sign in to Google or Dropbox or require registered API credentials. The operating system/provider handles cloud delivery. The file includes feed URLs, folder names, article titles/URLs/GUIDs/publication times, read/unread flags, stars and reading positions; it does not include full article bodies, images, media, rules, tags, credentials or the database. New metadata entries fetch their content when opened/refreshed. Read counts reflect the shared metadata catalog; connected catalogs retain headers after old content is pruned. Subscription additions sync; removals stay local, avoiding remote accidental deletion. Android retains but does not import unsupported HTTP subscriptions from the shared file.
+
+Offline edits remain local until a later successful merge. The versioned logical last-writer format merges independent fields and uses stable publisher GUIDs. Concurrent edits to the same field resolve deterministically; it is not a transactional cloud database. Simultaneous provider writes, conflict-copy files, quota/network errors and provider-specific behavior can require retry. The file is readable JSON protected by your chosen storage account, not separately encrypted. Shared-file backups/provider copies survive local erase. Real Google Drive/Dropbox providers and physical phones remain unqualified; local provider and cross-runtime checks are scoped preview evidence.

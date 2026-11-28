@@ -1,0 +1,1 @@
+{"format":"rsssplat-sync\/v1","records":[{"kind":"read","key":"81af899cea56fe9c7d6922894836f988702f6f66a579ba17b6279aba9f2ff944","value":{"feed":"https:\/\/example.org\/rss","guid":"id","url":"https:\/\/example.org\/a","title":"日本語 · مثال","value":false},"clock":{"a":3,"b":2},"actor":"a","stamp":3}]}
