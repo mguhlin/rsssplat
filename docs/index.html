@@ -155,6 +155,31 @@
       color: var(--ink);
     }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .screenshot { margin: 0; min-width: 0; }
+    .screenshot a { display: block; border-radius: 8px; }
+    .screenshot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .screenshot h3 { margin: 12px 0 6px; font-size: 16px; line-height: 1.4; }
+    .screenshot p { margin: 0; color: var(--muted); font-size: 14px; }
+    @media (max-width: 900px) {
+      .screenshots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .screenshots-grid { grid-template-columns: minmax(0, 320px); justify-content: center; gap: 28px; }
+    }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
     .downloads-table {
       width: 100%;
       border-collapse: collapse;
@@ -271,6 +296,7 @@
     <section id="downloads">
       <h2>Portable Downloads (v0.3.0-preview Prerelease)</h2>
       <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
+      <div class="table-scroll" role="region" aria-label="Portable downloads" tabindex="0">
       <table class="downloads-table">
         <thead>
           <tr>
@@ -307,12 +333,35 @@
           </tr>
         </tbody>
       </table>
+      </div>
       <div class="notice">
         <strong>Note on unsigned prereleases:</strong> Desktop preview binaries are unsigned open-source builds. The Android APK has a preview signature. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
       </div>
     </section>
 
     <section id="android"><h2>Android v0.3.2-preview</h2><p>Read with compact icon controls, a docked subscription list beside your entries, full-width phone articles, and A−/A+ text sizing. Settings offers System, Light and Dark themes plus very pale purple/yellow alternating rows. A native Android reader with swipe navigation, system share buttons, article images, read/unread controls and long-press bulk actions above or below an entry. Play MP4, M4A, OGG and MP3 attachments or selected files in the app. Get Miguel’s Reads imports the featured selections without replacing existing subscriptions. RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages remain available. KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.2-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p><p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. Signed APK checks and Android 16 emulator evidence are linked above. Only INTERNET is requested. Settings → Check for updates reads release metadata and opens the official download page; RSSSplat no longer downloads APKs or requests installer permission. Local erase disconnects sync before deleting records, including when cache cleanup fails. Install over the existing app to retain feeds and reading state. Physical phones, TalkBack and minimum-OS testing remain unqualified. Play Protect clearance for this candidate is unverified. A warning was reported for v0.3.0; keep protection enabled and do not override an unresolved warning. This is an evaluation download, not Play Store approval.</p></section>
+    <section id="android-screenshots" aria-labelledby="android-screenshots-title">
+      <h2 id="android-screenshots-title">RSSSplat on Android</h2>
+      <p>Examples from Android v0.3.2-preview. Select any screenshot to view it at full size.</p>
+      <div class="screenshots-grid">
+        <figure class="screenshot">
+          <a href="screenshots/rsssplat-android-subscriptions-dark.jpg" aria-label="View full-size screenshot: Subscriptions beside your articles"><img src="screenshots/rsssplat-android-subscriptions-dark.jpg" width="1033" height="2048" loading="lazy" decoding="async" alt="RSSSplat Android in dark mode with subscriptions on the left and article titles on the right." /></a>
+          <figcaption><h3>Subscriptions beside your articles</h3><p>A docked subscription list, unread counts and alternating article rows in dark mode.</p></figcaption>
+        </figure>
+        <figure class="screenshot">
+          <a href="screenshots/rsssplat-android-navigation-menu.jpg" aria-label="View full-size screenshot: Quick navigation"><img src="screenshots/rsssplat-android-navigation-menu.jpg" width="983" height="2048" loading="lazy" decoding="async" alt="RSSSplat Android overflow menu with settings, continue reading, undo and previous or next feed actions." /></a>
+          <figcaption><h3>Quick navigation</h3><p>The overflow menu keeps feed navigation and other actions out of the reading area.</p></figcaption>
+        </figure>
+        <figure class="screenshot">
+          <a href="screenshots/rsssplat-android-appearance-settings.jpg" aria-label="View full-size screenshot: Reading comfort"><img src="screenshots/rsssplat-android-appearance-settings.jpg" width="984" height="2048" loading="lazy" decoding="async" alt="RSSSplat Android appearance settings showing System, Light and Dark themes, text size controls and alternating article rows." /></a>
+          <figcaption><h3>Reading comfort</h3><p>Choose System, Light or Dark mode, adjust text size, and set alternating article rows.</p></figcaption>
+        </figure>
+        <figure class="screenshot">
+          <a href="screenshots/rsssplat-android-sync-language-settings.jpg" aria-label="View full-size screenshot: Optional sync and languages"><img src="screenshots/rsssplat-android-sync-language-settings.jpg" width="980" height="2048" loading="lazy" decoding="async" alt="RSSSplat Android settings showing optional shared file sync, interface language, removable language packs and privacy controls." /></a>
+          <figcaption><h3>Optional sync and languages</h3><p>Choose a shared sync file, manage language packs, and access privacy controls.</p></figcaption>
+        </figure>
+      </div>
+    </section>
     <section id="sync"><h2>Optional desktop ↔ Android sync</h2><p>Create a shared JSON file in an existing Google Drive/Dropbox desktop folder, then choose the same writable file through Android’s document provider. Subscriptions, article headers, read counts, read/unread, stars and reading position merge across devices. Bodies and media stay local. Sync starts off; RSSSplat works independently without it. Your provider handles cloud delivery; read-only links, separate downloaded copies and provider conflict copies need attention.</p><p>Desktop v0.3.0 also preserves your subscription sidebar scroll position when you select entries or change read/star state. <a href="https://github.com/mguhlin/rsssplat#optional-shared-file-sync">Setup and preview limits</a>.</p></section>
     <section id="languages"><h2>Seven small language packs</h2><p>English, Spanish, Vietnamese, Arabic, Chinese, Hindi and Urdu are available in Settings, with RTL layout for Arabic and Urdu. Optional desktop translations are ordinary JSON files in the adjacent <code>languages/</code> folder. Remove unwanted packs while the app is closed; English remains available. Android can remove installed packs, or a source build can include only selected languages. The APK still contains its original compressed assets until rebuilt. Feed text is never translated; some diagnostics use English fallback.</p><p>The portable ZIP includes all desktop executables and language packs. Individual desktop executables work in English without extra packs.</p></section>
     <section id="features">
