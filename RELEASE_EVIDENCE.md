@@ -1,6 +1,10 @@
-# RSSSplat desktop and Android v0.3.3-preview release evidence
+# RSSSplat desktop and Android v0.3.4-preview release evidence
 
-Current artifact identities and hashes are recorded in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop and Android retain existing data locations. The Android package and preview signing certificate are unchanged; the higher version code supports an in-place upgrade from v0.3.2.
+Current artifact identities and hashes are recorded in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop and Android retain existing data locations. The Android package and preview signing certificate are unchanged; the higher version code supports an in-place upgrade from v0.3.3.
+
+## Developer-link update
+
+Desktop Settings, Android Settings and the website expose About the Developer and Buy Me a Coffee. New labels are included in the six optional language packs. Current Go tests, TypeScript/production frontend builds, Android compilation/signature checks and VCC signed-APK preflight passed. Package identity and signer match v0.3.3; versionCode increased to 7. No permission or storage-location changes were made. The prior emulator suites below describe v0.3.3 and were not rerun on v0.3.4. Physical devices, Play Protect and store approval remain unqualified.
 
 ## Visible article dates
 
@@ -10,7 +14,7 @@ Android shows a date/time beneath list titles and the open article heading, usin
 
 ## Verification and limits
 
-- Final signed Android 16 emulator: 12 prior-release parser/baseline checks, 41 signed-upgrade/reader/media/sync/boundary checks, 27 layout/theme/target checks, 17 publisher-date/rendering checks, and six cleanup-denial checks passed. The date suite covers timezone offsets, RDF namespace dates, Atom/JSON fallback, unknown dates, subscription/search/star scopes, reading display, device time zone, locale and overflow handling.
+- Prior v0.3.3 signed Android 16 emulator: 12 prior-release parser/baseline checks, 41 signed-upgrade/reader/media/sync/boundary checks, 27 layout/theme/target checks, 17 publisher-date/rendering checks, and six cleanup-denial checks passed. The date suite covers timezone offsets, RDF namespace dates, Atom/JSON fallback, unknown dates, subscription/search/star scopes, reading display, device time zone, locale and overflow handling.
 - VCC final signed APK preflight: PASS_SCOPED, INTERNET only, release debug/backup/cleartext restrictions, launcher export, signature and package alignment. No added permissions, SDKs, executable downloads or date-related network recipients.
 - Desktop production frontend build and Go race suite pass. Real-frontend browser fixtures verify dates in all six layouts and search, timestamp-format settings and the existing sidebar/list scroll, keyboard, read/star and rapid feed-switching regressions. Fixture UI rendering is not native assistive-technology qualification.
 - Linux amd64 built with GTK3/WebKitGTK 4.1; Windows amd64/arm64 cross-compiled. Windows hardware and native ARM execution remain NOT_RUN. Existing desktop signatures/runtime prerequisites remain unchanged.
@@ -107,3 +111,5 @@ Run `go test -race ./...`, `go vet ./internal/...`, `./scripts/build-portable.sh
 ## Four gates
 
 Task/design/accessibility: conditional preview, with automated navigation and native task checks; physical-device, TalkBack and minimum-OS qualification remain open. Privacy: actual recipients, optional shared-file fields, local erase and external-copy limits disclosed; no legal certification. Security: source/core tests, bounded native rendering, dependency scans and final-APK evidence with an explicit updater-permission exception. Recoverable delivery: checksummed packages, empty packaged data, signed upgrade retention, native OPML interchange and private signing custody. Verdict: CONDITIONAL_PREVIEW within these limits.
+
+Developer links: Settings provides two explicit HTTPS actions to the developer biography and Buy Me a Coffee page. They use the existing system-browser adapters and add no Android permissions, tracking SDKs or embedded payment flow.

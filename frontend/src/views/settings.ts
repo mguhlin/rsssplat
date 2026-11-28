@@ -1,3 +1,4 @@
+import { api } from '../bridge';
 import { th,t } from '../i18n';
 import type { Settings, CloudSyncInfo } from '../types';
 import { escapeHtml } from '../format';
@@ -107,6 +108,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
             </div>
           </div>
 
+          <div class="settings-row"><span class="settings-label">RSSSplat</span><div class="settings-controls"><button type="button" class="btn" id="about-developer">${th("About the Developer")}</button><button type="button" class="btn" id="buy-coffee">${th("Buy Me a Coffee")}</button></div></div>
           <div class="settings-row">
             <label class="settings-label" for="set-locale">${th("Interface language")}</label>
             <div class="settings-controls">
@@ -309,6 +311,8 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
   `;
 
   // Wire import/export/destructive buttons
+  container.querySelector('#about-developer')?.addEventListener('click', () => { void api.OpenExternalURL('https://splatworks.org/wiki/about-developer'); });
+  container.querySelector('#buy-coffee')?.addEventListener('click', () => { void api.OpenExternalURL('https://buymeacoffee.com/drawsplat'); });
   container.querySelector('#choose-cloud-file')?.addEventListener('click',()=>cb.onChooseCloudSync(false));
   container.querySelector('#create-cloud-file')?.addEventListener('click',()=>cb.onChooseCloudSync(true));
   container.querySelector('#cloud-sync-now')?.addEventListener('click',()=>cb.onCloudSync());
