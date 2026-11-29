@@ -261,5 +261,12 @@
   "Selected": "Selected",
   "Close search": "Close search",
   "No shared reading position yet.": "No shared reading position yet.",
-  "Date unavailable": "Date unavailable"
+  "Date unavailable": "Date unavailable",
+  "Reading status": "Reading status",
+  "All articles": "All articles",
+  "Hide read articles by default": "Hide read articles by default",
+  "Watch embedded video": "Watch embedded video",
+  "Watch embedded video in browser": "Watch embedded video in browser",
+  "Open media in browser": "Open media in browser",
+  "Entries": "Entries"
 }

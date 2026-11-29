@@ -112,3 +112,98 @@ func TestStoreCRUDRetentionBackupAndStats(t *testing.T) {
 		t.Fatalf("expected idle CheckpointIfNeeded to be a zero-write no-op, got flushed=%v err=%v", flushedAgain, err)
 	}
 }
+
+func TestReadingFiltersAndExistingSettings(t *testing.T) {
+	st, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	ctx := context.Background()
+	// An upgraded installation has no hideReadArticles key; merge the new default.
+	_, err = st.db.Exec(`INSERT OR REPLACE INTO settings(key,value_json) VALUES('app_settings','{"theme":"dark"}')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := st.GetSettings(ctx)
+	if err != nil || !cfg.HideReadArticles || cfg.Theme != "dark" {
+		t.Fatalf("upgrade settings: %+v %v", cfg, err)
+	}
+	cfg.HideReadArticles = false
+	if err = st.SaveSettings(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg, _ = st.GetSettings(ctx)
+	if cfg.HideReadArticles {
+		t.Fatal("explicit false preference lost")
+	}
+	fd, err := st.CreateFeed(ctx, model.Feed{Title: "Podcast", FeedURL: "https://example.org/feed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, read := range []bool{false, true} {
+		_, _, err = st.UpsertArticle(ctx, model.Article{FeedID: fd.ID, GUID: map[bool]string{false: "unread", true: "read"}[read], Title: "Episode", IsRead: read})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		unread, read bool
+		want         int
+	}{{false, false, 2}, {true, false, 1}, {false, true, 1}, {true, true, 0}} {
+		articles, err := st.QueryArticles(ctx, model.ArticleQuery{Scope: "feed", TargetID: fd.ID, UnreadOnly: tc.unread, ReadOnly: tc.read})
+		if err != nil || len(articles) != tc.want {
+			t.Fatalf("filter %+v got %d %v", tc, len(articles), err)
+		}
+		for _, a := range articles {
+			if tc.unread && a.IsRead || tc.read && !a.IsRead {
+				t.Fatal("wrong reading state")
+			}
+		}
+	}
+}
+
+func TestMediaUpgradeRefetchesOnce(t *testing.T) {
+	dir := t.TempDir()
+	st, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	fd, err := st.CreateFeed(ctx, model.Feed{Title: "Podcast", FeedURL: "https://example.org/podcast"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, _, err := st.UpsertArticle(ctx, model.Article{FeedID: fd.ID, GUID: "episode", Title: "Episode", ContentHTML: "<p>Saved</p>", IsRead: true, IsStarred: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = st.db.Exec(`UPDATE schema_meta SET value='2' WHERE key='version'; UPDATE feeds SET etag='old-etag',last_modified='old-modified'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
+	st, err = Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	feeds, _ := st.ListFeeds(ctx)
+	if len(feeds) != 1 || feeds[0].ETag != "" || feeds[0].LastModified != "" {
+		t.Fatalf("upgrade must request full feed: %+v", feeds)
+	}
+	a, err := st.GetArticle(ctx, id)
+	if err != nil || !a.IsRead || !a.IsStarred || a.ContentHTML != "<p>Saved</p>" {
+		t.Fatalf("upgrade changed saved article: %+v %v", a, err)
+	}
+	st.db.Exec(`UPDATE feeds SET etag='fresh-etag',last_modified='fresh-modified'`)
+	st.Close()
+	st, err = Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	feeds, _ = st.ListFeeds(ctx)
+	if feeds[0].ETag != "fresh-etag" {
+		t.Fatal("cache reset repeated on later launch")
+	}
+}

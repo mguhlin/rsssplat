@@ -13,15 +13,16 @@ import java.util.regex.*;
 /** Parses feed markup into native text, image and media blocks; never executes HTML. */
 final class ArticleContent {
     static final int MAX_HTML = 256 * 1024, MAX_IMAGES = 12, MAX_MEDIA = 12;
-    private static final Pattern TAG = Pattern.compile("(?is)<(img|audio|video|source|a)\\b([^>]{0,8192})>");
+    private static final Pattern TAG = Pattern.compile("(?is)<(img|audio|video|source|a|iframe|embed)\\b([^>]{0,8192})>");
     private static final Pattern ATTR = Pattern.compile("([\\w:-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))");
     static class Block {
         final CharSequence text; final String source, alt;
         Block(CharSequence text, String source, String alt) { this.text = text; this.source = source; this.alt = alt; }
     }
     static class Media {
-        final String url, title; final boolean video;
-        Media(String url, String title, boolean video) { this.url = url; this.title = title; this.video = video; }
+        final String url, title; final boolean video, external;
+        Media(String url, String title, boolean video) { this(url,title,video,false); }
+        Media(String url,String title,boolean video,boolean external) { this.url=url;this.title=title;this.video=video;this.external=external; }
     }
     static Map<String, String> attributes(String tag) {
         Map<String, String> result = new HashMap<>(); Matcher matcher = ATTR.matcher(tag);
@@ -33,10 +34,11 @@ final class ArticleContent {
     }
     static String clean(String html) {
         if (html.length() > MAX_HTML) html = html.substring(0, MAX_HTML);
-        return html.replaceAll("(?is)<(script|style|iframe|object)\\b[^>]*>.*?</\\1\\s*>", "");
+        // Keep iframe URLs as inert markup for native watch buttons; never execute the document.
+        return html.replaceAll("(?is)<(script|style|object)\\b[^>]*>.*?</\\1\\s*>", "");
     }
     static String plain(String html) {
-        return Html.fromHtml(clean(html), Html.FROM_HTML_MODE_LEGACY).toString().replace("\ufffc", "").trim();
+        return Html.fromHtml(clean(html).replaceAll("(?is)<iframe\\b[^>]*>.*?</iframe\\s*>",""), Html.FROM_HTML_MODE_LEGACY).toString().replace("\ufffc", "").trim();
     }
     static String assetURL(String source, String base, boolean inline) {
         try {
@@ -56,16 +58,27 @@ final class ArticleContent {
     }
     static boolean supportedMedia(String url, String type) {
         String path; try { path = new URL(url).getPath().toLowerCase(Locale.ROOT); } catch (Exception e) { return false; }
-        return path.matches(".*\\.(mp4|m4a|ogg|mp3)$") || Arrays.asList("video/mp4", "audio/mp4", "audio/x-m4a", "audio/mpeg", "audio/mp3", "audio/ogg", "application/ogg").contains(type.toLowerCase(Locale.ROOT));
+        return path.matches(".*\\.(mp4|m4v|webm|ogv|m4a|ogg|oga|opus|wav|aac|mp3)$") || Arrays.asList("video/mp4", "video/webm", "video/ogg", "audio/webm", "audio/aac", "audio/wav", "audio/x-wav", "audio/opus", "audio/mp4", "audio/x-m4a", "audio/mpeg", "audio/mp3", "audio/ogg", "application/ogg").contains(type.toLowerCase(Locale.ROOT).split(";",2)[0].trim());
+    }
+    static boolean isVideo(String url,String type) { return type.startsWith("video/") || newPath(url).matches(".*\\.(mp4|m4v|webm|ogv)$"); }
+    static String watchURL(String url) {
+        try { java.net.URI u=new java.net.URI(url);String host=u.getHost(),path=u.getPath();
+            if(host==null)return url;
+            if((host.equals("www.youtube.com")||host.equals("youtube.com")||host.equals("www.youtube-nocookie.com")||host.equals("youtube-nocookie.com"))&&path.matches("/embed/[A-Za-z0-9_-]{11}"))return "https://www.youtube.com/watch?v="+path.substring(7);
+            if(host.equals("player.vimeo.com")&&path.matches("/video/[0-9]+"))return "https://vimeo.com/"+path.substring(7);
+        }catch(Exception ignored){}return url;
     }
     static List<Media> media(String html, String base) {
         List<Media> result = new ArrayList<>(); Set<String> seen = new HashSet<>(); Matcher matcher = TAG.matcher(clean(html));
         while (matcher.find() && result.size() < MAX_MEDIA) {
             String tag = matcher.group(1).toLowerCase(Locale.ROOT); if (tag.equals("img")) continue;
             Map<String, String> attrs = attributes(matcher.group(2)); String source = attrs.getOrDefault(tag.equals("a") ? "href" : "src", "");
-            String url = assetURL(source, base, false), type = attrs.getOrDefault("data-media-type", attrs.getOrDefault("type", ""));
-            if (!url.isEmpty() && supportedMedia(url, type) && seen.add(url)) {
-                boolean video = tag.equals("video") || type.startsWith("video/") || newPath(url).endsWith(".mp4");
+            String url = source.trim().isEmpty()?"":assetURL(source, base, false), type = attrs.getOrDefault("data-media-type", attrs.getOrDefault("type", ""));
+            if ((tag.equals("iframe") || tag.equals("embed")) && !url.isEmpty() && !supportedMedia(url,type)) {
+                url=watchURL(url);if(seen.add(url))result.add(new Media(url,attrs.getOrDefault("title","Video"),true,true));continue;
+            }
+            if (!url.isEmpty() && (supportedMedia(url, type) || tag.equals("audio") || tag.equals("video")) && seen.add(url)) {
+                boolean video = tag.equals("video") || isVideo(url,type);
                 result.add(new Media(url, attrs.getOrDefault("title", newPath(url).replaceAll(".*/", "")), video));
             }
         }

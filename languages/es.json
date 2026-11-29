@@ -288,6 +288,13 @@
     "Subscription actions": "Acciones de suscripción",
     "Delete subscription": "Eliminar suscripción",
     "Subscription deleted": "Suscripción eliminada",
-    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "¿Eliminar esta suscripción y todos sus artículos guardados, incluidos los destacados, de este dispositivo? Se conservan las otras suscripciones, los otros dispositivos y los archivos OPML exportados. La sincronización no volverá a añadirla; puedes añadirla o importarla de nuevo."
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "¿Eliminar esta suscripción y todos sus artículos guardados, incluidos los destacados, de este dispositivo? Se conservan las otras suscripciones, los otros dispositivos y los archivos OPML exportados. La sincronización no volverá a añadirla; puedes añadirla o importarla de nuevo.",
+    "Reading status": "Estado de lectura",
+    "All articles": "Todos los artículos",
+    "Hide read articles by default": "Ocultar artículos leídos de forma predeterminada",
+    "Watch embedded video": "Ver video insertado",
+    "Watch embedded video in browser": "Ver video insertado en el navegador",
+    "Open media in browser": "Abrir contenido multimedia en el navegador",
+    "Entries": "Entradas"
   }
 }

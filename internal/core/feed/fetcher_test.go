@@ -11,7 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mmcdole/gofeed"
 	"rsssplat/internal/core/model"
+	"rsssplat/internal/core/sanitize"
 	"rsssplat/internal/storage/mediacache"
 	"rsssplat/internal/storage/sqlite"
 )
@@ -204,5 +206,25 @@ func TestSafeDialControlBlocksLocalAndPrivateIPs(t *testing.T) {
 	}
 	if err := SafeDialControl("tcp4", "93.184.216.34:443", nil); err != nil {
 		t.Errorf("expected public IP to be permitted, got %v", err)
+	}
+}
+
+func TestPodcastAndVideoEnclosures(t *testing.T) {
+	parser := gofeed.NewParser()
+	for _, raw := range []string{
+		`<rss version="2.0"><channel><title>Podcasts</title><item><guid>a</guid><title>Episode</title><link>https://example.org/post</link><enclosure url="/episode?id=1&amp;x=2" type="audio/mpeg"/><enclosure url="/movie.mp4" type="video/mp4"/></item></channel></rss>`,
+		`<feed xmlns="http://www.w3.org/2005/Atom"><title>Podcasts</title><entry><id>a</id><title>Episode</title><link href="https://example.org/post"/><link rel="enclosure" href="https://example.org/episode?id=1&amp;x=2" type="audio/mpeg"/><link rel="enclosure" href="https://example.org/movie.mp4" type="video/mp4"/></entry></feed>`,
+		`{"version":"https://jsonfeed.org/version/1.1","title":"Podcasts","items":[{"id":"a","url":"https://example.org/post","title":"Episode","attachments":[{"url":"https://example.org/episode?id=1&x=2","mime_type":"audio/mpeg"},{"url":"https://example.org/movie.mp4","mime_type":"video/mp4"}]}]}`,
+	} {
+		parsed, err := parser.ParseString(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := (&Fetcher{}).buildArticle(context.Background(), model.Feed{}, parsed.Items[0], "https://example.org", sanitize.Options{}, false, 1, 1)
+		for _, want := range []string{"<audio", "<video", `controls=""`, `src="https://example.org/episode?id=1&amp;x=2"`} {
+			if !strings.Contains(a.ContentHTML, want) {
+				t.Fatalf("missing %s in %s", want, a.ContentHTML)
+			}
+		}
 	}
 }

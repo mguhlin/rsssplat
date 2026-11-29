@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	stdhtml "html"
 	"io"
 	"net"
 	"net/http"
@@ -30,6 +31,8 @@ import (
 )
 
 var (
+	audioPathRe       = regexp.MustCompile(`(?i)\.(mp3|m4a|ogg|oga|opus|wav|aac)$`)
+	videoPathRe       = regexp.MustCompile(`(?i)\.(mp4|m4v|webm|ogv)$`)
 	urlDateSlugRe     = regexp.MustCompile(`(?:^|[^0-9])(20[0-9]{2})[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12][0-9]|3[01])(?:[^0-9]|$)`)
 	cgnatPrefix       = netip.MustParsePrefix("100.64.0.0/10")
 	ErrBlockedAddress = errors.New("blocked connection to local or private network address")
@@ -424,6 +427,31 @@ func (f *Fetcher) buildArticle(ctx context.Context, fd model.Feed, item *gofeed.
 	rawHTML := item.Content
 	if strings.TrimSpace(rawHTML) == "" {
 		rawHTML = item.Description
+	}
+
+	for _, enc := range item.Enclosures {
+		kind := ""
+		mediaType := strings.ToLower(strings.Split(enc.Type, ";")[0])
+		if strings.HasPrefix(mediaType, "audio/") || mediaType == "application/ogg" {
+			kind = "audio"
+		}
+		if strings.HasPrefix(mediaType, "video/") {
+			kind = "video"
+		}
+		mediaURL := sanitize.ResolveURL(baseURL, enc.URL)
+		if kind == "" {
+			if u, err := url.Parse(mediaURL); err == nil {
+				switch {
+				case audioPathRe.MatchString(u.Path):
+					kind = "audio"
+				case videoPathRe.MatchString(u.Path):
+					kind = "video"
+				}
+			}
+		}
+		if kind != "" && mediaURL != "" {
+			rawHTML += fmt.Sprintf(`<p><%s controls="" preload="none" src="%s"></%s></p>`, kind, stdhtml.EscapeString(mediaURL), kind)
+		}
 	}
 
 	// Include media enclosure image if not already present in body

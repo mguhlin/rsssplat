@@ -288,6 +288,13 @@
     "Subscription actions": "订阅操作",
     "Delete subscription": "删除订阅",
     "Subscription deleted": "订阅已删除",
-    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "要从此设备中删除此订阅及其所有已保存的文章（包括星标文章）吗？其他订阅、其他设备和已导出的 OPML 文件将保留。同步不会自动添加回来；你可以重新添加或导入。"
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "要从此设备中删除此订阅及其所有已保存的文章（包括星标文章）吗？其他订阅、其他设备和已导出的 OPML 文件将保留。同步不会自动添加回来；你可以重新添加或导入。",
+    "Reading status": "阅读状态",
+    "All articles": "所有文章",
+    "Hide read articles by default": "默认隐藏已读文章",
+    "Watch embedded video": "观看嵌入视频",
+    "Watch embedded video in browser": "在浏览器中观看嵌入视频",
+    "Open media in browser": "在浏览器中打开媒体",
+    "Entries": "条目"
   }
 }

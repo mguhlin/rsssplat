@@ -288,6 +288,13 @@
     "Subscription actions": "سبسکرپشن کے اختیارات",
     "Delete subscription": "سبسکرپشن حذف کریں",
     "Subscription deleted": "سبسکرپشن حذف ہو گئی",
-    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "کیا اس سبسکرپشن اور اس کے تمام محفوظ مضامین، بشمول ستارے والے مضامین، کو اس آلے سے ہٹانا ہے؟ دیگر سبسکرپشنز، دیگر آلات اور برآمد شدہ OPML فائلیں برقرار رہیں گی۔ مطابقت پذیری اسے واپس شامل نہیں کرے گی؛ آپ اسے دوبارہ شامل یا درآمد کر سکتے ہیں۔"
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "کیا اس سبسکرپشن اور اس کے تمام محفوظ مضامین، بشمول ستارے والے مضامین، کو اس آلے سے ہٹانا ہے؟ دیگر سبسکرپشنز، دیگر آلات اور برآمد شدہ OPML فائلیں برقرار رہیں گی۔ مطابقت پذیری اسے واپس شامل نہیں کرے گی؛ آپ اسے دوبارہ شامل یا درآمد کر سکتے ہیں۔",
+    "Reading status": "پڑھنے کی حالت",
+    "All articles": "تمام مضامین",
+    "Hide read articles by default": "پڑھے ہوئے مضامین بطور ڈیفالٹ چھپائیں",
+    "Watch embedded video": "شامل کردہ ویڈیو دیکھیں",
+    "Watch embedded video in browser": "شامل کردہ ویڈیو براؤزر میں دیکھیں",
+    "Open media in browser": "میڈیا براؤزر میں کھولیں",
+    "Entries": "اندراجات"
   }
 }

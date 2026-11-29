@@ -129,6 +129,12 @@ func NormalizeBeforeSanitize(rawHTML, baseURL string, storeBytes func([]byte) (s
 						setAttr(n, "src", resolved)
 					}
 				}
+			case "audio", "video", "source", "iframe", "embed":
+				for _, key := range []string{"src", "poster"} {
+					if value := getAttr(n, key); value != "" {
+						setAttr(n, key, ResolveURL(baseURL, value))
+					}
+				}
 			case "a":
 				href := strings.TrimSpace(getAttr(n, "href"))
 				if href != "" && !strings.HasPrefix(href, "#") && !strings.HasPrefix(strings.ToLower(href), "mailto:") {
@@ -155,7 +161,7 @@ func ArticleHTML(rawHTML string, opts Options) string {
 	p.AllowStandardAttributes()
 	p.AllowElements("figure", "figcaption", "picture", "source", "article", "section", "main", "mark", "time", "details", "summary", "hr", "video", "audio")
 	p.AllowAttrs("src", "alt", "title", "width", "height", "loading", "data-orig-src").OnElements("img")
-	p.AllowAttrs("src", "controls", "poster", "width", "height").OnElements("video", "audio")
+	p.AllowAttrs("src", "controls", "preload", "poster", "width", "height").OnElements("video", "audio")
 	p.AllowAttrs("src", "type", "srcset", "media").OnElements("source")
 	p.AllowAttrs("datetime").OnElements("time")
 	p.AllowAttrs("open").OnElements("details")
@@ -211,7 +217,11 @@ func hardenSanitizedNodes(fragment string, opts Options) string {
 					return
 				}
 				setAttr(n, "sandbox", "allow-scripts allow-same-origin")
-				setAttr(n, "referrerpolicy", "no-referrer")
+				setAttr(n, "referrerpolicy", "strict-origin-when-cross-origin")
+				setAttr(n, "allowfullscreen", "")
+			case "audio", "video":
+				setAttr(n, "controls", "")
+				setAttr(n, "preload", "none")
 			}
 		}
 		for c := n.FirstChild; c != nil; c = c.NextSibling {

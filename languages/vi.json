@@ -288,6 +288,13 @@
     "Subscription actions": "Thao tác đăng ký",
     "Delete subscription": "Xóa đăng ký",
     "Subscription deleted": "Đã xóa đăng ký",
-    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "Xóa đăng ký này và tất cả bài viết đã lưu, kể cả bài được gắn sao, khỏi thiết bị này? Các đăng ký khác, thiết bị khác và tệp OPML đã xuất được giữ nguyên. Đồng bộ sẽ không tự thêm lại; bạn có thể thêm hoặc nhập lại."
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "Xóa đăng ký này và tất cả bài viết đã lưu, kể cả bài được gắn sao, khỏi thiết bị này? Các đăng ký khác, thiết bị khác và tệp OPML đã xuất được giữ nguyên. Đồng bộ sẽ không tự thêm lại; bạn có thể thêm hoặc nhập lại.",
+    "Reading status": "Trạng thái đọc",
+    "All articles": "Tất cả bài viết",
+    "Hide read articles by default": "Mặc định ẩn bài đã đọc",
+    "Watch embedded video": "Xem video nhúng",
+    "Watch embedded video in browser": "Xem video nhúng trong trình duyệt",
+    "Open media in browser": "Mở nội dung đa phương tiện trong trình duyệt",
+    "Entries": "Bài viết"
   }
 }

@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.5-preview · Android v0.3.5-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.6-preview · Android v0.3.6-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -95,11 +95,19 @@ Build with `python3 android/build.py`; official Android SDK platform/build-tools
 
 Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
 
+## Read views and podcast/video playback
+
+Desktop and Android v0.3.6 hide read articles by default. Opening an entry removes it from the Unread list and updates subscription unread counts; the article stays open for reading. Use the **Unread / Read / All articles** selector on the reader screen to switch without opening Settings. **Settings → Hide read articles by default** controls the initial view on the next launch. The quick selector is a temporary view choice and does not change saved read flags. Search, starred items and subscription scopes respect the selected reading status. Android also shows the matching entry count, including entries on other pages.
+
+Desktop now includes RSS/Atom/JSON Feed audio/video enclosures, permits remote media in its content policy, and supplies controls for ordinary MP3/M4A/OGG and other direct media links. Media starts only when you press Play. Embedded iframe videos retain a sandbox and have a visible browser watch link; YouTube and Vimeo links open their normal watch pages. Provider restrictions and host codecs can still prevent playback inside a desktop webview. Android retains iframe video addresses as native **Watch embedded video** buttons, which open the provider’s app or browser; direct media uses its native player, with a browser fallback. Android also recognizes extensionless audio elements and typed enclosure URLs, plus additional common media formats supported by the device.
+
+Refresh affected subscriptions after upgrading to recover enclosure markup or iframe addresses omitted by older versions, where the publisher still supplies those entries. Desktop resets conditional feed headers once during upgrade so the next refresh can recover media even from an unchanged feed. Remote media needs a connection; Android media that finishes downloading remains in its bounded private cache. Physical-device and publisher-specific codec/provider compatibility vary.
+
 ## Article dates
 
-Desktop v0.3.5 shows an absolute date and time in split lists, compact titles and cards, including search results. Stream and magazine views retain their full timestamps. List dates follow **Settings → Timestamp format**; hovering shows the full timestamp. Desktop retains its existing date inference for feeds without a publisher timestamp.
+Desktop v0.3.6 shows an absolute date and time in split lists, compact titles and cards, including search results. Stream and magazine views retain their full timestamps. List dates follow **Settings → Timestamp format**; hovering shows the full timestamp. Desktop retains its existing date inference for feeds without a publisher timestamp.
 
-Android v0.3.5 places a date/time beneath each title in All Items, subscriptions, starred items and search results, and beneath the open article heading. Dates use the selected interface language and device time zone. RSS, Atom, RDF and JSON Feed publication dates fall back to valid update dates. An entry without a usable stored timestamp says **Date unavailable**, rather than showing an import date. Refresh feeds once to recover dates for older entries where the feed still provides them; this cannot recover dates omitted by the publisher.
+Android v0.3.6 places a date/time beneath each title in All Items, subscriptions, starred items and search results, and beneath the open article heading. Dates use the selected interface language and device time zone. RSS, Atom, RDF and JSON Feed publication dates fall back to valid update dates. An entry without a usable stored timestamp says **Date unavailable**, rather than showing an import date. Refresh feeds once to recover dates for older entries where the feed still provides them; this cannot recover dates omitted by the publisher.
 
 ## Android reading layout
 

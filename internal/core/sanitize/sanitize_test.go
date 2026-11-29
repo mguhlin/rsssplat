@@ -114,3 +114,17 @@ func FuzzArticleHTML(f *testing.F) {
 		}
 	})
 }
+
+func TestMediaSourcesAndControls(t *testing.T) {
+	raw := `<audio autoplay src="../podcast?id=7"></audio><video poster="/poster.jpg"><source src="/movie.mp4" type="video/mp4"></video><iframe src="//www.youtube.com/embed/abcdefghijk"></iframe>`
+	normalized, _ := NormalizeBeforeSanitize(raw, "https://example.org/posts/entry", nil)
+	out := ArticleHTML(normalized, Options{})
+	for _, want := range []string{`src="https://example.org/podcast?id=7"`, `src="https://example.org/movie.mp4"`, `poster="https://example.org/poster.jpg"`, `controls=""`, `preload="none"`, `sandbox="allow-scripts allow-same-origin"`, `referrerpolicy="strict-origin-when-cross-origin"`} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %s in %s", want, out)
+		}
+	}
+	if strings.Contains(out, "autoplay") {
+		t.Fatal("media must remain user initiated")
+	}
+}

@@ -288,6 +288,13 @@
     "Subscription actions": "सदस्यता की कार्रवाइयाँ",
     "Delete subscription": "सदस्यता हटाएँ",
     "Subscription deleted": "सदस्यता हटा दी गई",
-    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "इस सदस्यता और इसके सभी सहेजे गए लेखों को, तारांकित लेखों सहित, इस डिवाइस से हटाएँ? अन्य सदस्यताएँ, अन्य डिवाइस और निर्यात की गई OPML फ़ाइलें बनी रहेंगी। सिंक इसे वापस नहीं जोड़ेगा; आप इसे दोबारा जोड़ या आयात कर सकते हैं।"
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "इस सदस्यता और इसके सभी सहेजे गए लेखों को, तारांकित लेखों सहित, इस डिवाइस से हटाएँ? अन्य सदस्यताएँ, अन्य डिवाइस और निर्यात की गई OPML फ़ाइलें बनी रहेंगी। सिंक इसे वापस नहीं जोड़ेगा; आप इसे दोबारा जोड़ या आयात कर सकते हैं।",
+    "Reading status": "पढ़ने की स्थिति",
+    "All articles": "सभी लेख",
+    "Hide read articles by default": "पढ़े हुए लेख डिफ़ॉल्ट रूप से छिपाएँ",
+    "Watch embedded video": "एम्बेड किया गया वीडियो देखें",
+    "Watch embedded video in browser": "एम्बेड किया गया वीडियो ब्राउज़र में देखें",
+    "Open media in browser": "मीडिया ब्राउज़र में खोलें",
+    "Entries": "प्रविष्टियाँ"
   }
 }

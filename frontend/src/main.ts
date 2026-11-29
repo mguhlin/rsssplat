@@ -31,6 +31,7 @@ class RSSsplatApp {
   private sidebarCollapsed = false;
   private articles: Article[] = [];
   private selectedArticleId: number | null = null;
+  private retainedArticle: Article | null = null;
   private selectionGeneration = 0;
   private renderedScope = "";
   private lastSidebarTop = 0;
@@ -66,7 +67,7 @@ class RSSsplatApp {
     await this.runSafe('Continue reading', async () => {
       const article = await api.ContinueCloudReading();
       this.query.scope = 'feed'; this.query.targetId = article.feedId;
-      this.query.search = ''; this.query.unreadOnly = false; this.query.starredOnly = false;
+      this.query.search = ''; this.query.unreadOnly = false; this.query.readOnly = false; this.query.starredOnly = false;
       this.selectedArticleId = article.id; this.page = 'articles'; this.viewMode = 3;
       this.readingPositions.delete(article.id);
       await this.reloadWorkspace(true);
@@ -118,7 +119,8 @@ class RSSsplatApp {
     sort: 'newest',
     maxAgeDays: 0,
     starredOnly: false,
-    unreadOnly: false,
+    unreadOnly: true,
+    readOnly: false,
     search: '',
     limit: 500,
     offset: 0,
@@ -159,6 +161,7 @@ class RSSsplatApp {
 
     await this.reloadWorkspace(false);
     this.viewMode = this.workspace.settings.defaultViewMode || 3;
+    this.query.unreadOnly = this.workspace.settings.hideReadArticles;
     this.query.sort = this.workspace.settings.defaultSort || 'newest';
     this.query.maxAgeDays = this.workspace.settings.defaultMaxAgeDays || 0;
 
@@ -209,6 +212,7 @@ class RSSsplatApp {
   ): Promise<void> {
     this.selectionGeneration++;
     this.page = 'articles';
+    this.retainedArticle = null;
     this.query = {
       ...this.query,
       scope,
@@ -223,15 +227,16 @@ class RSSsplatApp {
   }
 
   private async fetchArticles(autoSelectFirst: boolean): Promise<void> {
+    this.retainedArticle = this.selectedArticleId === null ? null : (this.articles.find(a => a.id === this.selectedArticleId) || (this.retainedArticle?.id === this.selectedArticleId ? this.retainedArticle : null));
     this.articles = await api.QueryArticles(this.query);
-    if (this.articles.length === 0) {
+    if (this.articles.length === 0 && !this.retainedArticle) {
       this.selectedArticleId = null;
       return;
     }
     const stillPresent = this.selectedArticleId !== null && this.articles.some((a) => a.id === this.selectedArticleId);
-    if (!stillPresent && autoSelectFirst) {
+    if (!stillPresent && autoSelectFirst && this.articles.length > 0) {
       const skipAuto = (this.viewMode === 3 || this.viewMode === 6) && this.workspace.settings.doNotOpenFirstArticle;
-      if (!skipAuto) {
+      if (!skipAuto && (this.viewMode === 3 || this.viewMode === 6)) {
         this.selectedArticleId = this.articles[0].id;
         await this.maybeAutoMarkRead(this.articles[0]);
       }
@@ -242,8 +247,8 @@ class RSSsplatApp {
     if (!article.contentHtml && article.summary.startsWith('This entry is in your shared reading list.')) return;
     if (article.isRead) return;
     if (this.workspace.settings.markReadMode === 'manual') return;
-    article.isRead = true;
     await api.SetArticleRead(article.id, true);
+    article.isRead = true;
     const fd = this.workspace.feeds.find((f) => f.id === article.feedId);
     if (fd && fd.unreadCount > 0) fd.unreadCount--;
     if (this.workspace.allUnread > 0) this.workspace.allUnread--;
@@ -252,7 +257,7 @@ class RSSsplatApp {
   private render(): void {
     const oldSidebar=this.root.querySelector<HTMLElement>('.sidebar');
     const sidebarTop=oldSidebar&&oldSidebar.clientHeight>0?oldSidebar.scrollTop:this.lastSidebarTop;this.lastSidebarTop=sidebarTop;
-    const scope=JSON.stringify([this.query.scope,this.query.targetId,this.query.tagName,this.query.search,this.query.sort,this.query.starredOnly,this.query.unreadOnly,this.viewMode]);
+    const scope=JSON.stringify([this.query.scope,this.query.targetId,this.query.tagName,this.query.search,this.query.sort,this.query.starredOnly,this.query.unreadOnly,this.query.readOnly,this.viewMode]);
     const listTop=scope===this.renderedScope?(this.root.querySelector<HTMLElement>('.article-list-pane')?.scrollTop??0):0;
     const active=document.activeElement instanceof HTMLElement&&this.root.contains(document.activeElement)?document.activeElement:null;
     let focusSelector=active?.id?'#'+CSS.escape(active.id):'';
@@ -288,6 +293,11 @@ class RSSsplatApp {
         </div>
 
         <div class="toolbar-right">
+          <select id="tb-read-filter" class="toolbar-select" aria-label="${th("Reading status")}">
+            <option value="unread" ${this.query.unreadOnly ? 'selected' : ''}>${th("Unread")}</option>
+            <option value="read" ${this.query.readOnly ? 'selected' : ''}>${th("Read")}</option>
+            <option value="all" ${!this.query.unreadOnly && !this.query.readOnly ? 'selected' : ''}>${th("All articles")}</option>
+          </select>
           <select id="tb-sort" class="toolbar-select" aria-label="${th("Sort articles")}">
             <option value="newest" ${this.query.sort === 'newest' ? 'selected' : ''}>${th("Sort by newest")}</option>
             <option value="oldest" ${this.query.sort === 'oldest' ? 'selected' : ''}>${th("Sort by oldest")}</option>
@@ -429,7 +439,7 @@ class RSSsplatApp {
       onSelectArticle: async (id: number) => {
         const generation=++this.selectionGeneration;
         this.selectedArticleId = id;
-        let art = this.articles.find((a) => a.id === id);
+        let art = this.articles.find((a) => a.id === id) || (this.retainedArticle?.id === id ? this.retainedArticle : undefined);
         if(art && !art.contentHtml && art.summary.startsWith('This entry is in your shared reading list.')) {try {const loaded=await api.LoadSyncedArticle(id);Object.assign(art,loaded);}catch(error){this.toast(String(error),true);}}
         if(generation!==this.selectionGeneration)return;
         if (art) {await this.maybeAutoMarkRead(art);if(generation!==this.selectionGeneration)return;const position=this.readingPositions.get(id)??await api.GetReadingPosition(id);this.readingPositions.set(id,position);await api.SaveReadingPosition(id,position);this.scheduleCloud();}
@@ -439,18 +449,21 @@ class RSSsplatApp {
       onToggleStar: async (id: number, starred: boolean) => {
         await api.SetArticleStarred(id, starred);
         this.scheduleCloud();
-        const art = this.articles.find((a) => a.id === id);
+        const art = this.articles.find((a) => a.id === id) || (this.retainedArticle?.id === id ? this.retainedArticle : undefined);
         if (art) art.isStarred = starred;
         this.workspace.starredCount = Math.max(0, this.workspace.starredCount + (starred ? 1 : -1));
         this.render();
       },
       onToggleRead: async (id: number, isRead: boolean) => {
         await api.SetArticleRead(id, isRead);
+        const art = this.articles.find(a => a.id === id) || this.retainedArticle;
+        if (art?.id === id) art.isRead = isRead;
         this.scheduleCloud();
         await this.reloadWorkspace(true);
       },
       onDeleteArticle: async (id: number) => {
         await api.DeleteArticle(id);
+        if (this.retainedArticle?.id === id) this.retainedArticle = null;
         this.articles = this.articles.filter((a) => a.id !== id);
         if (this.selectedArticleId === id) {
           this.selectedArticleId = this.articles[0]?.id ?? null;
@@ -494,11 +507,12 @@ class RSSsplatApp {
       renderArticlesWorkspace(
         container,
         this.viewMode,
-        this.articles,
+        this.articles.filter(a => (!this.query.unreadOnly || !a.isRead) && (!this.query.readOnly || a.isRead)),
         this.selectedArticleId,
         this.expandedTitleIds,
         this.workspace.settings,
         readerCb,
+        this.articles.find(a => a.id === this.selectedArticleId) || this.retainedArticle,
       );
       this.wireReadingPositions(container);
       return;
@@ -512,7 +526,12 @@ class RSSsplatApp {
         onContinueReading:()=>this.continueCloudReading(),
         onSaveSettings: (next) =>
           this.runSafe('Save settings', async () => {
+            const readingFilterChanged = next.hideReadArticles !== this.workspace.settings.hideReadArticles;
             await api.SaveSettings(next);
+            if (readingFilterChanged) {
+              this.query.unreadOnly = next.hideReadArticles; this.query.readOnly = false;
+              await this.fetchArticles(false);
+            }
             await this.reloadWorkspace(false);
             this.toast('Settings saved.');
           }),
@@ -599,7 +618,7 @@ class RSSsplatApp {
             if (!ok) return;
             const res = await api.EraseAllLocalData();
             this.articles = [];
-            this.selectedArticleId = null;
+            this.selectedArticleId = null; this.retainedArticle = null;
             this.page = 'welcome';
             this.toast(res.message || 'All local data erased.');
             await this.reloadWorkspace(false);
@@ -769,6 +788,14 @@ class RSSsplatApp {
         await this.fetchArticles(true);
         this.render();
       }
+    });
+
+    this.root.querySelector<HTMLSelectElement>('#tb-read-filter')?.addEventListener('change', async e => {
+      const value = (e.target as HTMLSelectElement).value;
+      this.query.unreadOnly = value === 'unread'; this.query.readOnly = value === 'read';
+      this.selectedArticleId = null; this.retainedArticle = null; this.selectionGeneration++;
+      await this.fetchArticles(false);
+      this.render();
     });
 
     this.root.querySelector('#tb-star-filter')?.addEventListener('click', async () => {
@@ -971,7 +998,7 @@ class RSSsplatApp {
       return;
     }
 
-    if (e.altKey || this.page !== 'articles' || this.articles.length === 0) return;
+    if (e.altKey || this.page !== 'articles') return;
 
     const curIdx = this.articles.findIndex((a) => a.id === this.selectedArticleId);
     if (e.key === 'j' || e.key === 'ArrowDown') {
@@ -988,20 +1015,20 @@ class RSSsplatApp {
         this.selectedArticleId = prev.id;
         void this.maybeAutoMarkRead(prev).then(() => this.render());
       }
-    } else if (e.key === 's' && curIdx >= 0) {
+    } else if (e.key === 's' && (curIdx >= 0 || this.retainedArticle)) {
       e.preventDefault();
-      const art = this.articles[curIdx];
+      const art = this.articles[curIdx] || this.retainedArticle!;
       void api.SetArticleStarred(art.id, !art.isStarred).then(() => {
         art.isStarred = !art.isStarred;
         this.render();
       });
-    } else if (e.key === 'm' && curIdx >= 0) {
+    } else if (e.key === 'm' && (curIdx >= 0 || this.retainedArticle)) {
       e.preventDefault();
-      const art = this.articles[curIdx];
-      void api.SetArticleRead(art.id, !art.isRead).then(() => this.reloadWorkspace(true));
-    } else if (e.key === 'v' && curIdx >= 0 && this.articles[curIdx].url) {
+      const art = this.articles[curIdx] || this.retainedArticle!;
+      void api.SetArticleRead(art.id, !art.isRead).then(() => { art.isRead = !art.isRead; return this.reloadWorkspace(true); });
+    } else if (e.key === 'v' && (this.articles[curIdx] || this.retainedArticle)?.url) {
       e.preventDefault();
-      void api.OpenExternalURL(this.articles[curIdx].url);
+      void api.OpenExternalURL((this.articles[curIdx] || this.retainedArticle)!.url);
     }
   }
 

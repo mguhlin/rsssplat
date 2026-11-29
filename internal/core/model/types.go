@@ -74,8 +74,8 @@ type Tag struct {
 
 // RuleCondition defines one predicate of a rule.
 type RuleCondition struct {
-	Field         string `json:"field"`         // feed_id, folder_id, title, content, author, url
-	Operator      string `json:"operator"`      // contains, not_contains, equals, regex
+	Field         string `json:"field"`    // feed_id, folder_id, title, content, author, url
+	Operator      string `json:"operator"` // contains, not_contains, equals, regex
 	Value         string `json:"value"`
 	CaseSensitive bool   `json:"caseSensitive"`
 }
@@ -119,6 +119,7 @@ type Settings struct {
 	FaviconProvider       string            `json:"faviconProvider"`   // direct, duckduckgo, google, none
 	TagShortcuts          [5]string         `json:"tagShortcuts"`      // Alt+1..Alt+5
 	RemoveTags            map[string]bool   `json:"removeTags"`        // script, object, applet, iframe, embed
+	HideReadArticles      bool              `json:"hideReadArticles"`
 	DisableAutoScan       bool              `json:"disableAutoScan"`
 	DoNotOpenFirstArticle bool              `json:"doNotOpenFirstArticle"`
 	RefreshListOnOpen     bool              `json:"refreshListOnOpen"`
@@ -168,6 +169,7 @@ func DefaultSettings() Settings {
 		FaviconProvider:       "direct",
 		TagShortcuts:          [5]string{"", "", "", "", ""},
 		RemoveTags:            map[string]bool{"script": true, "object": true, "applet": true, "iframe": false, "embed": false},
+		HideReadArticles:      true,
 		DisableAutoScan:       false,
 		DoNotOpenFirstArticle: false,
 		RefreshListOnOpen:     false,
@@ -275,10 +277,11 @@ type ArticleQuery struct {
 	Scope       string `json:"scope"` // all, starred, feed, folder, tag
 	TargetID    int64  `json:"targetId"`
 	TagName     string `json:"tagName"`
-	Sort        string `json:"sort"`        // newest, oldest
-	MaxAgeDays  int    `json:"maxAgeDays"`  // 0 = unlimited
+	Sort        string `json:"sort"`       // newest, oldest
+	MaxAgeDays  int    `json:"maxAgeDays"` // 0 = unlimited
 	StarredOnly bool   `json:"starredOnly"`
 	UnreadOnly  bool   `json:"unreadOnly"`
+	ReadOnly    bool   `json:"readOnly"`
 	Search      string `json:"search"`
 	Limit       int    `json:"limit"`
 	Offset      int    `json:"offset"`

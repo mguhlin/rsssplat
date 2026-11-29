@@ -99,6 +99,7 @@ export interface Settings {
   faviconProvider: 'direct' | 'duckduckgo' | 'google' | 'none';
   tagShortcuts: [string, string, string, string, string];
   removeTags: Record<string, boolean>;
+  hideReadArticles: boolean;
   disableAutoScan: boolean;
   doNotOpenFirstArticle: boolean;
   refreshListOnOpen: boolean;
@@ -127,6 +128,7 @@ export interface ArticleQuery {
   maxAgeDays: number;
   starredOnly: boolean;
   unreadOnly: boolean;
+  readOnly: boolean;
   search: string;
   limit: number;
   offset: number;

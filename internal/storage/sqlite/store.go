@@ -241,16 +241,23 @@ func (s *Store) migrate() error {
 	}
 	var ver string
 	_ = s.db.QueryRow(`SELECT value FROM schema_meta WHERE key = 'version'`).Scan(&ver)
-	if ver == "" {
-		_, err := s.db.Exec(`INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', '2')`)
-		return err
-	}
-	if ver == "1" {
-		// Schema v2: reset HTTP conditional cache headers once so existing feeds re-sync
-		// cleanly to recover inline base64/relative images and improved published_at ordering.
-		_, _ = s.db.Exec(`UPDATE feeds SET etag = '', last_modified = ''`)
-		_, err := s.db.Exec(`INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', '2')`)
-		return err
+	if ver == "" || ver == "1" || ver == "2" {
+		tx, err := s.db.Begin()
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		// Re-fetch saved entries once after upgrading so enclosures and normalized
+		// media URLs can be recovered even when the publisher's feed is unchanged.
+		if ver != "" {
+			if _, err = tx.Exec(`UPDATE feeds SET etag = '', last_modified = ''`); err != nil {
+				return err
+			}
+		}
+		if _, err = tx.Exec(`INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', '3')`); err != nil {
+			return err
+		}
+		return tx.Commit()
 	}
 	return nil
 }
@@ -650,6 +657,9 @@ func (s *Store) QueryArticles(ctx context.Context, q model.ArticleQuery) ([]mode
 	}
 	if q.UnreadOnly {
 		where = append(where, "a.is_read = 0")
+	}
+	if q.ReadOnly {
+		where = append(where, "a.is_read = 1")
 	}
 	if q.MaxAgeDays > 0 {
 		cutoff := time.Now().UTC().Add(-time.Duration(q.MaxAgeDays) * 24 * time.Hour).Unix()

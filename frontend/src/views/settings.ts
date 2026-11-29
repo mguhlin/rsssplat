@@ -292,6 +292,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
             </div>
           </div>
 
+          ${checkboxRow('chk-hide-read', 'Hide read articles by default', cfg.hideReadArticles)}
           ${checkboxRow('chk-disable-scan', 'Pause automatic background sync', cfg.disableAutoScan)}
           ${checkboxRow('chk-no-first', 'Wait for click before opening first article in split views', cfg.doNotOpenFirstArticle)}
           ${checkboxRow('chk-refresh-open', 'Reload article list when switching to reader', cfg.refreshListOnOpen)}
@@ -374,6 +375,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
         embed: chk('chk-rm-embed'),
       },
       cacheImagesOffline: chk('chk-cache-images'),
+      hideReadArticles: chk('chk-hide-read'),
       mediaCacheMaxMb: Number(val('set-cache-mb')),
       disableAutoScan: chk('chk-disable-scan'),
       doNotOpenFirstArticle: chk('chk-no-first'),

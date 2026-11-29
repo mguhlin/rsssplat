@@ -1,4 +1,4 @@
-import { th } from '../i18n';
+import { th, t } from '../i18n';
 import katex from 'katex';
 import type { AppInfo, Article, Settings } from '../types';
 import { icons } from '../icons';
@@ -15,9 +15,9 @@ import {
 } from '../format';
 
 export interface ReaderCallbacks {
-  onSelectArticle: (id: number) => void;
+  onSelectArticle: (id: number) => void | Promise<void>;
   onToggleStar: (id: number, starred: boolean) => void;
-  onToggleRead: (id: number, isRead: boolean) => void;
+  onToggleRead: (id: number, isRead: boolean) => void | Promise<void>;
   onDeleteArticle: (id: number) => void;
   onOpenExternal: (url: string) => void;
   onAddTag: (articleId: number, tag: string) => void;
@@ -239,7 +239,46 @@ function showReaderCopyMenu(
   document.body.appendChild(menu);
 }
 
+function mediaWatchURL(raw: string): string {
+  const url = new URL(raw);
+  const youtube = /^(www\.)?youtube(-nocookie)?\.com$/.test(url.hostname) && url.pathname.match(/^\/embed\/([\w-]{11})$/);
+  if (youtube) return `https://www.youtube.com/watch?v=${youtube[1]}`;
+  const vimeo = url.hostname === 'player.vimeo.com' && url.pathname.match(/^\/video\/(\d+)$/);
+  return vimeo ? `https://vimeo.com/${vimeo[1]}` : raw;
+}
+
 function wireArticleActions(root: HTMLElement, settings: Settings, cb: ReaderCallbacks): void {
+  // Add controls for ordinary podcast links, and a visible escape route for codecs/providers
+  // that the host webview cannot play. All elements use safe DOM APIs, never remote script.
+  root.querySelectorAll<HTMLElement>('.article-content').forEach(body => {
+    const sources = new Set(Array.from(body.querySelectorAll('audio[src], video[src], source[src]')).map(e => e.getAttribute('src')));
+    body.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
+      try {
+        const url = new URL(link.href);
+        if (!['http:', 'https:'].includes(url.protocol) || sources.has(url.href)) return;
+        const video = /\.(mp4|m4v|webm|ogv)$/i.test(url.pathname);
+        if (!video && !/\.(mp3|m4a|ogg|oga|opus|wav|aac)$/i.test(url.pathname)) return;
+        const player = document.createElement(video ? 'video' : 'audio');
+        player.controls = true; player.preload = 'none'; player.src = url.href;
+        player.setAttribute('aria-label', link.textContent || 'Media');
+        link.insertAdjacentElement('afterend', player); sources.add(url.href);
+      } catch { /* malformed publisher URL */ }
+    });
+    body.querySelectorAll<HTMLMediaElement | HTMLIFrameElement>('audio, video, iframe, embed').forEach(player => {
+      const raw = player.getAttribute('src') || player.querySelector('source')?.getAttribute('src');
+      if (!raw) return;
+      try {
+        const url = new URL(raw);
+        if (!['http:', 'https:'].includes(url.protocol)) return;
+        if (player instanceof HTMLMediaElement) { player.controls = true; player.preload = 'none'; }
+        else { player.referrerPolicy = 'strict-origin-when-cross-origin'; player.allowFullscreen = true; }
+        const fallback = document.createElement('p');
+        const link = document.createElement('a'); link.href = mediaWatchURL(url.href);
+        link.textContent = player instanceof HTMLIFrameElement ? t('Watch embedded video in browser') : t('Open media in browser');
+        fallback.appendChild(link); player.insertAdjacentElement('afterend', fallback);
+      } catch { /* malformed publisher URL */ }
+    });
+  });
   root.querySelectorAll<HTMLElement>('[data-open-url]').forEach((el) => {
     el.addEventListener('click', (e) => {
       // Allow dragging to select title text without triggering external navigation
@@ -394,7 +433,13 @@ function wireArticleActions(root: HTMLElement, settings: Settings, cb: ReaderCal
   root.querySelectorAll<HTMLButtonElement>('[data-read]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      cb.onToggleRead(Number(btn.dataset.read), btn.dataset.isread !== '1');
+      const next = btn.dataset.isread !== '1';
+      void Promise.resolve(cb.onToggleRead(Number(btn.dataset.read), next)).then(() => {
+        btn.dataset.isread = next ? '1' : '0';
+        btn.innerHTML = next ? icons.circleRead : icons.circleUnread;
+        btn.title = next ? 'Mark unread (m)' : 'Mark read (m)';
+        btn.setAttribute('aria-label', next ? 'Mark article unread' : 'Mark article read');
+      });
     });
   });
 
@@ -526,8 +571,9 @@ export function renderArticlesWorkspace(
   expandedTitleIds: Set<number>,
   settings: Settings,
   cb: ReaderCallbacks,
+  retainedArticle: Article | null = null,
 ): void {
-  if (articles.length === 0) {
+  if (articles.length === 0 && (!retainedArticle || viewMode === 4 || viewMode === 5)) {
     container.innerHTML = `
       <div class="empty-state">
         <div style="font-size:15px;font-weight:500;color:var(--text-primary)">${th("No articles match this view")}</div>
@@ -542,7 +588,7 @@ export function renderArticlesWorkspace(
   // View 3 (Vertical 3-pane split — default) or View 6 (Horizontal split)
   if (viewMode === 3 || viewMode === 6) {
     const selectedIdx = articles.findIndex((a) => a.id === selectedId);
-    const activeArticle = selectedIdx >= 0 ? articles[selectedIdx] : null;
+    const activeArticle = selectedIdx >= 0 ? articles[selectedIdx] : retainedArticle;
     const splitClass = viewMode === 6 ? 'view-split-horizontal' : 'view-split-vertical';
 
     container.innerHTML = `
@@ -553,7 +599,7 @@ export function renderArticlesWorkspace(
         <div class="reader-pane">
           ${
             activeArticle
-              ? `<div class="reader-article-wrap" style="${widthStyle}">${renderSingleArticleMarkup(activeArticle, selectedIdx + 1, settings)}</div>`
+              ? `<div class="reader-article-wrap" style="${widthStyle}">${renderSingleArticleMarkup(activeArticle, Math.max(1, selectedIdx + 1), settings)}</div>`
               : `<div class="empty-state">${th("Select an article to read.")}</div>`
           }
         </div>
@@ -575,6 +621,15 @@ export function renderArticlesWorkspace(
     if (readerPane && activeArticle) {
       wireArticleActions(readerPane, settings, cb);
     }
+    return;
+  }
+
+  if ((viewMode === 1 || viewMode === 2) && retainedArticle && !articles.some(a => a.id === retainedArticle.id)) {
+    const current = document.createElement("div");
+    renderArticlesWorkspace(current, viewMode, articles, null, expandedTitleIds, settings, cb);
+    container.innerHTML = `<div class="view-stream"><article class="stream-card" style="${widthStyle}">${renderSingleArticleMarkup(retainedArticle, 1, settings)}</article></div>`;
+    container.querySelector(".view-stream")!.appendChild(current);
+    wireArticleActions(container.querySelector(".stream-card")!, settings, cb);
     return;
   }
 
@@ -690,10 +745,10 @@ export function renderArticlesWorkspace(
   });
 }
 
-function openArticleModal(articles: Article[], id: number, settings: Settings, cb: ReaderCallbacks): void {
+async function openArticleModal(articles: Article[], id: number, settings: Settings, cb: ReaderCallbacks): Promise<void> {
   const idx = articles.findIndex((a) => a.id === id);
   if (idx < 0) return;
-  cb.onSelectArticle(id);
+  await cb.onSelectArticle(id);
 
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';

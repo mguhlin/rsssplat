@@ -34,6 +34,7 @@ final class MediaController {
     MediaController(MainActivity activity) { this.activity = activity; cache = new AssetCache(new File(activity.getFilesDir(), "media-cache"), 512L * 1024 * 1024); }
     void open(String url, String title, boolean video) {
         display(title, video); long version = generation;
+        if (!ArticleContent.shareURL(url).isEmpty()) { Button fallback=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);fallback.setVisibility(View.VISIBLE);fallback.setOnClickListener(v->{pause();activity.external(url);}); }
         worker.execute(() -> {
             try {
                 File downloaded = cache.obtain(url, LIMIT, true, (bytes, total) -> progress(version, bytes, total));
@@ -90,8 +91,8 @@ final class MediaController {
         play = activity.button("Play", () -> { if (!prepared) return; if (player.isPlaying()) pause(); else startPlayback(); }); play.setEnabled(false);
         Button stop = activity.button("Stop", () -> { if (prepared) { pause(); player.seekTo(0); } });
         controls.addView(play, new LinearLayout.LayoutParams(0,-2,1)); controls.addView(stop, new LinearLayout.LayoutParams(0,-2,1)); layout.addView(controls);
-        dialog = new AlertDialog.Builder(activity).setTitle(name).setView(layout).setNegativeButton(activity.t("Close"), (d,w) -> {}).create();
-        dialog.setOnDismissListener(d -> release()); dialog.show();
+        dialog = new AlertDialog.Builder(activity).setTitle(name).setView(layout).setNegativeButton(activity.t("Close"), (d,w) -> {}).setNeutralButton(activity.t("Open media in browser"),null).create();
+        dialog.setOnDismissListener(d -> release()); dialog.show();dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.GONE);
         // The surface already exists when downloaded data is prepared.
         layout.setTag(surface);
     }
