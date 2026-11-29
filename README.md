@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.4-preview · Android v0.3.4-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.5-preview · Android v0.3.5-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -97,9 +97,9 @@ Run the VCC APK preflight against the final signed bytes before publishing a dow
 
 ## Article dates
 
-Desktop v0.3.4 shows an absolute date and time in split lists, compact titles and cards, including search results. Stream and magazine views retain their full timestamps. List dates follow **Settings → Timestamp format**; hovering shows the full timestamp. Desktop retains its existing date inference for feeds without a publisher timestamp.
+Desktop v0.3.5 shows an absolute date and time in split lists, compact titles and cards, including search results. Stream and magazine views retain their full timestamps. List dates follow **Settings → Timestamp format**; hovering shows the full timestamp. Desktop retains its existing date inference for feeds without a publisher timestamp.
 
-Android v0.3.4 places a date/time beneath each title in All Items, subscriptions, starred items and search results, and beneath the open article heading. Dates use the selected interface language and device time zone. RSS, Atom, RDF and JSON Feed publication dates fall back to valid update dates. An entry without a usable stored timestamp says **Date unavailable**, rather than showing an import date. Refresh feeds once to recover dates for older entries where the feed still provides them; this cannot recover dates omitted by the publisher.
+Android v0.3.5 places a date/time beneath each title in All Items, subscriptions, starred items and search results, and beneath the open article heading. Dates use the selected interface language and device time zone. RSS, Atom, RDF and JSON Feed publication dates fall back to valid update dates. An entry without a usable stored timestamp says **Date unavailable**, rather than showing an import date. Refresh feeds once to recover dates for older entries where the feed still provides them; this cannot recover dates omitted by the publisher.
 
 ## Android reading layout
 
@@ -131,3 +131,9 @@ Sync is off by default and disconnecting keeps local data. RSSSplat does not sig
 Offline edits remain local until a later successful merge. The versioned logical last-writer format merges independent fields and uses stable publisher GUIDs. Concurrent edits to the same field resolve deterministically; it is not a transactional cloud database. Simultaneous provider writes, conflict-copy files, quota/network errors and provider-specific behavior can require retry. The file is readable JSON protected by your chosen storage account, not separately encrypted. Shared-file backups/provider copies survive local erase. Real Google Drive/Dropbox providers and physical phones remain unqualified; local provider and cross-runtime checks are scoped preview evidence.
 
 Settings includes [About the Developer](https://splatworks.org/wiki/about-developer) and [Buy Me a Coffee](https://buymeacoffee.com/drawsplat). These links open in your default browser.
+
+### Article sources and removing subscriptions
+
+Android shows the subscription name above each open article, including articles opened from All Items, Starred Items or search. Mixed-feed lists also show each article’s source alongside its date. On desktop, the source remains visible in the article byline.
+
+On Android, **long-press a subscription → Delete subscription**, or use **⋮ → Delete subscription** while browsing that subscription or reading one of its articles. On desktop, use the **⋮ beside a subscription → Delete Feed** (right-click also works). Confirming removes that subscription and all its saved articles, including starred articles, from this device. Other subscriptions stay intact. Optional shared-file sync respects this local removal; it does not delete the subscription on other devices or from exported OPML files. To subscribe again, add the feed or import its OPML again.

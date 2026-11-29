@@ -283,6 +283,11 @@
     "No shared reading position yet.": "Chưa có vị trí đọc được chia sẻ.",
     "Date unavailable": "Không có ngày",
     "About the Developer": "Về nhà phát triển",
-    "Buy Me a Coffee": "Mời tôi một ly cà phê"
+    "Buy Me a Coffee": "Mời tôi một ly cà phê",
+    "Subscription": "Đăng ký",
+    "Subscription actions": "Thao tác đăng ký",
+    "Delete subscription": "Xóa đăng ký",
+    "Subscription deleted": "Đã xóa đăng ký",
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "Xóa đăng ký này và tất cả bài viết đã lưu, kể cả bài được gắn sao, khỏi thiết bị này? Các đăng ký khác, thiết bị khác và tệp OPML đã xuất được giữ nguyên. Đồng bộ sẽ không tự thêm lại; bạn có thể thêm hoặc nhập lại."
   }
 }

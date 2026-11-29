@@ -1,26 +1,29 @@
-# RSSSplat desktop and Android v0.3.4-preview release evidence
+# RSSSplat desktop and Android v0.3.5-preview release evidence
 
-Current artifact identities and hashes are recorded in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop and Android retain existing data locations. The Android package and preview signing certificate are unchanged; the higher version code supports an in-place upgrade from v0.3.3.
+Current artifact identities and hashes are recorded in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Desktop and Android retain existing data locations. The Android package and preview signing certificate are unchanged; versionCode 8 supports an in-place upgrade from v0.3.4.
 
-## Developer-link update
+## Subscription sources and removal
 
-Desktop Settings, Android Settings and the website expose About the Developer and Buy Me a Coffee. New labels are included in the six optional language packs. Current Go tests, TypeScript/production frontend builds, Android compilation/signature checks and VCC signed-APK preflight passed. Package identity and signer match v0.3.3; versionCode increased to 7. No permission or storage-location changes were made. The prior emulator suites below describe v0.3.3 and were not rerun on v0.3.4. Physical devices, Play Protect and store approval remain unqualified.
+Android shows the actual subscription above an open article and in its toolbar, including All Items, Starred Items and search. Mixed-feed rows include the source alongside the date. Long-pressing an individual subscription exposes Delete subscription; the overflow action also works from a mixed-feed article. Confirmation explains removal of saved articles, including stars, on this device. All Items and Starred Items cannot be deleted as subscriptions. Desktop has a separate subscription-actions button and keyboard menu navigation, while retaining its existing article source byline.
 
-## Visible article dates
+Android removes a feed, its articles, HTML and undo rows in one SQLite transaction. Unrelated subscriptions retain content, read/star state and undo rows. A persistent local ignore prevents optional shared-file sync from recreating an unsubscribed feed; its remote records remain available to other devices. Explicit OPML import or adding the URL again clears that ignore. Late refresh results cannot create orphan articles. Deleted article scroll state is discarded. The updated featured OPML contains 46 subscription outlines and remains at its existing download URL.
 
-Desktop split lists, compact titles and cards now show an absolute date and time, including subscription and search results. Stream and magazine views retain full timestamps. Compact metadata respects the selected timestamp format and exposes the full value in a tooltip and semantic time element. Desktop retains its existing inference for feeds without timestamps.
-
-Android shows a date/time beneath list titles and the open article heading, using the selected interface language and device time zone. RSS/Atom/RDF/JSON Feed publication dates can fall back to usable update dates. Missing dates remain unknown and display a translated “Date unavailable”; refreshing can recover dates still supplied by a feed. Date formatting does not fetch new content or change stored reading state.
+There are no new permissions, SDKs or data-directory changes. Existing databases and optional language-pack removal/customization are retained. New labels and the removal disclosure are translated in the six optional language packs.
 
 ## Verification and limits
 
-- Prior v0.3.3 signed Android 16 emulator: 12 prior-release parser/baseline checks, 41 signed-upgrade/reader/media/sync/boundary checks, 27 layout/theme/target checks, 17 publisher-date/rendering checks, and six cleanup-denial checks passed. The date suite covers timezone offsets, RDF namespace dates, Atom/JSON fallback, unknown dates, subscription/search/star scopes, reading display, device time zone, locale and overflow handling.
-- VCC final signed APK preflight: PASS_SCOPED, INTERNET only, release debug/backup/cleartext restrictions, launcher export, signature and package alignment. No added permissions, SDKs, executable downloads or date-related network recipients.
-- Desktop production frontend build and Go race suite pass. Real-frontend browser fixtures verify dates in all six layouts and search, timestamp-format settings and the existing sidebar/list scroll, keyboard, read/star and rapid feed-switching regressions. Fixture UI rendering is not native assistive-technology qualification.
+- Final signed Android APK, Android 16 x86_64 isolated emulator: 41 upgrade/reader/media/sync/security checks, 29 subscription-source/removal checks, 27 layout/theme/target checks, 17 publisher-date/rendering checks and six privacy-recovery checks passed (120 total). The signed upgrade starts with v0.3.4 and a 12-check synthetic baseline, then installs these final v0.3.5 bytes with existing imported feeds, read/star state, customized packs and a removed pack intact. Test APKs are separate and excluded from downloads.
+- Removal checks exercise actual long-press and overflow menus, cancellation and confirmation; deletion of starred content and HTML/undo rows; preservation of other feeds and their reading state; late refresh/metadata rejection; a real local shared-file merge preserving other devices’ records; restart persistence and explicit OPML reimport. This does not qualify real Google Drive/Dropbox document providers.
+- VCC final signed APK preflight: PASS_SCOPED, INTERNET only, release debug/backup/cleartext restrictions, launcher export, signature and package alignment. The unchanged certificate is recorded in the verification report. No new executable downloads or network recipients are introduced by these changes.
+- Go race suite and production TypeScript/frontend build pass. Real-frontend fixtures verify All Items bylines, visible subscription menus, keyboard opening, cancel/confirm and return to All Items after deletion, plus existing absolute dates across six layouts/search and sidebar/list scroll, keyboard, read/star and rapid feed-switching regressions.
 - Linux amd64 built with GTK3/WebKitGTK 4.1; Windows amd64/arm64 cross-compiled. Windows hardware and native ARM execution remain NOT_RUN. Existing desktop signatures/runtime prerequisites remain unchanged.
-- Physical Android phones, TalkBack, minimum API 26 execution, real Google Drive/Dropbox delivery and Google Play Protect clearance remain NOT_RUN. This is a conditional technical preview, not store approval or a guarantee concerning the previously reported warning.
+- Physical Android phones, TalkBack, minimum API 26 execution, real cloud delivery and Google Play Protect clearance remain NOT_RUN. This is a conditional technical preview, not store approval or a guarantee concerning the previously reported warning.
 
-Release archives use explicit file allowlists, empty desktop data and optional language JSON packs. Test apps, fixtures, personal feeds/data and private signing material are excluded.
+Release archives use explicit file allowlists, empty desktop data and optional language JSON packs. Personal databases, cached content, test apps and private signing material are excluded. The featured OPML is published separately at the user’s request.
+
+## Retained features
+
+Desktop and Android retain article date/time displays, the developer/support links, optional shared-file sync, multilingual interfaces and their existing reader/media features. Desktop retains its date inference for feeds without publisher timestamps; Android uses usable publisher/update dates and otherwise displays Date unavailable.
 
 ## Prior Android v0.3.2 and desktop evidence
 

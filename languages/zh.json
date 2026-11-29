@@ -283,6 +283,11 @@
     "No shared reading position yet.": "尚无共享阅读位置。",
     "Date unavailable": "日期不可用",
     "About the Developer": "关于开发者",
-    "Buy Me a Coffee": "请我喝杯咖啡"
+    "Buy Me a Coffee": "请我喝杯咖啡",
+    "Subscription": "订阅",
+    "Subscription actions": "订阅操作",
+    "Delete subscription": "删除订阅",
+    "Subscription deleted": "订阅已删除",
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "要从此设备中删除此订阅及其所有已保存的文章（包括星标文章）吗？其他订阅、其他设备和已导出的 OPML 文件将保留。同步不会自动添加回来；你可以重新添加或导入。"
   }
 }

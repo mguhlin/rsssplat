@@ -1,6 +1,6 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "35fecaeda55c0bccedf54ef8f255805f7e1ed6aa2ebcb20ad193f604bd5a3749",
+  "sha256": "78496e1ed34270ebccd3c23d4cf9f058482310f2246b18c60ff1d8f3451d4a42",
   "result": "PASS_SCOPED",
   "checks": [
     {
@@ -85,7 +85,19 @@
     "publisher identity / store approval",
     "complete secret/dependency/source security audit"
   ],
-  "version": "0.3.4-preview",
-  "versionCode": 7,
-  "signer_continuity": "Same signing certificate as 0.3.3-preview; package unchanged"
+  "version": "0.3.5-preview",
+  "versionCode": 8,
+  "signer_continuity": "Same signing certificate as 0.3.4-preview; package unchanged",
+  "runtime_evidence": {
+    "environment": "Android 16 x86_64 isolated emulator; synthetic data",
+    "upgrade_from": "0.3.4-preview",
+    "checks": {
+      "upgrade_reader_sync_media_security": 41,
+      "subscription_source_delete_sync": 29,
+      "layout_preferences": 27,
+      "publisher_dates_rendering": 17,
+      "privacy_recovery": 6
+    },
+    "limitations": "No physical-device, TalkBack, minimum API 26, real cloud-provider delivery or Play Protect clearance qualification"
+  }
 }

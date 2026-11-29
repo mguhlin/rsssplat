@@ -283,6 +283,11 @@
     "No shared reading position yet.": "لا يوجد موضع قراءة مشترك بعد.",
     "Date unavailable": "التاريخ غير متاح",
     "About the Developer": "عن المطوّر",
-    "Buy Me a Coffee": "ادعمني بفنجان قهوة"
+    "Buy Me a Coffee": "ادعمني بفنجان قهوة",
+    "Subscription": "اشتراك",
+    "Subscription actions": "إجراءات الاشتراك",
+    "Delete subscription": "حذف الاشتراك",
+    "Subscription deleted": "تم حذف الاشتراك",
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "هل تريد إزالة هذا الاشتراك وجميع مقالاته المحفوظة، بما فيها المميزة بنجمة، من هذا الجهاز؟ ستبقى الاشتراكات الأخرى والأجهزة الأخرى وملفات OPML المصدرة كما هي. لن تعيده المزامنة؛ يمكنك إضافته أو استيراده مجددًا."
   }
 }

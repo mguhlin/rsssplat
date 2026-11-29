@@ -283,6 +283,11 @@
     "No shared reading position yet.": "Aún no hay una posición de lectura compartida.",
     "Date unavailable": "Fecha no disponible",
     "About the Developer": "Acerca del desarrollador",
-    "Buy Me a Coffee": "Invítame a un café"
+    "Buy Me a Coffee": "Invítame a un café",
+    "Subscription": "Suscripción",
+    "Subscription actions": "Acciones de suscripción",
+    "Delete subscription": "Eliminar suscripción",
+    "Subscription deleted": "Suscripción eliminada",
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "¿Eliminar esta suscripción y todos sus artículos guardados, incluidos los destacados, de este dispositivo? Se conservan las otras suscripciones, los otros dispositivos y los archivos OPML exportados. La sincronización no volverá a añadirla; puedes añadirla o importarla de nuevo."
   }
 }

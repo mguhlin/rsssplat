@@ -1,100 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<opml version="1.0">
-<head>
-<title>Feed Subscriptions</title>
-</head>
-<body>
-      <outline text="SplatWorks Blog" title="!DrawSplat" type="rss" 
-            xmlUrl="https://drawsplat.org/blog/drawsplat.rss" htmlUrl="https://splatworks.org/blog/"/>
-      <outline text="AI + Education = Simplified" title="AI + Education = Simplified" type="rss" 
-            xmlUrl="https://aiedusimplified.substack.com/feed" htmlUrl="https://aiedusimplified.substack.com"/>
-      <outline text="Agile Learning" title="Agile Learning" type="rss" 
-            xmlUrl="https://derekbruff.org/feed/" htmlUrl="https://derekbruff.org"/>
-      <outline text="Anil Dash" title="Anil Dash" type="rss" 
-            xmlUrl="https://www.anildash.com/feed.xml"/>
-      <outline text="Another Think Coming" title="Another Think Coming" type="rss" 
-            xmlUrl="https://mguhlin.org/feed/" htmlUrl="https://mguhlin.org/"/>
-      <outline text="Around the Corner-MGuhlin.org" title="Around the Corner-MGuhlin.org" type="rss" 
-            xmlUrl="https://www.blogger.com/feeds/5377911962415510068/posts/default" htmlUrl="https://mguhlin.blogspot.com/"/>
-      <outline text="Assorted Stuff" title="Assorted Stuff" type="rss" 
-            xmlUrl="https://www.assortedstuff.com/feed/" htmlUrl="https://www.assortedstuff.com"/>
-      <outline text="Bernie Goldbach" title="Bernie Goldbach" type="rss" 
-            xmlUrl="https://insideview.ie/feed.xml" htmlUrl="https://insideview.ie/"/>
-      <outline text="Blue Skunk Blog" title="Blue Skunk Blog" type="rss" 
-            xmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/rss.xml" htmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/"/>
-      <outline text="Control Alt Achieve" title="Control Alt Achieve" type="rss" 
-            xmlUrl="https://www.blogger.com/feeds/996378730884778735/posts/default" htmlUrl="https://www.controlaltachieve.com/"/>
-      <outline text="Cool Cat Teacher Blog" title="Cool Cat Teacher Blog" type="rss" 
-            xmlUrl="https://www.coolcatteacher.com/feed/" htmlUrl="https://www.coolcatteacher.com/"/>
-      <outline text="Cult of Pedagogy" title="Cult of Pedagogy" type="rss" 
-            xmlUrl="https://www.cultofpedagogy.com/feed/" htmlUrl="https://www.cultofpedagogy.com"/>
-      <outline text="Dan Gillmor" title="Dan Gillmor" type="rss" 
-            xmlUrl="https://dangillmor.com/feed/" htmlUrl="https://dangillmor.com"/>
-      <outline text="Dan Pontefract" title="Dan Pontefract" type="rss" 
-            xmlUrl="https://www.danpontefract.com/feed/" htmlUrl="https://www.danpontefract.com/"/>
-      <outline text="DataBreaches.Net" title="DataBreaches.Net" type="rss" 
-            xmlUrl="https://databreaches.net/feed/" htmlUrl="https://databreaches.net"/>
-      <outline text="Disrupted History" title="Disrupted History" type="rss" 
-            xmlUrl="https://disruptedhistory.com/feed/" htmlUrl="https://disruptedhistory.com"/>
-      <outline text="Dr Leon Furze" title="Dr Leon Furze" type="rss" 
-            xmlUrl="https://leonfurze.com/feed/" htmlUrl="https://leonfurze.com"/>
-      <outline text="EdSurge Articles" title="EdSurge Articles" type="rss" 
-            xmlUrl="https://edsurge.com/articles_rss" htmlUrl="https://www.edsurge.com/"/>
-      <outline text="EdTechTeacher" title="EdTechTeacher" type="rss" 
-            xmlUrl="https://edtechteacher.org/feed/" htmlUrl="https://edtechteacher.org/"/>
-      <outline text="EduGeek Journal" title="EduGeek Journal" type="rss" 
-            xmlUrl="https://www.edugeekjournal.com/feed/" htmlUrl="https://www.edugeekjournal.com"/>
-      <outline text="Education Articles - SmartBrief" title="Education Articles - SmartBrief" type="rss" 
-            xmlUrl="https://www.smartbrief.com/originals/education/feed" htmlUrl="https://www.smartbrief.com/originals/education"/>
-      <outline text="Education Disrupted: Teaching and Learning in An AI World" title="Education Disrupted: Teaching and Learning in An AI World" type="rss" 
-            xmlUrl="https://stefanbauschard.substack.com/feed" htmlUrl="https://stefanbauschard.substack.com"/>
-      <outline text="Educational Equity, Politics &#38;amp; Policy in Texas" title="Educational Equity, Politics &#38;amp; Policy in Texas" type="rss" 
-            xmlUrl="https://www.blogger.com/feeds/10004193/posts/default?alt=atom" htmlUrl="https://texasedequity.blogspot.com/"/>
-      <outline text="Feeder News" title="Feeder News" type="rss" 
-            xmlUrl="https://news.nononsenseapps.com/index.atom"/>
-      <outline text="Harold Jarche" title="Harold Jarche" type="rss" 
-            xmlUrl="https://jarche.com/feed/" htmlUrl="https://jarche.com"/>
-      <outline text="How We Frame Machines" title="How We Frame Machines" type="rss" 
-            xmlUrl="https://mikekentz.substack.com/feed" htmlUrl="https://mikekentz.substack.com"/>
-      <outline text="Hybrid Horizons: Exploring Human-AI Collaboration" title="Hybrid Horizons: Exploring Human-AI Collaboration" type="rss" 
-            xmlUrl="https://hybridhorizons.substack.com/feed" htmlUrl="https://hybridhorizons.substack.com"/>
-      <outline text="Jim Hightower&#39;s Lowdown" title="Jim Hightower&#39;s Lowdown" type="rss" 
-            xmlUrl="https://jimhightower.substack.com/feed" htmlUrl="https://jimhightower.substack.com"/>
-      <outline text="Kangaroos | Your AI Grader for Teachers" title="Kangaroos | Your AI Grader for Teachers" type="rss" 
-            xmlUrl="https://www.kangaroos.ai/feed/" htmlUrl="https://www.kangaroos.ai"/>
-      <outline text="Learning Scientists Blog - The Learning Scientists" title="Learning Scientists Blog - The Learning Scientists" type="rss" 
-            xmlUrl="https://www.learningscientists.org/blog?format=RSS" htmlUrl="https://www.learningscientists.org/blog/"/>
-      <outline text="Learnlets" title="Learnlets" type="rss" 
-            xmlUrl="https://blog.learnlets.com/feed/" htmlUrl="https://blog.learnlets.com/"/>
-      <outline text="OMG! Ubuntu" title="OMG! Ubuntu" type="rss" 
-            xmlUrl="https://www.omgubuntu.co.uk/feed" htmlUrl="https://www.omgubuntu.co.uk/"/>
-      <outline text="Pluralistic: Daily links from Cory Doctorow" title="Pluralistic: Daily links from Cory Doctorow" type="rss" 
-            xmlUrl="https://pluralistic.net/feed/" htmlUrl="https://pluralistic.net"/>
-      <outline text="ResearchBuzz" title="ResearchBuzz" type="rss" 
-            xmlUrl="https://researchbuzz.me/feed/" htmlUrl="https://researchbuzz.me"/>
-      <outline text="Stephen&#39;s Web ~ OLDaily" title="Stephen&#39;s Web ~ OLDaily" type="rss" 
-            xmlUrl="https://www.downes.ca/news/OLDaily.xml" htmlUrl="http://www.downes.ca/"/>
-      <outline text="Steve Hargadon" title="Steve Hargadon" type="rss" 
-            xmlUrl="https://www.stevehargadon.com/feeds/posts/default?alt=rss" htmlUrl="https://www.stevehargadon.com/"/>
-      <outline text="TCEA TechNotes Blog" title="TCEA TechNotes Blog" type="rss" 
-            xmlUrl="https://blog.tcea.org/feed/" htmlUrl="https://blog.tcea.org/"/>
-      <outline text="The AI School Librarians Newsletter" title="The AI School Librarians Newsletter" type="rss" 
-            xmlUrl="https://aischoollibrarian.substack.com/feed" htmlUrl="https://aischoollibrarian.substack.com"/>
-      <outline text="The Change Constant" title="The Change Constant" type="rss" 
-            xmlUrl="https://saanyaojha.substack.com/feed" htmlUrl="https://saanyaojha.substack.com"/>
-      <outline text="The Fulcrum" title="The Fulcrum" type="rss" 
-            xmlUrl="https://thefulcrum.us/feeds/media-technology.rss" htmlUrl="https://thefulcrum.us/"/>
-      <outline text="The Hechinger Report" title="The Hechinger Report" type="rss" 
-            xmlUrl="https://hechingerreport.org/feed/" htmlUrl="https://hechingerreport.org/"/>
-      <outline text="The Important Work" title="The Important Work" type="rss" 
-            xmlUrl="https://theimportantwork.substack.com/feed" htmlUrl="https://theimportantwork.substack.com"/>
-      <outline text="The Learning Dispatch" title="The Learning Dispatch" type="rss" 
-            xmlUrl="https://carlhendrick.substack.com/feed" htmlUrl="https://carlhendrick.substack.com"/>
-      <outline text="TheHumanist.com" title="TheHumanist.com" type="rss" 
-            xmlUrl="https://thehumanist.com/feed/" htmlUrl="https://thehumanist.com/"/>
-      <outline text="edCircuit" title="edCircuit" type="rss" 
-            xmlUrl="https://edcircuit.com/feed/" htmlUrl="https://edcircuit.com"/>
-      <outline text="www.theregister.com - Articles" title="www.theregister.com - Articles" type="rss" 
-            xmlUrl="https://api.theregister.com/api/v1/article?orderBy=published&amp;site_id=2&amp;remapper=rss" htmlUrl="https://www.theregister.com"/>
-</body>
+<opml version="2.0">
+  <head>
+    <title>RSSsplat Subscriptions</title>
+    <dateCreated>Sun, 29 Nov 2026 02:04:00 +0000</dateCreated>
+  </head>
+  <body>
+    <outline text="!SplatWorks" title="!SplatWorks" type="rss" xmlUrl="https://drawsplat.org/blog/drawsplat.rss" htmlUrl="https://splatworks.org/blog/"></outline>
+    <outline text="Agile Learning" title="Agile Learning" type="rss" xmlUrl="https://derekbruff.org/feed/" htmlUrl="https://derekbruff.org"></outline>
+    <outline text="AI + Education = Simplified" title="AI + Education = Simplified" type="rss" xmlUrl="https://aiedusimplified.substack.com/feed" htmlUrl="https://aiedusimplified.substack.com"></outline>
+    <outline text="Anil Dash" title="Anil Dash" type="rss" xmlUrl="https://www.anildash.com/feed.xml" htmlUrl="https://anildash.com/"></outline>
+    <outline text="Another Think Coming" title="Another Think Coming" type="rss" xmlUrl="https://mguhlin.org/feed/" htmlUrl="https://mguhlin.org/"></outline>
+    <outline text="Around the Corner-MGuhlin.org" title="Around the Corner-MGuhlin.org" type="rss" xmlUrl="https://www.blogger.com/feeds/5377911962415510068/posts/default" htmlUrl="https://mguhlin.blogspot.com/"></outline>
+    <outline text="Assorted Stuff" title="Assorted Stuff" type="rss" xmlUrl="https://www.assortedstuff.com/feed/" htmlUrl="https://www.assortedstuff.com"></outline>
+    <outline text="Bernie Goldbach" title="Bernie Goldbach" type="rss" xmlUrl="https://insideview.ie/feed.xml" htmlUrl="https://insideview.ie/"></outline>
+    <outline text="Blue Skunk Blog" title="Blue Skunk Blog" type="rss" xmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/rss.xml" htmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/"></outline>
+    <outline text="Control Alt Achieve" title="Control Alt Achieve" type="rss" xmlUrl="https://www.blogger.com/feeds/996378730884778735/posts/default" htmlUrl="https://www.controlaltachieve.com/"></outline>
+    <outline text="Cool Cat Teacher Blog" title="Cool Cat Teacher Blog" type="rss" xmlUrl="https://www.coolcatteacher.com/feed/" htmlUrl="https://www.coolcatteacher.com/"></outline>
+    <outline text="Cult of Pedagogy" title="Cult of Pedagogy" type="rss" xmlUrl="https://www.cultofpedagogy.com/feed/" htmlUrl="https://www.cultofpedagogy.com"></outline>
+    <outline text="Dan Gillmor" title="Dan Gillmor" type="rss" xmlUrl="https://dangillmor.com/feed/" htmlUrl="https://dangillmor.com"></outline>
+    <outline text="Dan Pontefract" title="Dan Pontefract" type="rss" xmlUrl="https://www.danpontefract.com/feed/" htmlUrl="https://www.danpontefract.com/"></outline>
+    <outline text="DataBreaches.Net" title="DataBreaches.Net" type="rss" xmlUrl="https://databreaches.net/feed/" htmlUrl="https://databreaches.net"></outline>
+    <outline text="Disrupted History" title="Disrupted History" type="rss" xmlUrl="https://disruptedhistory.com/feed/" htmlUrl="https://disruptedhistory.com"></outline>
+    <outline text="Dr Leon Furze" title="Dr Leon Furze" type="rss" xmlUrl="https://leonfurze.com/feed/" htmlUrl="https://leonfurze.com"></outline>
+    <outline text="edCircuit" title="edCircuit" type="rss" xmlUrl="https://edcircuit.com/feed/" htmlUrl="https://edcircuit.com"></outline>
+    <outline text="EdSurge Articles" title="EdSurge Articles" type="rss" xmlUrl="https://edsurge.com/articles_rss" htmlUrl="https://www.edsurge.com/"></outline>
+    <outline text="EdTechTeacher" title="EdTechTeacher" type="rss" xmlUrl="https://edtechteacher.org/feed/" htmlUrl="https://edtechteacher.org/"></outline>
+    <outline text="Education Articles - SmartBrief" title="Education Articles - SmartBrief" type="rss" xmlUrl="https://www.smartbrief.com/originals/education/feed" htmlUrl="https://www.smartbrief.com/originals/education"></outline>
+    <outline text="Education Disrupted: Teaching and Learning in An AI World" title="Education Disrupted: Teaching and Learning in An AI World" type="rss" xmlUrl="https://stefanbauschard.substack.com/feed" htmlUrl="https://stefanbauschard.substack.com"></outline>
+    <outline text="Educational Equity, Politics &amp;amp; Policy in Texas" title="Educational Equity, Politics &amp;amp; Policy in Texas" type="rss" xmlUrl="https://www.blogger.com/feeds/10004193/posts/default?alt=atom" htmlUrl="https://texasedequity.blogspot.com/"></outline>
+    <outline text="EduGeek Journal" title="EduGeek Journal" type="rss" xmlUrl="https://www.edugeekjournal.com/feed/" htmlUrl="https://www.edugeekjournal.com"></outline>
+    <outline text="Harold Jarche" title="Harold Jarche" type="rss" xmlUrl="https://jarche.com/feed/" htmlUrl="https://jarche.com"></outline>
+    <outline text="How We Frame Machines" title="How We Frame Machines" type="rss" xmlUrl="https://mikekentz.substack.com/feed" htmlUrl="https://mikekentz.substack.com"></outline>
+    <outline text="Hybrid Horizons: Exploring Human-AI Collaboration" title="Hybrid Horizons: Exploring Human-AI Collaboration" type="rss" xmlUrl="https://hybridhorizons.substack.com/feed" htmlUrl="https://hybridhorizons.substack.com"></outline>
+    <outline text="Jim Hightower&#39;s Lowdown" title="Jim Hightower&#39;s Lowdown" type="rss" xmlUrl="https://jimhightower.substack.com/feed" htmlUrl="https://jimhightower.substack.com"></outline>
+    <outline text="Kangaroos | Your AI Grader for Teachers" title="Kangaroos | Your AI Grader for Teachers" type="rss" xmlUrl="https://www.kangaroos.ai/feed/" htmlUrl="https://www.kangaroos.ai"></outline>
+    <outline text="Learning Scientists Blog - The Learning Scientists" title="Learning Scientists Blog - The Learning Scientists" type="rss" xmlUrl="https://www.learningscientists.org/blog?format=RSS" htmlUrl="https://www.learningscientists.org/blog/"></outline>
+    <outline text="Learnlets" title="Learnlets" type="rss" xmlUrl="https://blog.learnlets.com/feed/" htmlUrl="https://blog.learnlets.com/"></outline>
+    <outline text="OMG! Ubuntu" title="OMG! Ubuntu" type="rss" xmlUrl="https://www.omgubuntu.co.uk/feed" htmlUrl="https://www.omgubuntu.co.uk/"></outline>
+    <outline text="Pluralistic: Daily links from Cory Doctorow" title="Pluralistic: Daily links from Cory Doctorow" type="rss" xmlUrl="https://pluralistic.net/feed/" htmlUrl="https://pluralistic.net"></outline>
+    <outline text="ResearchBuzz" title="ResearchBuzz" type="rss" xmlUrl="https://researchbuzz.me/feed/" htmlUrl="https://researchbuzz.me"></outline>
+    <outline text="Stephen&#39;s Web ~ OLDaily" title="Stephen&#39;s Web ~ OLDaily" type="rss" xmlUrl="https://www.downes.ca/news/OLDaily.xml" htmlUrl="http://www.downes.ca/"></outline>
+    <outline text="Steve Hargadon" title="Steve Hargadon" type="rss" xmlUrl="https://www.stevehargadon.com/feeds/posts/default?alt=rss" htmlUrl="https://www.stevehargadon.com/"></outline>
+    <outline text="TCEA TechNotes Blog" title="TCEA TechNotes Blog" type="rss" xmlUrl="https://blog.tcea.org/feed/" htmlUrl="https://blog.tcea.org/"></outline>
+    <outline text="The AI School Librarians Newsletter" title="The AI School Librarians Newsletter" type="rss" xmlUrl="https://aischoollibrarian.substack.com/feed" htmlUrl="https://aischoollibrarian.substack.com"></outline>
+    <outline text="The Artificial Intelligence Show" title="The Artificial Intelligence Show" type="rss" xmlUrl="https://podcast.smarterx.ai/shownotes/rss.xml" htmlUrl="https://podcast.smarterx.ai/shownotes"></outline>
+    <outline text="The Change Constant" title="The Change Constant" type="rss" xmlUrl="https://saanyaojha.substack.com/feed" htmlUrl="https://saanyaojha.substack.com"></outline>
+    <outline text="The Fulcrum" title="The Fulcrum" type="rss" xmlUrl="https://thefulcrum.us/feeds/media-technology.rss" htmlUrl="https://thefulcrum.us/"></outline>
+    <outline text="The Hechinger Report" title="The Hechinger Report" type="rss" xmlUrl="https://hechingerreport.org/feed/" htmlUrl="https://hechingerreport.org/"></outline>
+    <outline text="The Important Work" title="The Important Work" type="rss" xmlUrl="https://theimportantwork.substack.com/feed" htmlUrl="https://theimportantwork.substack.com"></outline>
+    <outline text="The Learning Dispatch" title="The Learning Dispatch" type="rss" xmlUrl="https://carlhendrick.substack.com/feed" htmlUrl="https://carlhendrick.substack.com"></outline>
+    <outline text="TheHumanist.com" title="TheHumanist.com" type="rss" xmlUrl="https://thehumanist.com/feed/" htmlUrl="https://thehumanist.com/"></outline>
+    <outline text="www.theregister.com - Articles" title="www.theregister.com - Articles" type="rss" xmlUrl="https://api.theregister.com/api/v1/article?orderBy=published&amp;site_id=2&amp;remapper=rss" htmlUrl="https://www.theregister.com"></outline>
+  </body>
 </opml>

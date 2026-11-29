@@ -283,6 +283,11 @@
     "No shared reading position yet.": "ابھی کوئی مشترکہ مطالعے کی جگہ نہیں ہے۔",
     "Date unavailable": "تاریخ دستیاب نہیں ہے",
     "About the Developer": "ڈویلپر کے بارے میں",
-    "Buy Me a Coffee": "مجھے ایک کافی پلائیں"
+    "Buy Me a Coffee": "مجھے ایک کافی پلائیں",
+    "Subscription": "سبسکرپشن",
+    "Subscription actions": "سبسکرپشن کے اختیارات",
+    "Delete subscription": "سبسکرپشن حذف کریں",
+    "Subscription deleted": "سبسکرپشن حذف ہو گئی",
+    "Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.": "کیا اس سبسکرپشن اور اس کے تمام محفوظ مضامین، بشمول ستارے والے مضامین، کو اس آلے سے ہٹانا ہے؟ دیگر سبسکرپشنز، دیگر آلات اور برآمد شدہ OPML فائلیں برقرار رہیں گی۔ مطابقت پذیری اسے واپس شامل نہیں کرے گی؛ آپ اسے دوبارہ شامل یا درآمد کر سکتے ہیں۔"
   }
 }

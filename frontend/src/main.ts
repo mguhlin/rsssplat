@@ -357,12 +357,12 @@ class RSSsplatApp {
         ? faviconMarkup(fd.faviconFile, icons.feedDefault)
         : '';
       return `
-        <button type="button" class="nav-item ${nested ? 'nested' : ''} ${readCls} ${active}" data-nav-feed="${fd.id}" title="${escapeHtml(fd.lastError ? `${fd.title} — Error: ${fd.lastError}` : fd.title)}">
+        <div class="subscription-row"><button type="button" class="nav-item ${nested ? 'nested' : ''} ${readCls} ${active}" data-nav-feed="${fd.id}" title="${escapeHtml(fd.lastError ? `${fd.title} — Error: ${fd.lastError}` : fd.title)}">
           ${iconHtml}
           <span class="nav-label">${escapeHtml(fd.title)}</span>
           ${fd.lastError ? `<span class="feed-err-dot" title="${escapeHtml(fd.lastError)}"></span>` : ''}
           ${fd.unreadCount > 0 ? `<span class="nav-count">${fd.unreadCount}</span>` : ''}
-        </button>
+        </button><button type="button" class="subscription-actions" data-feed-actions="${fd.id}" aria-label="${escapeHtml(`${t('Subscription actions')}: ${fd.title}`)}" title="${escapeHtml(t('Subscription actions'))}">⋮</button></div>
       `;
     };
 
@@ -792,6 +792,14 @@ class RSSsplatApp {
   }
 
   private wireSidebar(): void {
+    this.root.querySelectorAll<HTMLButtonElement>('[data-feed-actions]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const feed = this.workspace.feeds.find((f) => f.id === Number(btn.dataset.feedActions));
+        const rect = btn.getBoundingClientRect();
+        if (feed) this.openFeedContextMenu(rect.left, rect.bottom, feed);
+      });
+    });
     this.root.querySelectorAll<HTMLButtonElement>('[data-nav-smart]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const key = btn.dataset.navSmart;
@@ -1191,9 +1199,12 @@ class RSSsplatApp {
         label: 'Delete Feed',
         danger: true,
         action: async () => {
-          const ok = await this.confirmDialog('Delete Feed', `Unsubscribe from "${fd.title}" and remove its saved articles?`);
+          const ok = await this.confirmDialog('Delete Feed', fd.title + '\n\n' + t('Remove this subscription and all its saved articles, including starred articles, from this device? Other subscriptions, other devices and exported OPML files are kept. Sync will not add it back; you can add or import it again.'));
           if (!ok) return;
           await api.DeleteFeed(fd.id);
+          if (this.query.scope === 'feed' && this.query.targetId === fd.id) {
+            this.query.scope = 'all'; this.query.targetId = 0; this.selectedArticleId = null;
+          }
           await this.reloadWorkspace(true);
         },
       },
@@ -1223,12 +1234,14 @@ class RSSsplatApp {
     this.closeContextMenu();
     const menu = document.createElement('div');
     menu.className = 'context-menu';
+    menu.setAttribute('role', 'menu');
     menu.style.left = `${Math.min(x, window.innerWidth - 200)}px`;
     menu.style.top = `${Math.min(y, window.innerHeight - 180)}px`;
     items.forEach((it) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = it.label;
+      btn.textContent = t(it.label);
+      btn.setAttribute('role', 'menuitem');
       if (it.danger) btn.className = 'ctx-danger';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1238,6 +1251,17 @@ class RSSsplatApp {
       menu.appendChild(btn);
     });
     document.body.appendChild(menu);
+    menu.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+    menu.addEventListener('keydown', (e) => {
+      const buttons = Array.from(menu.querySelectorAll<HTMLButtonElement>('button'));
+      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); e.stopPropagation();
+        buttons[(index + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length]?.focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation(); this.closeContextMenu();
+      }
+    });
   }
 
   private closeContextMenu(): void {

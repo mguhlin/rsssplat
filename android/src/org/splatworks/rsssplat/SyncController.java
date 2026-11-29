@@ -22,7 +22,7 @@ final class SyncController {
  private final Runnable savePosition=()->persistPosition();
  private final Runnable syncTask=()->run(false);
  private final Runnable poll=new Runnable(){public void run(){if(stopped)return;if(enabled()&&activity.foreground()){due=true;schedule();}handler.postDelayed(this,120000);}};
- SyncController(MainActivity activity,SQLiteDatabase db){this.activity=activity;this.db=db;prefs=activity.getSharedPreferences("cloud-sync",0);db.execSQL("CREATE TABLE IF NOT EXISTS sync_records(kind TEXT NOT NULL,record_key TEXT NOT NULL,record TEXT NOT NULL,PRIMARY KEY(kind,record_key))");db.execSQL("CREATE TABLE IF NOT EXISTS sync_meta(name TEXT PRIMARY KEY,value TEXT NOT NULL)");if(meta("device").isEmpty())setMeta("device",UUID.randomUUID().toString());bootstrap();handler.postDelayed(poll,120000);}
+ SyncController(MainActivity activity,SQLiteDatabase db){this.activity=activity;this.db=db;prefs=activity.getSharedPreferences("cloud-sync",0);db.execSQL("CREATE TABLE IF NOT EXISTS sync_records(kind TEXT NOT NULL,record_key TEXT NOT NULL,record TEXT NOT NULL,PRIMARY KEY(kind,record_key))");db.execSQL("CREATE TABLE IF NOT EXISTS sync_ignored(feed_url TEXT PRIMARY KEY)");db.execSQL("CREATE TABLE IF NOT EXISTS sync_meta(name TEXT PRIMARY KEY,value TEXT NOT NULL)");if(meta("device").isEmpty())setMeta("device",UUID.randomUUID().toString());bootstrap();handler.postDelayed(poll,120000);}
  private String meta(String key){try(Cursor c=db.rawQuery("SELECT value FROM sync_meta WHERE name=?",new String[]{key})){return c.moveToFirst()?c.getString(0):"";}}
  private void setMeta(String key,String value){db.execSQL("INSERT OR REPLACE INTO sync_meta(name,value) VALUES(?,?)",new Object[]{key,value});}
  boolean isEnabled(){return enabled();}
@@ -31,11 +31,22 @@ final class SyncController {
  private void put(JSONObject record)throws Exception{db.execSQL("INSERT OR REPLACE INTO sync_records(kind,record_key,record) VALUES(?,?,?)",new Object[]{record.getString("kind"),record.getString("key"),record.toString()});}
  private void record(String kind,String key,JSONObject value){
   boolean own=!db.inTransaction();if(own)db.beginTransaction();try{
+   if(ignored(value.getString("feed"))){if(own)db.setTransactionSuccessful();return;}
    JSONObject old=existing(kind,key);if(old!=null){JSONObject prior=old.getJSONObject("value");boolean same=(kind.equals("read")||kind.equals("star"))?prior.getBoolean("value")==value.getBoolean("value"):SyncState.fingerprint(prior).equals(SyncState.fingerprint(value));if(same){if(own)db.setTransactionSuccessful();return;}}
    if(old==null&&(kind.equals("read")||kind.equals("star"))&&!value.getBoolean("value")){if(own)db.setTransactionSuccessful();return;}
    String actor=meta("device");JSONObject clock=old==null?new JSONObject():new JSONObject(old.getJSONObject("clock").toString());long sequence=Long.parseLong(meta("sequence").isEmpty()?"0":meta("sequence"));sequence=Math.max(sequence,clock.optLong(actor,0))+1;clock.put(actor,sequence);
    JSONObject next=new JSONObject().put("kind",kind).put("key",key).put("value",value).put("clock",clock).put("stamp",Math.max(System.currentTimeMillis(),old==null?0:old.getLong("stamp")+1)).put("actor",actor);SyncState.validate(next);put(next);setMeta("sequence",""+sequence);due=true;if(own)db.setTransactionSuccessful();
   }catch(Exception e){status="Sync metadata could not be saved; local reading data remains available.";}finally{if(own)db.endTransaction();}schedule();
+ }
+ // Unsubscribe is device-local. Keep remote records intact for other devices.
+ private boolean ignored(String url){try(Cursor c=db.rawQuery("SELECT 1 FROM sync_ignored WHERE feed_url=?",new String[]{url})){return c.moveToFirst();}}
+ private Set<String> ignoredFeeds(){Set<String> urls=new HashSet<>();try(Cursor c=db.rawQuery("SELECT feed_url FROM sync_ignored",null)){while(c.moveToNext())urls.add(c.getString(0));}return urls;}
+ void allowFeed(String url){db.delete("sync_ignored","feed_url=?",new String[]{url});}
+ void feedRemoved(String url)throws Exception{
+  db.execSQL("INSERT OR IGNORE INTO sync_ignored(feed_url) VALUES(?)",new Object[]{url});
+  Pending pending=position.get();if(pending!=null){JSONObject v=value(pending.article);if(v!=null&&url.equals(v.optString("feed")))position.compareAndSet(pending,null);}
+  ArrayList<String[]> remove=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT kind,record_key,record FROM sync_records",null)){while(c.moveToNext()){JSONObject r=new JSONObject(c.getString(2));if(url.equals(r.getJSONObject("value").optString("feed")))remove.add(new String[]{c.getString(0),c.getString(1)});}}
+  for(String[] key:remove)db.delete("sync_records","kind=? AND record_key=?",key);
  }
  private JSONObject value(long id)throws Exception{try(Cursor c=db.rawQuery("SELECT f.url,a.guid,a.url,a.title,a.published FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE a.id=?",new String[]{""+id})){if(!c.moveToFirst())return null;return new JSONObject().put("feed",c.getString(0)).put("guid",c.getString(1).trim()).put("url",c.getString(2)).put("title",c.getString(3)).put("published",c.getLong(4));}}
  void articleChanged(long id){try{JSONObject value=value(id);if(value==null)return;String key=SyncState.key(value.getString("feed"),value.getString("guid"),value.getString("url"));try(Cursor c=db.rawQuery("SELECT read,star FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst()){record("read",key,new JSONObject(value.toString()).put("value",c.getInt(0)==1));record("star",key,new JSONObject(value.toString()).put("value",c.getInt(1)==1));}}}catch(Exception e){status="Local changes are waiting to sync.";}}
@@ -57,7 +68,7 @@ final class SyncController {
   TreeMap<String,JSONObject> merged;String sequence;
   db.beginTransaction();try{
    merged=snapshot();for(Map.Entry<String,JSONObject> item:incoming.entrySet()){JSONObject prior=merged.get(item.getKey());merged.put(item.getKey(),prior==null?item.getValue():SyncState.merge(prior,item.getValue()));}SyncState.encode(merged);
-   for(JSONObject record:merged.values())put(record);applyRecords(merged);sequence=meta("sequence");db.setTransactionSuccessful();
+   Set<String> ignored=ignoredFeeds();for(JSONObject record:merged.values())if(!ignored.contains(record.getJSONObject("value").getString("feed")))put(record);applyRecords(merged);sequence=meta("sequence");db.setTransactionSuccessful();
   }finally{db.endTransaction();}
   byte[] output=SyncState.encode(merged);if(!java.util.Arrays.equals(remote,read(uri)))throw new IOException("Sync file changed concurrently; retry when the provider finishes.");if(stopped||epoch.get()!=generation)throw new IOException("Sync disconnected");write(uri,output);
   // A provider may write asynchronously. Invalid/partial output never clears the local journal.
@@ -65,12 +76,13 @@ final class SyncController {
   due=!sequence.equals(meta("sequence"));status="Synced";
  }
  private void applyRecords(Map<String,JSONObject> records)throws Exception{
+  Set<String> ignored=ignoredFeeds();
   for(JSONObject record:records.values())if(record.getString("kind").equals("feed")){
-   JSONObject value=record.getJSONObject("value");String url=value.getString("feed");try{MainActivity.validUrl(url);}catch(Exception e){continue;}
+   JSONObject value=record.getJSONObject("value");String url=value.getString("feed");if(ignored.contains(url))continue;try{MainActivity.validUrl(url);}catch(Exception e){continue;}
    ContentValues feed=new ContentValues();feed.put("url",url);feed.put("title",value.optString("title",new java.net.URL(url).getHost()));feed.put("folder",value.optString("folder",""));db.insertWithOnConflict("feeds",null,feed,SQLiteDatabase.CONFLICT_IGNORE);db.update("feeds",feed,"url=?",new String[]{url});
   }
   for(JSONObject record:records.values())if(record.getString("kind").equals("entry")){
-   JSONObject v=record.getJSONObject("value");long feedId=0;try(Cursor c=db.rawQuery("SELECT id FROM feeds WHERE url=?",new String[]{v.getString("feed")})){if(c.moveToFirst())feedId=c.getLong(0);}if(feedId==0)continue;
+   JSONObject v=record.getJSONObject("value");if(ignored.contains(v.getString("feed")))continue;long feedId=0;try(Cursor c=db.rawQuery("SELECT id FROM feeds WHERE url=?",new String[]{v.getString("feed")})){if(c.moveToFirst())feedId=c.getLong(0);}if(feedId==0)continue;
    String url=v.optString("url",""),guid=v.optString("guid",url);String match=guid.isEmpty()?url:guid;long existing=0;try(Cursor c=db.rawQuery("SELECT id FROM articles WHERE feed_id=? AND "+(guid.isEmpty()?"url=?":"TRIM(guid,CHAR(9)||CHAR(10)||CHAR(13)||' ')=?")+" LIMIT 1",new String[]{""+feedId,match})){if(c.moveToFirst())existing=c.getLong(0);}
    if(existing==0)db.execSQL("INSERT OR IGNORE INTO articles(feed_id,guid,title,url,body,published) VALUES(?,?,?,?,?,?)",new Object[]{feedId,guid,v.optString("title",url),url,PLACEHOLDER,v.optLong("published",0)});else db.execSQL("UPDATE articles SET published=?,title=?,url=? WHERE id=?",new Object[]{v.optLong("published",0),v.optString("title",url),url,existing});
   }
@@ -92,6 +104,6 @@ final class SyncController {
  private long findArticle(JSONObject value)throws Exception{String url=value.optString("url",""),guid=value.optString("guid","");try(Cursor c=db.rawQuery("SELECT a.id FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE f.url=? AND "+(guid.isEmpty()?"a.url=?":"TRIM(a.guid,CHAR(9)||CHAR(10)||CHAR(13)||' ')=?")+" LIMIT 1",new String[]{value.getString("feed"),guid.isEmpty()?url:guid})){return c.moveToFirst()?c.getLong(0):0;}}
  private void releaseGrant(){String value=prefs.getString("uri","");if(!value.isEmpty())try{activity.getContentResolver().releasePersistableUriPermission(Uri.parse(value),Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);}catch(Exception ignored){}}
  private void invalidate(){epoch.incrementAndGet();try{if(providerStream!=null)providerStream.close();}catch(IOException ignored){}}
- void clear()throws IOException{invalidate();releaseGrant();position.set(null);due=false;handler.removeCallbacks(savePosition);handler.removeCallbacks(syncTask);if(!prefs.edit().clear().commit())throw new IOException("Sync was disconnected, but its settings could not be saved. Retry before closing the app.");db.delete("sync_records",null,null);db.delete("sync_meta",null,null);setMeta("device",UUID.randomUUID().toString());setMeta("bootstrap","1");handler.removeCallbacks(syncTask);}
+ void clear()throws IOException{invalidate();releaseGrant();position.set(null);due=false;handler.removeCallbacks(savePosition);handler.removeCallbacks(syncTask);if(!prefs.edit().clear().commit())throw new IOException("Sync was disconnected, but its settings could not be saved. Retry before closing the app.");db.delete("sync_records",null,null);db.delete("sync_meta",null,null);db.delete("sync_ignored",null,null);setMeta("device",UUID.randomUUID().toString());setMeta("bootstrap","1");handler.removeCallbacks(syncTask);}
  void close(){persistPosition();invalidate();stopped=true;handler.removeCallbacksAndMessages(null);}
 }

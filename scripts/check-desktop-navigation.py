@@ -11,7 +11,7 @@ fixture={'info':{'name':'RSSSplat','version':'0.3.0','dataDir':'./data','platfor
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
  page=browser.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.add_init_script('''(()=>{const fixture='''+json.dumps(fixture)+''';const data={};let cfg=fixture.settings;window.go={app:{Service:new Proxy({},{get:(_,method)=>async(...args)=>{if(method==='GetWorkspace')return {...fixture,settings:cfg,customLocale:{}};if(method==='GetSettings')return cfg;if(method==='SaveSettings'){cfg=args[0];return cfg;}if(method==='QueryArticles'){let id=args[0].targetId||1;if(!data[id])data[id]=Array.from({length:100},(_,i)=>({id:id*1000+i+1,feedId:id,feedTitle:'Synthetic feed '+id,guid:''+(i+1),title:'Entry '+id+' / '+(i+1),url:'https://example.org/'+id+'/'+i,author:'',summary:'Synthetic text',contentHtml:'<p>Synthetic saved article.</p>'.repeat(60),publishedAt:1760000000-i*3600,fetchedAt:1760000000,isRead:false,isStarred:false,isDeleted:false,tags:[]}));return data[id];}if(method==='SetArticleRead'){await new Promise(r=>setTimeout(r,40));for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isRead=args[1];return;}if(method==='SetArticleStarred'){for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isStarred=args[1];return;}if(method==='GetReadingPosition')return 0;if(method==='SaveReadingPosition')return;return {};}})}};})();''')
+ page.add_init_script('''(()=>{const fixture='''+json.dumps(fixture)+''';const data={};window.__deletedFeeds=[];let cfg=fixture.settings;window.go={app:{Service:new Proxy({},{get:(_,method)=>async(...args)=>{if(method==='GetWorkspace')return {...fixture,feeds:fixture.feeds.filter(f=>!window.__deletedFeeds.includes(f.id)),settings:cfg,customLocale:{}};if(method==='GetSettings')return cfg;if(method==='SaveSettings'){cfg=args[0];return cfg;}if(method==='QueryArticles'){let id=args[0].targetId||1;if(!data[id])data[id]=Array.from({length:100},(_,i)=>({id:id*1000+i+1,feedId:id,feedTitle:'Synthetic feed '+id,guid:''+(i+1),title:'Entry '+id+' / '+(i+1),url:'https://example.org/'+id+'/'+i,author:'',summary:'Synthetic text',contentHtml:'<p>Synthetic saved article.</p>'.repeat(60),publishedAt:1760000000-i*3600,fetchedAt:1760000000,isRead:false,isStarred:false,isDeleted:false,tags:[]}));return data[id];}if(method==='SetArticleRead'){await new Promise(r=>setTimeout(r,40));for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isRead=args[1];return;}if(method==='SetArticleStarred'){for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isStarred=args[1];return;}if(method==='DeleteFeed'){window.__deletedFeeds.push(args[0]);return;}if(method==='GetReadingPosition')return 0;if(method==='SaveReadingPosition')return;return {};}})}};})();''')
  page.goto(args.url);feed=page.locator('[data-nav-feed="80"]');feed.scroll_into_view_if_needed();feed.click();expect(page.locator('[data-article-id="80001"]')).to_be_visible()
  sidebar=page.locator('.sidebar');top=sidebar.evaluate('(e)=>e.scrollTop');assert top>500
  page.locator('[data-article-id="80003"]').click();expect(page.locator('[data-article-body="80003"]')).to_be_visible();assert abs(sidebar.evaluate('(e)=>e.scrollTop')-top)<2
@@ -34,6 +34,20 @@ with sync_playwright() as pw:
  page.wait_for_timeout(500);expect(page.locator('time.article-row-time').first).to_contain_text('2025')
  formats=page.evaluate("""async()=>{const m=await import('/src/format.ts');return ['full','iso','us','eu'].map(f=>m.formatArticleListDate(1760000000,f))}""")
  assert all('2025' in value and ':' in value for value in formats),formats
+ # Verify article sources from All Items and discoverable per-subscription deletion.
+ page.locator('[data-view-mode="3"]').click();page.locator('#tb-search').fill('')
+ page.locator('[data-nav-smart="all"]').click();expect(page.locator('.reader-byline').first).to_contain_text('Synthetic feed 1')
+ page.wait_for_timeout(300);page.locator('[data-nav-feed="81"]').click();expect(page.locator('[data-nav-feed="81"]')).to_have_class(__import__('re').compile('active'));expect(page.locator('.reader-byline').first).to_contain_text('Synthetic feed 81')
+ actions=page.locator('[data-feed-actions="81"]');actions.click()
+ expect(page.get_by_role('menu')).to_be_visible();page.get_by_role('menuitem',name='Delete Feed',exact=True).click()
+ expect(page.get_by_role('dialog')).to_contain_text('Synthetic feed 081');page.locator('#cfm-no').click()
+ assert page.evaluate('window.__deletedFeeds')==[]
+ actions.focus();page.keyboard.press('Enter');expect(page.get_by_role('menu')).to_be_visible()
+ page.get_by_role('menuitem',name='Delete Feed',exact=True).click();page.locator('#cfm-yes').click()
+ expect(page.locator('[data-nav-feed="81"]')).to_have_count(0);expect(page.locator('[data-nav-feed="80"]')).to_have_count(1)
+ assert page.evaluate('window.__deletedFeeds')==[81]
+ expect(page.locator('[data-nav-smart="all"]')).to_have_class(__import__('re').compile('active'))
+ print('PASS: All Items subscription byline, visible subscription menus, keyboard opening, cancel, confirm and return to All Items')
  print('PASS: absolute dates across all six desktop layouts and search results; timestamp-format settings retained')
  assert not errors,errors
  print('PASS: sidebar and article-list positions, keyboard selection, read/star updates, collapse/reopen and fast feed switching')
