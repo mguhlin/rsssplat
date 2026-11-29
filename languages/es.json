@@ -295,6 +295,9 @@
     "Watch embedded video": "Ver video insertado",
     "Watch embedded video in browser": "Ver video insertado en el navegador",
     "Open media in browser": "Abrir contenido multimedia en el navegador",
-    "Entries": "Entradas"
+    "Entries": "Entradas",
+    "Pull down to refresh": "Desliza hacia abajo para actualizar",
+    "Release to refresh": "Suelta para actualizar",
+    "Refreshing…": "Actualizando…"
   }
 }

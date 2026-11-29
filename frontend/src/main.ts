@@ -6,6 +6,7 @@ import { api, onSyncDone, onSyncProgress } from './bridge';
 import { escapeHtml, faviconMarkup, formatBytes, playRuleChime } from './format';
 import { icons } from './icons';
 import { mountAccessibleModal } from './modal';
+import { mountPullRefresh } from './pull_refresh';
 import type {
   Article,
   ArticleQuery,
@@ -514,6 +515,7 @@ class RSSsplatApp {
         readerCb,
         this.articles.find(a => a.id === this.selectedArticleId) || this.retainedArticle,
       );
+      mountPullRefresh(container, () => !this.syncing, () => this.triggerRefresh());
       this.wireReadingPositions(container);
       return;
     }
@@ -902,19 +904,15 @@ class RSSsplatApp {
   }
 
   private async triggerRefresh(): Promise<void> {
-    if (this.workspace.feeds.length === 0) {
-      this.toast('Add or import feeds first.');
-      return;
-    }
-    this.syncing = true;
-    this.updateSyncBar();
-    if (this.page === 'articles' && this.query.scope === 'feed') {
-      void api.SyncFeed(this.query.targetId);
-    } else if (this.page === 'articles' && this.query.scope === 'folder') {
-      void api.SyncFolder(this.query.targetId);
-    } else {
-      void api.SyncAllFeeds();
-    }
+    if (this.syncing) return;
+    if (this.workspace.feeds.length === 0) { this.toast('Add or import feeds first.'); return; }
+    this.syncing = true; this.updateSyncBar();
+    try {
+      if (this.page === 'articles' && this.query.scope === 'feed') await api.SyncFeed(this.query.targetId);
+      else if (this.page === 'articles' && this.query.scope === 'folder') await api.SyncFolder(this.query.targetId);
+      else await api.SyncAllFeeds();
+    } catch (error) { this.toast(String(error), true); }
+    finally { this.syncing = false; this.updateSyncBar(); }
   }
 
   private async handleMarkCurrentRead(): Promise<void> {

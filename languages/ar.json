@@ -295,6 +295,9 @@
     "Watch embedded video": "مشاهدة الفيديو المضمّن",
     "Watch embedded video in browser": "مشاهدة الفيديو المضمّن في المتصفح",
     "Open media in browser": "فتح الوسائط في المتصفح",
-    "Entries": "المقالات"
+    "Entries": "المقالات",
+    "Pull down to refresh": "اسحب لأسفل للتحديث",
+    "Release to refresh": "أفلت للتحديث",
+    "Refreshing…": "جارٍ التحديث…"
   }
 }

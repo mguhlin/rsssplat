@@ -295,6 +295,9 @@
     "Watch embedded video": "एम्बेड किया गया वीडियो देखें",
     "Watch embedded video in browser": "एम्बेड किया गया वीडियो ब्राउज़र में देखें",
     "Open media in browser": "मीडिया ब्राउज़र में खोलें",
-    "Entries": "प्रविष्टियाँ"
+    "Entries": "प्रविष्टियाँ",
+    "Pull down to refresh": "रीफ़्रेश करने के लिए नीचे खींचें",
+    "Release to refresh": "रीफ़्रेश करने के लिए छोड़ें",
+    "Refreshing…": "रीफ़्रेश हो रहा है…"
   }
 }

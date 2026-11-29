@@ -25,7 +25,7 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.6"
+const AppVersion = "0.3.7"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte

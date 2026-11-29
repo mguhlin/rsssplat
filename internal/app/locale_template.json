@@ -268,5 +268,8 @@
   "Watch embedded video": "Watch embedded video",
   "Watch embedded video in browser": "Watch embedded video in browser",
   "Open media in browser": "Open media in browser",
-  "Entries": "Entries"
+  "Entries": "Entries",
+  "Pull down to refresh": "Pull down to refresh",
+  "Release to refresh": "Release to refresh",
+  "Refreshing…": "Refreshing…"
 }

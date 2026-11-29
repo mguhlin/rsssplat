@@ -11,7 +11,7 @@ fixture={'info':{'name':'RSSSplat','version':'0.3.0','dataDir':'./data','platfor
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
  page=browser.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.add_init_script('''(()=>{const fixture='''+json.dumps(fixture)+''';const data={};window.__deletedFeeds=[];let cfg=JSON.parse(localStorage.getItem('fixture-settings')||'null')||fixture.settings;window.go={app:{Service:new Proxy({},{get:(_,method)=>async(...args)=>{if(method==='GetWorkspace')return {...fixture,feeds:fixture.feeds.filter(f=>!window.__deletedFeeds.includes(f.id)).map(f=>({...f,unreadCount:data[f.id]?data[f.id].filter(a=>!a.isRead).length:f.unreadCount})),settings:cfg,customLocale:{}};if(method==='GetSettings')return cfg;if(method==='SaveSettings'){cfg=args[0];localStorage.setItem('fixture-settings',JSON.stringify(cfg));return cfg;}if(method==='QueryArticles'){let id=args[0].targetId||1;if(!data[id])data[id]=Array.from({length:id===2?1:100},(_,i)=>({id:id*1000+i+1,feedId:id,feedTitle:'Synthetic feed '+id,guid:''+(i+1),title:'Entry '+id+' / '+(i+1),url:'https://example.org/'+id+'/'+i,author:'',summary:'Synthetic text',contentHtml:'<p>Synthetic saved article.</p>'.repeat(60)+`<p><a href="https://media.example.org/sample.mp3">Podcast</a></p><video controls src="https://media.example.org/sample.mp4"></video><iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe>`,publishedAt:1760000000-i*3600,fetchedAt:1760000000,isRead:false,isStarred:false,isDeleted:false,tags:[]}));return data[id].filter(a=>(!args[0].unreadOnly||!a.isRead)&&(!args[0].readOnly||a.isRead));}if(method==='SetArticleRead'){await new Promise(r=>setTimeout(r,40));for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isRead=args[1];return;}if(method==='SetArticleStarred'){for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isStarred=args[1];return;}if(method==='DeleteFeed'){window.__deletedFeeds.push(args[0]);return;}if(method==='GetReadingPosition')return 0;if(method==='SaveReadingPosition')return;return {};}})}};})();''')
+ page.add_init_script('''(()=>{const fixture='''+json.dumps(fixture)+''';const data={};window.__deletedFeeds=[];window.__syncCalls=[];window.__queryCalls=[];window.__events={};window.runtime={EventsOn:(name,cb)=>{window.__events[name]=cb;return()=>{};}};let cfg=JSON.parse(localStorage.getItem('fixture-settings')||'null')||fixture.settings;window.go={app:{Service:new Proxy({},{get:(_,method)=>async(...args)=>{if(method==='GetWorkspace')return {...fixture,feeds:fixture.feeds.filter(f=>!window.__deletedFeeds.includes(f.id)).map(f=>({...f,unreadCount:data[f.id]?data[f.id].filter(a=>!a.isRead).length:f.unreadCount})),settings:cfg,customLocale:{}};if(method==='GetSettings')return cfg;if(method==='SaveSettings'){cfg=args[0];localStorage.setItem('fixture-settings',JSON.stringify(cfg));return cfg;}if(method==='QueryArticles'){window.__queryCalls.push(args[0]);let id=args[0].targetId||1;if(!data[id])data[id]=Array.from({length:id===2?1:100},(_,i)=>({id:id*1000+i+1,feedId:id,feedTitle:'Synthetic feed '+id,guid:''+(i+1),title:'Entry '+id+' / '+(i+1),url:'https://example.org/'+id+'/'+i,author:'',summary:'Synthetic text',contentHtml:'<p>Synthetic saved article.</p>'.repeat(60)+`<p><a href="https://media.example.org/sample.mp3">Podcast</a></p><video controls src="https://media.example.org/sample.mp4"></video><iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe>`,publishedAt:1760000000-i*3600,fetchedAt:1760000000,isRead:false,isStarred:false,isDeleted:false,tags:[]}));return data[id].filter(a=>(!args[0].unreadOnly||!a.isRead)&&(!args[0].readOnly||a.isRead));}if(['SyncFeed','SyncAllFeeds','SyncFolder'].includes(method)){window.__syncCalls.push({method,args});return new Promise((resolve,reject)=>{window.__finishRefresh=()=>{const summary={totalFeeds:1,succeeded:1,failed:0,newArticles:0,notifications:[]};window.__events['sync:done']?.(summary);resolve(summary);};window.__failRefresh=()=>reject(new Error('Offline refresh fixture'));});}if(method==='SetArticleRead'){await new Promise(r=>setTimeout(r,40));for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isRead=args[1];return;}if(method==='SetArticleStarred'){for(const articles of Object.values(data))for(const a of articles)if(a.id===args[0])a.isStarred=args[1];return;}if(method==='DeleteFeed'){window.__deletedFeeds.push(args[0]);return;}if(method==='GetReadingPosition')return 0;if(method==='SaveReadingPosition')return;return {};}})}};})();''')
  page.route('https://www.youtube.com/**',lambda route:route.fulfill(status=200,content_type='text/html',body='<p>Embedded provider fixture</p>'))
  page.route('https://media.example.org/**',lambda route:route.fulfill(path='/tmp/rsssplat-android-tests/assets/'+route.request.url.rsplit('/',1)[1],content_type='audio/mpeg' if route.request.url.endswith('.mp3') else 'video/mp4'))
  page.goto(args.url);expect(page.locator('#tb-read-filter')).to_have_value('unread')
@@ -74,6 +74,42 @@ with sync_playwright() as pw:
  expect(page.locator('[data-nav-smart="all"]')).to_have_class(__import__('re').compile('active'))
  print('PASS: All Items subscription byline, visible subscription menus, keyboard opening, cancel, confirm and return to All Items')
  print('PASS: absolute dates across all six desktop layouts and search results; timestamp-format settings retained')
+ # Drive real mouse/touch gestures through the top-edge refresh handle and service adapter.
+ page.locator('[data-nav-feed="80"]').click();page.locator('[data-view-mode="3"]').click()
+ def calls():return page.evaluate('window.__syncCalls.length')
+ def drag(dx=0,dy=130,cancel=False,retract=False):
+  handle=page.locator('.pull-refresh-handle');handle.scroll_into_view_if_needed();box=handle.bounding_box();x=box['x']+box['width']/2;y=box['y']+8
+  page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+dx,y+dy,steps=8)
+  if retract:page.mouse.move(x,y+30,steps=4)
+  if cancel:handle.dispatch_event('pointercancel',{'pointerId':1})
+  page.mouse.up()
+ def finish():
+  page.evaluate('window.__finishRefresh()');expect(page.locator('.pull-refresh-handle')).not_to_have_attribute('aria-busy','true');expect(page.locator('#sync-bar')).to_have_class(__import__('re').compile('hidden'))
+ drag(dy=50);assert calls()==0
+ drag(cancel=True);assert calls()==0
+ drag(dx=100,dy=10);assert calls()==0
+ drag(retract=True);assert calls()==0
+ drag();expect(page.locator('.pull-refresh-handle')).to_have_attribute('aria-busy','true');assert calls()==1
+ assert page.evaluate('window.__syncCalls[0]')=={'method':'SyncFeed','args':[80]}
+ drag();assert calls()==1
+ queries=page.evaluate('window.__queryCalls.length');finish();assert page.evaluate('window.__queryCalls.length')>queries
+ pane=page.locator('.article-list-pane');pane.evaluate('(e)=>e.scrollTop=200')
+ page.locator('.pull-refresh-handle').dispatch_event('pointerdown',{'pointerId':99,'isPrimary':True,'button':0,'clientX':400,'clientY':100})
+ page.locator('.pull-refresh-handle').dispatch_event('pointermove',{'pointerId':99,'isPrimary':True,'clientX':400,'clientY':240})
+ page.locator('.pull-refresh-handle').dispatch_event('pointerup',{'pointerId':99,'isPrimary':True,'clientX':400,'clientY':240});assert calls()==1
+ page.locator('[data-nav-smart="all"]').click();drag();assert calls()==2;assert page.evaluate('window.__syncCalls[1].method')=='SyncAllFeeds'
+ page.evaluate('window.__failRefresh()');expect(page.locator('.pull-refresh-handle')).not_to_have_attribute('aria-busy','true');expect(page.locator('#sync-bar')).to_have_class(__import__('re').compile('hidden'))
+ drag();assert calls()==3;finish()
+ for mode in [1,2,4,5,6]:
+  page.locator(f'[data-view-mode="{mode}"]').click();before=calls();drag();assert calls()==before+1;finish()
+ page.locator('[data-view-mode="3"]').click();before=calls();page.locator('.pull-refresh-handle').focus();page.keyboard.press('Enter');assert calls()==before+1;finish()
+ # A touch drag uses the same pointer path without invoking browser panning.
+ box=page.locator('.pull-refresh-handle').bounding_box();x=box['x']+box['width']/2;y=box['y']+8;before=calls();cdp=page.context.new_cdp_session(page)
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ for n in range(1,9):cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y+130*n/8}]})
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});assert calls()==before+1;finish()
+ page.screenshot(path='/tmp/rsssplat-desktop-pull.png')
+ print('PASS: mouse/touch pull refresh in all six layouts, feed versus All Items scopes, completion reload, cancellation/retraction, scrolled-list guard, busy guard, failure recovery and keyboard fallback')
  assert not errors,errors
  print('PASS: sidebar and article-list positions, keyboard selection, read/star updates, collapse/reopen and fast feed switching')
  browser.close()

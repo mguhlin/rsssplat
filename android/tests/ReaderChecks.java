@@ -14,6 +14,7 @@ public class ReaderChecks extends Instrumentation {
   denied=false;try{MainActivity.validUrl("http://example.org/feed");}catch(Exception e){denied=true;}check(denied,"cleartext URL denied");
   denied=false;try{MainActivity.validUrl("https://secret@example.org/feed");}catch(Exception e){denied=true;}check(denied,"credentials in URL denied");
   denied=false;try{MainActivity.read(new java.io.ByteArrayInputStream(new byte[65]),64);}catch(Exception e){denied=true;}check(denied,"bounded stream");
+  getTargetContext().getSharedPreferences("MainActivity",0).edit().putBoolean("hideReadArticles",false).commit();
   MainActivity activity=(MainActivity)startActivitySync(new Intent().setClassName(getTargetContext(),"org.splatworks.rsssplat.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();
   final boolean[] present={false};runOnMainSync(()->present[0]=find(activity.getWindow().getDecorView(),"Refresh feeds")!=null);check(present[0],"installed launch controls");
   SQLiteDatabase db=getTargetContext().openOrCreateDatabase("reader.db",0,null);db.execSQL("INSERT OR IGNORE INTO feeds(id,url,title) VALUES(700,'https://example.org/feed','Synthetic feed')");db.execSQL("INSERT OR IGNORE INTO articles(id,feed_id,guid,title,body,url) VALUES(700,700,'fixture','Synthetic article','Saved offline text','https://example.org/a')");db.close();

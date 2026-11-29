@@ -295,6 +295,9 @@
     "Watch embedded video": "Xem video nhúng",
     "Watch embedded video in browser": "Xem video nhúng trong trình duyệt",
     "Open media in browser": "Mở nội dung đa phương tiện trong trình duyệt",
-    "Entries": "Bài viết"
+    "Entries": "Bài viết",
+    "Pull down to refresh": "Kéo xuống để làm mới",
+    "Release to refresh": "Thả để làm mới",
+    "Refreshing…": "Đang làm mới…"
   }
 }

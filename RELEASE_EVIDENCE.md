@@ -1,3 +1,25 @@
+# RSSSplat desktop and Android v0.3.7-preview release evidence
+
+Current hashes are in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Android versionCode 10 preserves the existing package/signing identity for an in-place upgrade from v0.3.6. Desktop keeps its existing portable data folder.
+
+## Pull-to-refresh behavior
+
+Android entry lists accept a downward drag that begins at their scroll top. A threshold changes the prompt to Release to refresh; releasing starts the existing refresh job and shows progress. All Items refreshes all subscriptions, and an individual subscription refreshes only that feed. The toolbar uses the same scope. Empty lists can be refreshed; pulling from later pages returns to the first page. Read/search filters and subscriptions remain selected. Short, cancelled, sideways and scrolled-list gestures do not refresh. Busy gestures cannot queue another job or collapse the progress space. Open article reading and existing horizontal navigation remain separate from list refresh.
+
+Desktop adds a top-edge drag handle to all six article-list layouts, including empty results. Mouse, touch and pen use pointer events on that dedicated target; article text selection and ordinary scrolling keep their existing behavior. Clicking the handle or focusing it and pressing Enter provides an alternative. Existing toolbar and keyboard refresh remain available. The existing feed/folder/all refresh adapter handles scope, and completion reloads the current list/counts. Busy guards reject duplicate requests; bridge failures reset progress and allow retry. New prompts are translated in all six optional packs, preserving custom/removed-pack behavior.
+
+## Verification and limits
+
+- Production TypeScript/Vite build and real-frontend regressions: PASS. Actual mouse and emulated touch input cover all six layouts, subscription versus All Items routing, successful list reload, short/cancelled/retracted/sideways drags, scrolled-list rejection, duplicate suppression, failed-request retry and keyboard activation. Existing read filtering/counts, preference persistence, playback, source/removal, dates and scroll/navigation cases also pass.
+- Final signed APK on an Android 16 x86_64 isolated emulator: 156 checks pass, plus a separate 12-check v0.3.6 upgrade baseline. The new 21-case suite tests actual View dispatch and an emulator-injected finger pull through the outer swipe container; precise feed selection; All Items, empty and scrolled lists; cancellation; article-screen exclusion; progress/busy guards; and failure recovery with preserved saved articles and retry. The failure fixture is rejected before network access; no publisher requests are needed for these gesture checks. Existing 41 upgrade/reader/media/security, 29 subscription/sync, 27 layout/preferences, 17 date/rendering, six privacy recovery and 15 reading-filter/media cases pass.
+- Final APK preflight: PASS_SCOPED, INTERNET only, unchanged signature, aligned archive and release debug/backup/cleartext restrictions. Package/signing identity and subscriptions/read/star state survive the signed upgrade.
+- Go internal suite and vet: PASS. Linux amd64 production native window opens under Xvfb with isolated data; Windows amd64/arm64 cross-compile successfully.
+- Physical phones, TalkBack, minimum API 26 execution, Windows runtime interaction and real cloud-provider delivery remain NOT_RUN. This remains a conditional direct-download preview, without a store approval or Play Protect clearance claim.
+
+Four gates: task checks pass within frontend/emulator scope; privacy keeps the existing feed recipients and local data model; security adds no permissions, SDKs or native bridges; recoverable delivery retains signed upgrades and checksummed packages. Verdict: CONDITIONAL_PREVIEW within the stated device/accessibility/provider limits.
+
+## Prior v0.3.6 evidence
+
 # RSSSplat desktop and Android v0.3.6-preview release evidence
 
 Current artifact identities and hashes are in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Android versionCode 9 and its unchanged package/signing certificate support an in-place upgrade from v0.3.5. Desktop keeps its existing portable data folder. Install over the existing app to retain subscriptions and reading state.

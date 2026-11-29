@@ -295,6 +295,9 @@
     "Watch embedded video": "观看嵌入视频",
     "Watch embedded video in browser": "在浏览器中观看嵌入视频",
     "Open media in browser": "在浏览器中打开媒体",
-    "Entries": "条目"
+    "Entries": "条目",
+    "Pull down to refresh": "下拉刷新",
+    "Release to refresh": "松开刷新",
+    "Refreshing…": "正在刷新…"
   }
 }
