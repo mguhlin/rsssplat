@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Set up optional RSSSplat desktop and Android sync with one writable cloud file, then check subscriptions, stars and reading position on both devices.">
+  <title>Desktop ↔ Android Sync Tutorial — RSSSplat</title>
+  <style>
+    :root{--purple:#7c3aed;--deep:#5a22b5;--soft:#f5f3ff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--bg:#f8fafc}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--deep)}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:4px}.skip-link{position:absolute;left:-9999px;top:8px;background:white;padding:8px 14px}.skip-link:focus{left:12px}header{border-top:4px solid var(--purple);border-bottom:1px solid var(--line);background:white}.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 24px}.brand{font-size:20px;font-weight:800;text-decoration:none;color:var(--ink)}.brand span{color:var(--purple)}main{max-width:900px;margin:auto;padding:32px 24px 56px}h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 16px}h2{font-size:23px;margin:32px 0 12px}h3{font-size:18px;margin:24px 0 8px}li{margin:8px 0}p{margin:12px 0}.intro{font-size:18px;color:var(--muted)}.note{background:var(--soft);border-left:4px solid var(--purple);border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}.note p{margin:0}.step{border-top:1px solid var(--line)}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{background:white;padding:18px;border:1px solid var(--line);border-radius:10px}.panel h3{margin-top:0}.panel ul{padding-left:20px;margin-bottom:0}code{background:#ede9fe;padding:2px 5px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}details{padding:12px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700}.button{display:inline-block;background:var(--purple);color:white;border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none}footer{border-top:1px solid var(--line);padding:24px;text-align:center;background:white;color:var(--muted)}@media(max-width:600px){.columns{grid-template-columns:1fr}main{padding:24px 18px 40px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to tutorial</a>
+  <header><nav class="nav" aria-label="RSSSplat"><a class="brand" href="./">RSS<span>Splat</span></a><a href="./#downloads">Downloads &amp; features</a></nav></header>
+  <main id="main">
+    <h1>Keep your place across desktop and Android</h1>
+    <p class="intro">Connect both readers to one writable JSON file in your cloud storage. Share subscriptions, stars and reading state while keeping article text and media on each device.</p>
+    <p>Sync is optional and starts off. You can read locally without connecting anything.</p>
+
+    <section aria-labelledby="before"><h2 id="before">Before you begin</h2>
+      <ul>
+        <li>Install RSSSplat on your desktop and Android device.</li>
+        <li>Have a Google Drive or Dropbox folder already syncing on your desktop. On Android, your storage provider must appear in the system file picker and allow persistent read/write access.</li>
+        <li>Use the same cloud account and the same file on both devices. A public sharing link or a downloaded copy will not work.</li>
+      </ul>
+    </section>
+
+    <section class="step" aria-labelledby="desktop"><h2 id="desktop">1. Create the file on desktop</h2>
+      <ol>
+        <li>Open <strong>Settings → Shared file sync (optional)</strong>.</li>
+        <li>Select <strong>Create sync file</strong>. Save <code>RSSSplat-sync.json</code> in your existing synced folder. Let RSSSplat create the file; you do not need to write JSON yourself.</li>
+        <li>Select <strong>Sync now</strong>, then wait for your desktop cloud client to finish uploading the file.</li>
+      </ol>
+      <p><strong>Already have a sync file?</strong> Select <strong>Choose sync file</strong> instead of creating another one.</p>
+    </section>
+
+    <section class="step" aria-labelledby="android"><h2 id="android">2. Connect Android to that same file</h2>
+      <ol>
+        <li>Open <strong>Settings → Shared file sync (optional) → Choose sync file</strong>.</li>
+        <li>In Android’s file picker, open your cloud provider and select the <code>RSSSplat-sync.json</code> you created on desktop. Select the cloud document itself, rather than a copy in Downloads.</li>
+        <li>Allow read/write access if prompted. Wait for <strong>Optional sync connected</strong>, then select <strong>Sync now</strong>.</li>
+      </ol>
+      <p>If your provider cannot grant persistent write access, this setup cannot sync through that provider. RSSSplat does not sign in to Google or Dropbox itself.</p>
+    </section>
+
+    <section class="step" aria-labelledby="check"><h2 id="check">3. Check it on both devices</h2>
+      <ol>
+        <li>On desktop, star an article you can easily recognize, then select <strong>Sync now</strong>.</li>
+        <li>Wait for your cloud client to finish delivering the change. On Android, select <strong>Sync now</strong> and check that the article is starred.</li>
+        <li>On Android, open the article, read partway down and select <strong>Sync now</strong>.</li>
+        <li>After cloud delivery finishes, sync on desktop and select <strong>Continue reading</strong> to reopen the shared entry and its reading position.</li>
+      </ol>
+      <p>Only the article header travels in the sync file. Open or refresh its feed on the other device to download the body when needed.</p>
+    </section>
+
+    <section class="step" aria-labelledby="daily"><h2 id="daily">4. Use sync when switching devices</h2>
+      <ul>
+        <li>Select <strong>Sync now</strong> before leaving one device; wait for cloud delivery, then sync on the next device.</li>
+        <li>Connected readers also sync during foreground use and periodically. Offline edits stay local until a successful merge.</li>
+        <li>To stop, choose <strong>Settings → Disconnect sync</strong>. Your local feeds and reading state remain available.</li>
+      </ul>
+      <aside class="note"><p><strong>Feed refresh and file sync are separate.</strong> Hourly Wi-Fi refresh downloads feed content on Android. It does not perform background cloud-file sync; keep the reader open when sharing reading changes.</p></aside>
+    </section>
+
+    <section aria-labelledby="shared"><h2 id="shared">What travels between devices?</h2>
+      <div class="columns">
+        <div class="panel"><h3>Shared through the JSON file</h3><ul><li>Subscriptions and folder names</li><li>Article headers: titles, links, identifiers and publication dates</li><li>Read/unread state, stars and reading position</li></ul></div>
+        <div class="panel"><h3>Kept on each device</h3><ul><li>Article bodies, images, media and databases</li><li>Tags, rules and app settings</li><li>Subscription removals: deleting a feed on one device does not delete it on the other</li></ul></div>
+      </div>
+      <p>Unread counts reflect the shared article headers; they do not mean every article body is downloaded for offline reading. Android does not import unsupported HTTP subscriptions from the shared file.</p>
+    </section>
+
+    <section aria-labelledby="trouble"><h2 id="trouble">If something does not match</h2>
+      <details><summary>The file is missing from Android’s picker</summary><p>Check the cloud account, folder and desktop upload status. Your provider must expose the document through Android’s system picker. Downloading another copy creates a separate file.</p></details>
+      <details><summary>The file is read-only or access was lost</summary><p>Choose the original writable cloud document again through <strong>Choose sync file</strong>. If the provider cannot grant persistent read/write access, this sync method cannot use it.</p></details>
+      <details><summary>Changes have not reached the other device</summary><p>Let your provider finish syncing, then use <strong>Sync now</strong> on the sending device and, after delivery, on the receiving device. Check connection, storage quota and that both readers selected the same file.</p></details>
+      <details><summary>The provider created a conflict copy</summary><p>Keep both copies while checking your local reading state. Pause edits, let the provider finish, then reconnect both readers to one chosen sync file. RSSSplat does not automatically discover and merge separate conflict-copy files. Simultaneous edits to the same field resolve deterministically and may not preserve both choices.</p></details>
+      <details><summary>Headers appear but article text is missing</summary><p>Refresh that subscription or open the entry with a connection. Article bodies and media are downloaded separately on each device.</p></details>
+    </section>
+
+    <section aria-labelledby="limits"><h2 id="limits">Privacy &amp; preview limits</h2>
+      <p>Keep the sync file private: it is readable JSON containing feed and article addresses plus reading state, without separate encryption. Your provider controls access, delivery and retained copies. Disconnecting or erasing local data does not erase cloud files or exports.</p>
+      <p>This is a preview feature. Local-provider and desktop/Android format checks have passed; real Google Drive/Dropbox delivery and physical-phone behavior remain unqualified. Provider conflicts or failed writes can require another attempt.</p>
+      <p><a href="https://github.com/mguhlin/rsssplat#optional-shared-file-sync">Technical sync notes and limitations</a> · <a href="privacy-policy.html">Privacy policy</a></p>
+    </section>
+    <p><a class="button" href="./#downloads">Back to RSSSplat downloads</a></p>
+  </main>
+  <footer>RSSSplat · Optional shared-file sync · <a href="./">Main page</a></footer>
+</body>
+</html>

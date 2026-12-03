@@ -155,6 +155,22 @@
       color: var(--ink);
     }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .feature-overview h3 { margin: 20px 0 6px; font-size: 18px; }
+    .feature-overview ul { margin: 0; padding-left: 24px; }
+    .feature-overview li { margin: 6px 0; }
+    .feature-note { font-size: 14px; color: var(--muted); }
+    .download-actions { margin-bottom: 18px; }
+    .checklist-key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+    .status-label { font-weight: 700; }
+    .status-label.ready { color: #166534; }
+    .status-label.pending { color: #854d0e; }
+    .release-checklist { list-style: none; padding: 0; display: grid; gap: 10px; }
+    .release-checklist li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .status-mark { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; height: 28px; border-radius: 50%; font-size: 20px; font-weight: 800; }
+    .ready .status-mark { background: #dcfce7; color: #166534; }
+    .pending .status-mark { background: #422006; color: #fde047; }
+    .technical-details summary { cursor: pointer; font-weight: 600; }
+    .technical-details p { overflow-wrap: anywhere; font-size: 14px; color: var(--muted); }
     .android-art { margin: 24px 0; }
     .android-art a { display: block; border-radius: 12px; }
     .android-art img {
@@ -291,6 +307,7 @@
         <p><strong>RSSsplat</strong> is a clean-room, portable Go desktop feed reader for Linux and Windows. Sync articles, favicons, and embedded images into a single <code>./data/</code> folder and read completely offline.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Android-preview.apk">Download Android APK</a>
           <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
         </div>
       </div>
@@ -305,6 +322,11 @@
 
     <section id="downloads">
       <h2>Portable Downloads (v0.3.8-preview Prerelease)</h2>
+      <div class="cta-row download-actions">
+        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
+        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Android-preview.apk">Download Android APK</a>
+        <a class="btn" href="#android">Android features &amp; checklist</a>
+      </div>
       <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
       <div class="table-scroll" role="region" aria-label="Portable downloads" tabindex="0">
       <table class="downloads-table">
@@ -349,12 +371,48 @@
       </div>
     </section>
 
-    <section id="android"><h2>Android v0.3.8-preview</h2><p><strong>Faster refresh and hourly Wi-Fi schedules:</strong> Android now updates four feeds at once, skips unchanged feeds when supported by the publisher, shows completed/total progress and limits feed network work to 20 seconds. In Settings → Automatic feed refresh, turn on “Refresh feeds in the background,” choose 1 hour, and leave “Wi-Fi only (unmetered)” checked. The schedule starts off, runs with the app closed and survives reboot; Android battery rules and unavailable Wi-Fi may delay a run. Force-stop suspends jobs until the app is reopened. Manual refresh uses your current connection.</p><p>Desktop retains four concurrent workers, conditional requests and configurable timeouts, adds shared-image reuse, and offers an automatic Wi-Fi-only setting. Choose a 60-minute background refresh interval and keep automatic sync unpaused. Desktop must stay open or minimized. Linux requires NetworkManager for Wi-Fi detection; unknown or metered connections wait. Existing desktop schedule preferences are preserved. Automatic refresh does not interrupt a manual refresh.</p><p><strong>Pull to refresh:</strong> on Android, drag down in the article list while it is at the top, then release when prompted. All Items refreshes every subscription; a subscription view refreshes only that feed. Empty lists work too. Desktop has a draggable “Pull down to refresh” handle at the top of all six article-list layouts, with mouse, touch, pen and keyboard support. Existing read/search filters are kept, duplicate pulls are ignored while refreshing, and failed refreshes retain saved articles.</p><p><strong>Unread-first reading on Android and desktop:</strong> read articles disappear from the Unread list and subscription counts update while the open article stays readable. Switch Unread / Read / All articles directly on the reader screen. Settings can turn off “Hide read articles by default.” Podcast enclosures and direct media links have playback controls; embedded videos have watch links. Android opens iframe video providers in their app or browser. Refresh affected feeds after upgrading to restore media markup omitted by older releases. Device codecs and publisher playback restrictions still apply.</p><p>Subscription names appear above open articles and beside dates in mixed-feed lists, including All Items and search. Long-press a subscription or use its article’s ⋮ menu to delete it after confirmation. Deletion removes its saved articles on this device; optional sync respects the removal. Desktop has a visible ⋮ beside each subscription for feed actions.</p><p>Dates and times appear beneath article titles in subscription lists, search results and the reading view, formatted for your selected language and device time zone. Entries without a usable date show “Date unavailable”; refresh feeds to recover older missing dates when available. Read with compact icon controls, a docked subscription list beside your entries, full-width phone articles, and A−/A+ text sizing. Settings offers System, Light and Dark themes plus very pale purple/yellow alternating rows. A native Android reader with swipe navigation, system share buttons, article images, read/unread controls and long-press bulk actions above or below an entry. Play MP4, M4A, OGG and MP3 attachments or selected files in the app. Get Miguel’s Reads imports the featured selections without replacing existing subscriptions. RSS/Atom/RDF/JSON Feed, OPML import/export and seven interface languages remain available. KaTeX, tags/rules, snapshots and six layouts remain desktop features.</p><p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p>
+    <section id="android" aria-labelledby="android-title">
+      <h2 id="android-title">Android v0.3.8-preview</h2>
+      <div class="feature-overview">
+        <h3>Refresh &amp; schedules</h3>
+        <ul>
+          <li><strong>Faster updates:</strong> Four feeds at once, unchanged-feed skipping and visible progress. Android caps feed network work at 20 seconds; desktop reuses cached images.</li>
+          <li><strong>Hourly Wi-Fi refresh:</strong> Enable Android’s <strong>Settings → Automatic feed refresh</strong>, choose <strong>1 hour</strong> and keep <strong>Wi-Fi only</strong> checked. Desktop offers a 60-minute interval and Wi-Fi-only option; keep it open or minimized.</li>
+          <li><strong>Pull to refresh:</strong> Refresh one subscription or All Items while keeping your filters and saved articles.</li>
+        </ul>
+        <h3>Reading &amp; subscriptions</h3>
+        <ul>
+          <li><strong>Stay oriented:</strong> Switch Unread / Read / All articles; see subscription names and local dates. Desktop keeps your sidebar scroll position.</li>
+          <li><strong>Manage feeds:</strong> Use long-press or ⋮ actions to delete subscriptions after confirmation. Import/export OPML or add Miguel’s Reads without replacing existing feeds.</li>
+        </ul>
+        <h3>Media &amp; appearance</h3>
+        <ul>
+          <li><strong>Listen and watch:</strong> Play MP3, M4A, OGG and MP4 attachments; open embedded videos through watch links. Android includes swipe navigation, sharing and article images.</li>
+          <li><strong>Read your way:</strong> System, Light and Dark themes, adjustable text, subtle row colors and seven interface languages.</li>
+        </ul>
+        <h3>Desktop extras</h3>
+        <ul><li>Six reading layouts, tags, rules, offline math rendering and backup snapshots.</li></ul>
+      </div>
+      <p class="feature-note">Android scheduling starts off, works with the reader closed and survives reboot. Battery rules or unavailable Wi-Fi may delay it; force-stop suspends jobs until reopening. Manual refresh uses your current connection. <a href="https://github.com/mguhlin/rsssplat#faster-refresh-and-automatic-schedules">Setup details and platform limits</a>.</p>
+      <p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.8-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p>
       <figure class="android-art">
         <a href="images/rsssplat-android-sunlit-workspace.png" aria-label="View full-size RSSSplat Android promotional illustration"><img src="images/rsssplat-android-sunlit-workspace.png" width="1672" height="941" loading="lazy" decoding="async" alt="RSSSplat for Android illustrated on a phone beside a laptop, RSS mug and USB drive in a sunlit workspace. The image reads: A mobile RSS reader, pretty darn close to ideal." /></a>
         <figcaption>Promotional illustration. See the Android screenshots below for the current interface.</figcaption>
       </figure>
-      <p>Android 8/API 26 or newer; target API 36. Signed with a private preview identity. Signed APK checks and Android 16 emulator evidence are linked above. INTERNET, ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED support feed requests and persistent network-constrained refresh. The job service requires Android’s signature-level BIND_JOB_SERVICE permission. Settings → Check for updates reads release metadata and opens the official download page; RSSSplat no longer downloads APKs or requests installer permission. Local erase disconnects sync before deleting records, including when cache cleanup fails. Install over the existing app to retain feeds and reading state. Physical phones, TalkBack and minimum-OS testing remain unqualified. Play Protect clearance for this candidate is unverified. A warning was reported for v0.3.0; keep protection enabled and do not override an unresolved warning. This is an evaluation download, not Play Store approval.</p></section>
+      <h3>Android download checklist</h3>
+      <p class="checklist-key"><span class="status-label ready">✓ Confirmed</span> <span class="status-label pending">✓ Pending verification / preview limits</span></p>
+      <ul class="release-checklist">
+        <li class="ready"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Requirements:</strong> Android 8 or newer; targets Android 16. Minimum-version device testing is still pending.</span></li>
+        <li class="ready"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Signed &amp; checked:</strong> Preview signature, signed APK checks and Android 16 emulator checks. <a href="android-verification.json">See the evidence</a>.</span></li>
+        <li class="ready"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Safe update route:</strong> Check for updates opens the official download page; the app does not download or install APKs.</span></li>
+        <li class="ready"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Keep or erase your data:</strong> Installing over the existing app retains feeds and reading state. Local erase disconnects sync before deleting records.</span></li>
+        <li class="ready"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Background permissions:</strong> Network access, connection checks and reboot scheduling; the refresh service is restricted to Android’s system scheduler.</span></li>
+        <li class="pending"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Pending — device testing:</strong> Physical phones, TalkBack and Android 8 runtime testing remain unqualified.</span></li>
+        <li class="pending"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Pending — Play Protect clearance:</strong> Unverified for this release. A warning was reported for v0.3.0; keep protection enabled and do not bypass warnings.</span></li>
+        <li class="pending"><span class="status-mark" aria-hidden="true">✓</span><span><strong>Preview limit — store approval:</strong> This is an evaluation download, not a Play Store-approved release.</span></li>
+      </ul>
+      <details class="technical-details"><summary>Technical requirements and permissions</summary><p>Minimum API 26; target API 36. The APK uses a private preview signing identity. INTERNET, ACCESS_NETWORK_STATE and RECEIVE_BOOT_COMPLETED support feed requests and persistent network-constrained refresh. The exported job service requires Android’s signature-level BIND_JOB_SERVICE permission. Local erase disconnects shared sync even when cache cleanup fails.</p></details>
+    </section>
     <section id="android-screenshots" aria-labelledby="android-screenshots-title">
       <h2 id="android-screenshots-title">RSSSplat on Android</h2>
       <p>Examples from Android v0.3.2-preview. Select any screenshot to view it at full size.</p>
@@ -377,7 +435,11 @@
         </figure>
       </div>
     </section>
-    <section id="sync"><h2>Optional desktop ↔ Android sync</h2><p>Create a shared JSON file in an existing Google Drive/Dropbox desktop folder, then choose the same writable file through Android’s document provider. Subscriptions, article headers, read counts, read/unread, stars and reading position merge across devices. Bodies and media stay local. Sync starts off; RSSSplat works independently without it. Your provider handles cloud delivery; read-only links, separate downloaded copies and provider conflict copies need attention.</p><p>Desktop v0.3.7 also preserves your subscription sidebar scroll position when you select entries or change read/star state. <a href="https://github.com/mguhlin/rsssplat#optional-shared-file-sync">Setup and preview limits</a>.</p></section>
+    <section id="sync">
+      <h2>Optional desktop ↔ Android sync</h2>
+      <p>Share subscriptions, read/unread state, stars and your reading position through one writable cloud file. Article bodies and media stay on each device. Sync starts off.</p>
+      <a class="btn btn-primary" href="sync-tutorial.html">Follow the desktop ↔ Android sync tutorial</a>
+    </section>
     <section id="languages"><h2>Seven small language packs</h2><p>English, Spanish, Vietnamese, Arabic, Chinese, Hindi and Urdu are available in Settings, with RTL layout for Arabic and Urdu. Optional desktop translations are ordinary JSON files in the adjacent <code>languages/</code> folder. Remove unwanted packs while the app is closed; English remains available. Android can remove installed packs, or a source build can include only selected languages. The APK still contains its original compressed assets until rebuilt. Feed text is never translated; some diagnostics use English fallback.</p><p>The portable ZIP includes all desktop executables and language packs. Individual desktop executables work in English without extra packs.</p></section>
     <section id="features">
       <h2>Built for Everyday Reading</h2>
