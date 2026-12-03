@@ -84,6 +84,7 @@ export interface Settings {
   locale: string;
   feedTimeoutSeconds: number;
   scanIntervalMinutes: number;
+  autoRefreshWifiOnly: boolean;
   feedUpdateThreads: number;
   maxEntriesPerFeed: number;
   inactiveFeedDays: number;

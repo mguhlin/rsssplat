@@ -100,10 +100,11 @@ type Rule struct {
 
 // Settings holds all user-configurable preferences.
 type Settings struct {
-	Theme                 string            `json:"theme"`                 // light, dark
-	Locale                string            `json:"locale"`                // en_US or custom
-	FeedTimeoutSeconds    int               `json:"feedTimeoutSeconds"`    // default 25
-	ScanIntervalMinutes   int               `json:"scanIntervalMinutes"`   // default 30
+	Theme                 string            `json:"theme"`               // light, dark
+	Locale                string            `json:"locale"`              // en_US or custom
+	FeedTimeoutSeconds    int               `json:"feedTimeoutSeconds"`  // default 25
+	ScanIntervalMinutes   int               `json:"scanIntervalMinutes"` // default 60
+	AutoRefreshWiFiOnly   bool              `json:"autoRefreshWifiOnly"`
 	FeedUpdateThreads     int               `json:"feedUpdateThreads"`     // default 4
 	MaxEntriesPerFeed     int               `json:"maxEntriesPerFeed"`     // default 20
 	InactiveFeedDays      int               `json:"inactiveFeedDays"`      // default 180
@@ -146,7 +147,7 @@ func DefaultSettings() Settings {
 		Theme:                 "light",
 		Locale:                "en_US",
 		FeedTimeoutSeconds:    25,
-		ScanIntervalMinutes:   30,
+		ScanIntervalMinutes:   60,
 		FeedUpdateThreads:     4,
 		MaxEntriesPerFeed:     20,
 		InactiveFeedDays:      180,

@@ -294,6 +294,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
 
           ${checkboxRow('chk-hide-read', 'Hide read articles by default', cfg.hideReadArticles)}
           ${checkboxRow('chk-disable-scan', 'Pause automatic background sync', cfg.disableAutoScan)}
+          ${checkboxRow('chk-refresh-wifi', 'Automatic refresh on Wi-Fi only (unmetered)', cfg.autoRefreshWifiOnly, 'Runs while RSSSplat is open, including when minimized. Unknown or metered connections wait. Manual refresh uses your current connection.')}
           ${checkboxRow('chk-no-first', 'Wait for click before opening first article in split views', cfg.doNotOpenFirstArticle)}
           ${checkboxRow('chk-refresh-open', 'Reload article list when switching to reader', cfg.refreshListOnOpen)}
           ${checkboxRow('chk-open-all', 'Start directly in All Items view', cfg.openAllItemsAtStart)}
@@ -353,6 +354,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
       locale: val('set-locale'),
       feedTimeoutSeconds: Number(val('set-timeout')),
       scanIntervalMinutes: Number(val('set-interval')),
+      autoRefreshWifiOnly: chk('chk-refresh-wifi'),
       feedUpdateThreads: Number(val('set-threads')),
       maxEntriesPerFeed: Number(val('set-maxentries')),
       inactiveFeedDays: Number(val('set-inactive')),

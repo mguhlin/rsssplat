@@ -7,7 +7,8 @@ version=ET.parse(root/'android/AndroidManifest.xml').getroot().attrib['{http://s
 out=root/('dist/release-v'+version);out.mkdir(parents=True,exist_ok=True)
 report=json.loads((root/'docs/android-verification.json').read_text())
 apk=root/'dist/android/RSSSplat-Android-preview.apk'
-if report.get('sha256')!=hashlib.sha256(apk.read_bytes()).hexdigest() or report.get('version')!=version or report.get('result')!='PASS_SCOPED':raise SystemExit('Verify final signed Android bytes before packaging')
+if report.get('sha256')!=hashlib.sha256(apk.read_bytes()).hexdigest() or report.get('version')!=version or report.get('result') not in ('PASS_SCOPED','PASS_SCOPED_WITH_REVIEW'):raise SystemExit('Verify final signed Android bytes before packaging')
+if report.get('result')=='PASS_SCOPED_WITH_REVIEW' and (len(report.get('app_specific_review',[]))!=2 or any(c.get('status')!='PASS' for c in report['app_specific_review'])):raise SystemExit('Missing scheduler permission/component review')
 names=['rsssplat-linux-amd64','rsssplat-windows-amd64.exe','rsssplat-windows-arm64.exe']
 for name in names:shutil.copy2(root/'dist/RSSsplat'/name,out/name)
 shutil.copy2(root/'dist/android/RSSSplat-Android-preview.apk',out/'RSSSplat-Android-preview.apk')

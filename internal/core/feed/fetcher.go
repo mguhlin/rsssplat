@@ -13,6 +13,8 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -61,7 +63,7 @@ func SafeDialControl(_ string, address string, _ syscall.RawConn) error {
 const (
 	MaxFeedResponseBytes int64 = 10 * 1024 * 1024 // 10 MiB max per feed
 	MaxImagesPerArticle        = 24
-	UserAgent                  = "RSSsplat/0.1 (Portable Offline Desktop Reader)"
+	UserAgent                  = "RSSsplat/0.3.8 (Portable Offline Desktop Reader)"
 )
 
 // ProgressEvent reports real-time sync progress to callers/UI.
@@ -74,9 +76,12 @@ type ProgressEvent struct {
 
 // Fetcher coordinates concurrent RSS/Atom/RDF fetching, sanitization, offline image caching, and rules.
 type Fetcher struct {
-	store      *sqlite.Store
-	media      *mediacache.Cache
-	httpClient *http.Client
+	store        *sqlite.Store
+	media        *mediacache.Cache
+	httpClient   *http.Client
+	imageMu      sync.Mutex
+	imageURLs    map[string]string
+	imagePending map[string]chan struct{}
 }
 
 // NewFetcher constructs a Fetcher with a configurable HTTP client (nil uses default SSRF-hardened client).
@@ -110,7 +115,7 @@ func NewFetcher(store *sqlite.Store, media *mediacache.Cache, client *http.Clien
 			},
 		}
 	}
-	return &Fetcher{store: store, media: media, httpClient: client}
+	return &Fetcher{store: store, media: media, httpClient: client, imageURLs: make(map[string]string), imagePending: make(map[string]chan struct{})}
 }
 
 // SyncFeeds refreshes the specified feeds concurrently, respecting context cancellation and settings.
@@ -171,7 +176,6 @@ func (f *Fetcher) SyncFeeds(ctx context.Context, opID string, feeds []model.Feed
 					summary.Notifications = append(summary.Notifications, notes...)
 				}
 				doneCount := completed
-				mu.Unlock()
 
 				if onProgress != nil {
 					onProgress(ProgressEvent{
@@ -181,6 +185,7 @@ func (f *Fetcher) SyncFeeds(ctx context.Context, opID string, feeds []model.Feed
 						CurrentFeed: fd.Title,
 					})
 				}
+				mu.Unlock()
 			}
 		}()
 	}
@@ -584,26 +589,11 @@ func (f *Fetcher) downloadImages(ctx context.Context, urls []string) map[string]
 		go func(u string) {
 			defer wg.Done()
 			defer func() { <-sem }()
-			imgCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
-			defer cancel()
-			req, err := http.NewRequestWithContext(imgCtx, http.MethodGet, u, nil)
-			if err != nil {
+			filename := f.cachedImage(ctx, u)
+			if filename == "" {
 				return
 			}
-			req.Header.Set("User-Agent", UserAgent)
-			req.Header.Set("Accept", "image/webp,image/png,image/jpeg,image/gif,*/*;q=0.5")
-			resp, err := f.httpClient.Do(req)
-			if err != nil {
-				return
-			}
-			defer resp.Body.Close()
-			if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-				return
-			}
-			filename, err := f.media.PutReader(resp.Body)
-			if err != nil {
-				return
-			}
+
 			mu.Lock()
 			out[u] = filename
 			mu.Unlock()
@@ -611,6 +601,68 @@ func (f *Fetcher) downloadImages(ctx context.Context, urls []string) map[string]
 	}
 	wg.Wait()
 	return out
+}
+
+// Cached image URLs are reused during this app session. Pruned/cleared files are fetched again.
+// Waiting for another worker respects this feed's deadline.
+func (f *Fetcher) cachedImage(ctx context.Context, u string) string {
+	for {
+		f.imageMu.Lock()
+		if filename := f.imageURLs[u]; filename != "" {
+			if info, err := os.Stat(filepath.Join(f.media.Dir(), filename)); err == nil && !info.IsDir() {
+				f.imageMu.Unlock()
+				return filename
+			}
+			delete(f.imageURLs, u)
+		}
+		if pending := f.imagePending[u]; pending != nil {
+			f.imageMu.Unlock()
+			select {
+			case <-ctx.Done():
+				return ""
+			case <-pending:
+				continue
+			}
+		}
+		done := make(chan struct{})
+		f.imagePending[u] = done
+		f.imageMu.Unlock()
+		filename := f.fetchImage(ctx, u)
+		f.imageMu.Lock()
+		if filename != "" {
+			if len(f.imageURLs) >= 2048 {
+				clear(f.imageURLs)
+			}
+			f.imageURLs[u] = filename
+		}
+		delete(f.imagePending, u)
+		close(done)
+		f.imageMu.Unlock()
+		return filename
+	}
+}
+func (f *Fetcher) fetchImage(ctx context.Context, u string) string {
+	imgCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(imgCtx, http.MethodGet, u, nil)
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("User-Agent", UserAgent)
+	req.Header.Set("Accept", "image/webp,image/png,image/jpeg,image/gif,*/*;q=0.5")
+	resp, err := f.httpClient.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return ""
+	}
+	filename, err := f.media.PutReader(resp.Body)
+	if err != nil {
+		return ""
+	}
+	return filename
 }
 
 func (f *Fetcher) fetchFavicon(ctx context.Context, parsed *gofeed.Feed, siteURL, feedURL, provider string) string {

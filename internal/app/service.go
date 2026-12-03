@@ -21,11 +21,12 @@ import (
 	"rsssplat/internal/core/portable"
 	"rsssplat/internal/core/rules"
 	"rsssplat/internal/core/sanitize"
+	"rsssplat/internal/platform/network"
 	"rsssplat/internal/storage/mediacache"
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.7"
+const AppVersion = "0.3.8"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -153,6 +154,10 @@ func (s *Service) Shutdown(_ context.Context) {
 	s.logLine("info", "RSSsplat shutdown cleanly")
 }
 
+func automaticRefreshDue(cfg model.Settings, last, now time.Time, wifi func() bool) bool {
+	return !cfg.DisableAutoScan && now.Sub(last) >= time.Duration(cfg.ScanIntervalMinutes)*time.Minute && (!cfg.AutoRefreshWiFiOnly || wifi())
+}
+
 func (s *Service) autoScanLoop() {
 	ticker := time.NewTicker(1 * time.Minute)
 	defer ticker.Stop()
@@ -163,15 +168,20 @@ func (s *Service) autoScanLoop() {
 			return
 		case <-ticker.C:
 			cfg, err := s.store.GetSettings(context.Background())
-			if err != nil || cfg.DisableAutoScan {
+			if err != nil {
 				continue
 			}
-			interval := time.Duration(cfg.ScanIntervalMinutes) * time.Minute
-			if time.Since(lastAuto) >= interval {
+			if automaticRefreshDue(cfg, lastAuto, time.Now(), network.WiFiUnmetered) {
+				s.syncMu.Lock()
+				busy := s.syncCancel != nil
+				s.syncMu.Unlock()
+				if busy {
+					continue
+				}
 				lastAuto = time.Now()
 				feeds, err := s.store.ListFeeds(context.Background())
 				if err == nil && len(feeds) > 0 {
-					go s.runSync(feeds)
+					s.runSyncMode(feeds, true)
 				}
 			}
 		}
@@ -478,12 +488,17 @@ func (s *Service) CancelSync() {
 	}
 }
 
-func (s *Service) runSync(feeds []model.Feed) model.SyncSummary {
+func (s *Service) runSync(feeds []model.Feed) model.SyncSummary { return s.runSyncMode(feeds, false) }
+
+func (s *Service) runSyncMode(feeds []model.Feed, automatic bool) model.SyncSummary {
+	s.syncMu.Lock()
+	if automatic && s.syncCancel != nil {
+		s.syncMu.Unlock()
+		return model.SyncSummary{Cancelled: true}
+	}
 	gen := s.syncGen.Add(1)
 	opID := fmt.Sprintf("sync-%d", gen)
-
 	syncCtx, cancel := context.WithCancel(context.Background())
-	s.syncMu.Lock()
 	if s.syncCancel != nil {
 		s.syncCancel()
 	}
@@ -503,6 +518,27 @@ func (s *Service) runSync(feeds []model.Feed) model.SyncSummary {
 		cfg = model.DefaultSettings()
 	}
 
+	if automatic && cfg.AutoRefreshWiFiOnly {
+		if !network.WiFiUnmetered() {
+			return model.SyncSummary{Cancelled: true}
+		}
+		go func() {
+			ticker := time.NewTicker(5 * time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-syncCtx.Done():
+					return
+				case <-ticker.C:
+					if !network.WiFiUnmetered() {
+						cancel()
+						return
+					}
+				}
+			}
+		}()
+	}
+	s.emitEvent("sync:progress", feed.ProgressEvent{OperationID: opID, Total: len(feeds)})
 	summary := s.fetcher.SyncFeeds(syncCtx, opID, feeds, cfg, func(ev feed.ProgressEvent) {
 		if s.syncGen.Load() != gen {
 			return

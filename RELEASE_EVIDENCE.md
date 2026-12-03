@@ -1,3 +1,33 @@
+# RSSSplat desktop and Android v0.3.8-preview release evidence
+
+Desktop AppVersion/product version 0.3.8 and Android versionName 0.3.8-preview/versionCode 11 identify this release. The Android package and signing certificate are unchanged for in-place upgrades. Published hashes are in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`.
+
+## Refresh behavior
+
+Android uses four concurrent fetch/parse workers with serialized SQLite commits, conditional ETag/Last-Modified requests and a 20-second network deadline per feed across redirects and body reads. Progress reports completed/total subscriptions. Failed requests retain saved text and read/star state. Cache validators are committed only with successful content updates. Cancellation and subscription-presence checks reject late results; erase disables scheduling, cancels work and clears feed validators as well as reader records. The reader and JobService use the same store and parsing code. Android still loads article images/media on demand.
+
+Automatic Android refresh is opt-in, defaults to 60 minutes over unmetered Wi-Fi, and supports 15/30/60/120/240-minute intervals. The OS JobScheduler retains the enabled job across process exit and reboot. Android can delay work for battery/network policy; force-stop suspends jobs until reopening. On API 28+, the job requests Wi-Fi transport plus unmetered capability; API 26–27 uses the platform unmetered constraint with a separate actual-Wi-Fi check. Requests bind to the assigned/qualified network. Disabling or erasing removes scheduled work. Optional shared-file sync is separate and is not opened by the background feed job.
+
+Desktop retains four workers by default, conditional requests, configurable network deadlines and progress; it now coalesces shared image downloads and reuses existing image files during the app session. Missing/pruned files are fetched again. New-install automatic intervals default to 60 minutes; existing preferences remain intact. Automatic work never cancels an active manual refresh. The Wi-Fi-only option checks Linux NetworkManager's primary connection and metering, or Windows' preferred Internet profile and cost. Unknown/unsupported/metered connections wait. A periodic network check cancels automatic Wi-Fi work if the route no longer qualifies. The desktop app must remain open, including minimized.
+
+## Verification scope
+
+- Go race tests and vet cover the core/backend, including bounded parallel fetching, ordered progress, shared-image request coalescing/refetch after pruning, hourly timing/network gates and non-interruption of active manual work.
+- Frontend TypeScript/Vite production build and Chromium fixture checks cover hourly/Wi-Fi setting persistence, all six reading layouts, read/star/search/sidebar behavior, media controls and pull-refresh regression paths. The Linux production binary also launches with an isolated data directory under Xvfb; Windows amd64/arm64 are cross-built, not runtime-qualified.
+- The signed APK is installed over v0.3.7 on an isolated Android 16 x86_64 emulator. 178 installed checks pass, plus a separate 12-case prior-release upgrade baseline. Existing upgrade/reader/sync/media/security, layout/preferences, date, subscription/removal, privacy recovery, reading-filter and pull-refresh suites run alongside 22 new concurrency/validators/deadline/cancellation/scheduling checks. Tests and synthetic data are excluded from release downloads.
+- A separate installed integration test schedules the system job without opening the reader, kills the background process, forces the due job through Android's scheduler, confirms saved entries from this repository's own public Atom feed and confirms a subsequent real HTTPS 304 response. Reboot persistence is checked on the disposable emulator without opening the reader.
+- Final signed APK checks retain the generic VCC INTERNET-only/launcher-only findings unchanged. `android/verify.py` separately checks the exact required permissions and the protected job service; the scoped result is `PASS_SCOPED_WITH_REVIEW`, not an unqualified generic-preflight pass.
+
+## Scheduler permission and component review
+
+INTERNET loads feeds and requested content. ACCESS_NETWORK_STATE lets the system enforce network-constrained jobs and lets the app validate Wi-Fi/unmetered connectivity. RECEIVE_BOOT_COMPLETED is required by persisted JobScheduler work. These are normal permissions; no location, Wi-Fi credentials, exact alarm, foreground-service or installer permission is requested. FeedRefreshJob is exported so Android can bind it, with the signature-level `android.permission.BIND_JOB_SERVICE` permission; ordinary third-party apps cannot invoke that service. The launcher remains the only unrestricted exported component.
+
+Four gates: task behavior is verified within the desktop frontend/native-Linux smoke and Android emulator scopes; privacy retains local reader data and disclosed feed hosts with explicit optional scheduling; security reviews the exact network/reboot permissions and protected system service while preserving generic findings; recoverable delivery retains signed upgrades, data retention and checksummed packages. Verdict: CONDITIONAL_PREVIEW. Physical phones, TalkBack, minimum API 26 execution, native Windows/Wi-Fi-cost behavior, real cloud-provider delivery and Play Protect/store approval remain unqualified.
+
+Reproduce the installed upgrade suites with `android/check.py`, and the real closed-reader/reboot test with `python3 android/check-background.py --serial emulator-5556 --logs /tmp/rsssplat-background-checks --reboot-emulator` after installing the separate instrumentation APK. Final-byte permission/signature/alignment review uses `android/verify.py`; packaging refuses mismatched hashes or missing app-specific reviews.
+
+## Prior release evidence
+
 # RSSSplat desktop and Android v0.3.7-preview release evidence
 
 Current hashes are in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`. Android versionCode 10 preserves the existing package/signing identity for an in-place upgrade from v0.3.6. Desktop keeps its existing portable data folder.

@@ -1,38 +1,38 @@
 [
   {
     "artifact": "RSSSplat-Android-preview.apk",
-    "version": "0.3.7-preview",
-    "sha256": "e801f0f1ed4915f45e9cdb32514e02c6f9ae731d74d36dcc09f17b91ff0d0a0c",
-    "bytes": 132119
+    "version": "0.3.8-preview",
+    "sha256": "569fb09040a1e5f8e850212424eca663cdea38462ef27d0ae83da51ba7693648",
+    "bytes": 140311
   },
   {
     "artifact": "RSSSplat-Language-Packs.zip",
-    "version": "0.3.7-preview",
+    "version": "0.3.8-preview",
     "sha256": "c87078a5cb30b6fff6da44903854adb086d72bac4c618efdadd76108fc5cd89a",
     "bytes": 40528
   },
   {
     "artifact": "RSSSplat-Portable.zip",
-    "version": "0.3.7-preview",
-    "sha256": "97fd884cee526c2292774de542adf9974d3aa4ad7d3b45b4f4bdd631c9aad0d4",
-    "bytes": 24173007
+    "version": "0.3.8-preview",
+    "sha256": "52d852372da725854688e7dbc6b61e2c30fd6d08cdd64074ca253764299da49b",
+    "bytes": 24187867
   },
   {
     "artifact": "rsssplat-linux-amd64",
-    "version": "0.3.7-preview",
-    "sha256": "f754235fbde16908346827d24e41550e477783beb65c5f87e159928b5026d9ee",
-    "bytes": 18624832
+    "version": "0.3.8-preview",
+    "sha256": "cf03834b48cee8e57998d48dfb4a341210446b9a3feeb54fd7ebdc4c92af4645",
+    "bytes": 18632992
   },
   {
     "artifact": "rsssplat-windows-amd64.exe",
-    "version": "0.3.7-preview",
-    "sha256": "58025620db070180808ba540962bb3dbefa8cb48e741a4a7650d86193329183d",
-    "bytes": 19887616
+    "version": "0.3.8-preview",
+    "sha256": "10063e0debfe5681037c5a63b2400cb523dd9c5afbf6203307f4812ecae7b1d9",
+    "bytes": 19897856
   },
   {
     "artifact": "rsssplat-windows-arm64.exe",
-    "version": "0.3.7-preview",
-    "sha256": "ec5c178c6844a69d8f4763d72de551b60790c06dfcd59f47133828f18dbcad81",
-    "bytes": 18562048
+    "version": "0.3.8-preview",
+    "sha256": "5c750a54d9ee6a4b9487c69a735d784d1b5ca85abc65c7a20ad5753de036ce21",
+    "bytes": 18571264
   }
 ]

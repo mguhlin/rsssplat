@@ -60,27 +60,21 @@ public class MainActivity extends Activity {
   getWindow().setStatusBarColor(paper);getWindow().setNavigationBarColor(paper);getWindow().getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   packs=new File(getFilesDir(),"languages");packs.mkdirs();
   seedLanguages();
-  db=openOrCreateDatabase("reader.db",MODE_PRIVATE,null);
-  db.enableWriteAheadLogging();db.execSQL("PRAGMA synchronous=FULL");
-  db.execSQL("CREATE TABLE IF NOT EXISTS feeds(id INTEGER PRIMARY KEY,url TEXT UNIQUE NOT NULL,title TEXT NOT NULL,folder TEXT NOT NULL DEFAULT '')");
-  db.execSQL("CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY,feed_id INTEGER NOT NULL,guid TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,url TEXT NOT NULL,read INTEGER NOT NULL DEFAULT 0,star INTEGER NOT NULL DEFAULT 0,UNIQUE(feed_id,guid))");
-  db.execSQL("CREATE TABLE IF NOT EXISTS article_content(article_id INTEGER PRIMARY KEY,html TEXT NOT NULL)");
-  db.execSQL("CREATE TABLE IF NOT EXISTS read_undo(article_id INTEGER PRIMARY KEY,previous_read INTEGER NOT NULL,next_read INTEGER NOT NULL)");
-  boolean hasPublished=false;try(Cursor columns=db.rawQuery("PRAGMA table_info(articles)",null)){while(columns.moveToNext())if(columns.getString(1).equals("published"))hasPublished=true;}if(!hasPublished)db.execSQL("ALTER TABLE articles ADD COLUMN published INTEGER NOT NULL DEFAULT 0");
+  db=ReaderStore.open(this);
   imageCache=new AssetCache(new File(getFilesDir(),"article-images"),64L*1024*1024);
   player=new MediaController(this);updater=new UpdateController(this);sync=new SyncController(this,db);
   readFilter=getPreferences(0).getBoolean("hideReadArticles",true)?"unread":"all";
   locale=getPreferences(0).getString("locale","en_US");loadLanguage();
   if(state!=null){readFilter=state.getString("readFilter",readFilter);selectedFeed=state.getLong("feed");articleId=state.getLong("article");starred=state.getBoolean("starred");search=state.getString("search","");sidebarOpen=state.getBoolean("sidebar",true);searchOpen=state.getBoolean("searchOpen",false);sidebarFirst=state.getInt("sidebarFirst");sidebarOffset=state.getInt("sidebarOffset");articleOffsets.put(articleId,state.getInt("articleOffset"));if(articleId!=0&&wide()!=state.getBoolean("wideLayout",wide()))sidebarOpen=wide();}
   if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->navigateBack());
-  show();player.restore(state);sync.onOpen();
+  show();player.restore(state);sync.onOpen();FeedRefreshJob.schedule(this);
  }
  private void navigateBack(){if(articleId!=0){articleId=0;sidebarOpen=true;show();}else if(searchOpen){searchOpen=false;search="";show();}else finish();}
  @Override public void onBackPressed(){navigateBack();}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("readFilter",readFilter);b.putLong("feed",selectedFeed);b.putLong("article",articleId);b.putBoolean("starred",starred);b.putString("search",search);b.putBoolean("wideLayout",wide());b.putBoolean("sidebar",sidebarOpen);b.putBoolean("searchOpen",searchOpen);if(sidebar!=null){sidebarFirst=sidebar.getFirstVisiblePosition();View first=sidebar.getChildAt(0);sidebarOffset=first==null?0:first.getTop();}b.putInt("sidebarFirst",sidebarFirst);b.putInt("sidebarOffset",sidebarOffset);b.putInt("articleOffset",articleScroll==null?0:articleScroll.getScrollY());if(player!=null)player.save(b);}
- @Override protected void onResume(){super.onResume();resumed=true;if(sync!=null)sync.onOpen();}
+ @Override protected void onResume(){super.onResume();resumed=true;if(sync!=null){sync.onOpen();if(!busy)show();}}
  @Override protected void onPause(){resumed=false;if(player!=null)player.pause();super.onPause();}
- @Override public void onDestroy(){stopped=true;if(player!=null)player.close();if(updater!=null)updater.close();if(sync!=null)sync.close();if(imageCache!=null)imageCache.close();imageWorker.shutdownNow();if(activeConnection!=null)activeConnection.disconnect();worker.shutdownNow();if(db!=null)db.close();super.onDestroy();}
+ @Override public void onDestroy(){stopped=true;if(refreshRun!=null)refreshRun.cancel();if(player!=null)player.close();if(updater!=null)updater.close();if(sync!=null)sync.close();if(imageCache!=null)imageCache.close();imageWorker.shutdownNow();if(activeConnection!=null)activeConnection.disconnect();worker.shutdownNow();if(db!=null)db.close();super.onDestroy();}
  private void seedLanguages(){
   boolean initial=!getPreferences(0).getBoolean("packsSeeded",false);try{
    JSONObject history;try(InputStream input=getAssets().open("language-history.json")){history=new JSONObject(new String(read(input,64*1024),StandardCharsets.UTF_8));}
@@ -92,6 +86,7 @@ public class MainActivity extends Activity {
  }
  private void loadLanguage(){strings=new JSONObject();if(!locale.matches("[a-z]{2}"))return;try(InputStream in=new FileInputStream(new File(packs,locale+".json"))){JSONObject p=new JSONObject(new String(read(in,512*1024),StandardCharsets.UTF_8));if(p.getString("code").equals(locale))strings=p.getJSONObject("strings");}catch(Exception ignored){locale="en_US";}}
  String t(String s){return strings.optString(s,s);}
+ int inkColor(){return ink;}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  TextView label(String value,int size){TextView v=new TextView(this);v.setText(value);v.setTextColor(ink);v.setTextSize(size);v.setPadding(dp(8),dp(8),dp(8),dp(8));return v;}
  Button button(String text,Runnable action){Button b=new Button(this);b.setText(t(text));b.setAllCaps(false);b.setMinHeight(dp(48));b.setTextColor(purple);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(paper);bg.setCornerRadius(dp(8));bg.setStroke(dp(1),lineColor);b.setBackground(bg);b.setElevation(0);b.setOnFocusChangeListener((v,focused)->{bg.setStroke(dp(focused?2:1),focused?purple:lineColor);bg.setColor(focused?stripe:paper);});b.setOnClickListener(v->{try{action.run();}catch(RuntimeException e){notice("This action could not be completed. Your saved data is still available.");}});return b;}
@@ -160,7 +155,7 @@ public class MainActivity extends Activity {
  void deleteSubscriptionData(long id)throws Exception{if(id<=0)throw new IllegalArgumentException("Choose an individual subscription");db.beginTransaction();try{
   String url;try(Cursor c=db.rawQuery("SELECT url FROM feeds WHERE id=?",new String[]{""+id})){if(!c.moveToFirst()){db.setTransactionSuccessful();return;}url=c.getString(0);}
   sync.feedRemoved(url);
-  db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.execSQL("DELETE FROM read_undo WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.delete("articles","feed_id=?",new String[]{""+id});db.delete("feeds","id=?",new String[]{""+id});db.setTransactionSuccessful();
+  db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.execSQL("DELETE FROM read_undo WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.delete("articles","feed_id=?",new String[]{""+id});db.delete("feed_refresh","feed_id=?",new String[]{""+id});db.delete("feeds","id=?",new String[]{""+id});db.setTransactionSuccessful();
  }finally{db.endTransaction();}}
  private void changeReadingSize(int delta){int next=Math.max(14,Math.min(30,readingSize+delta));if(next==readingSize)return;getPreferences(0).edit().putInt("readingSize",next).apply();show();notice(t("Text size")+": "+next);}
  private static final class Scope {
@@ -234,7 +229,21 @@ public class MainActivity extends Activity {
  private void feedList(){sidebarOpen=true;show();}
  private void addFeedDialog(){EditText url=new EditText(this);url.setHint("https://…/feed.xml");url.setInputType(17);url.setSingleLine(true);new AlertDialog.Builder(this).setTitle(t("Add a new Feed")).setView(url).setPositiveButton(t("Save"),(d,w)->job(()->{String u=validUrl(url.getText().toString().trim()).toString();List<Entry> entries=parse(fetch(u));sync.allowFeed(u);db.execSQL("INSERT OR IGNORE INTO feeds(url,title) VALUES(?,?)",new Object[]{u,new URL(u).getHost()});long id;try(Cursor c=db.rawQuery("SELECT id FROM feeds WHERE url=?",new String[]{u})){c.moveToFirst();id=c.getLong(0);}saveEntries(id,entries);},"Feed saved")).setNegativeButton(t("Cancel"),null).show();}
  List<String[]> feedsForRefresh(long target){ArrayList<String[]> feeds=new ArrayList<>();try(Cursor c=db.query("feeds",new String[]{"id","url"},target>0?"id=?":null,target>0?new String[]{""+target}:null,null,null,"id")){while(c.moveToNext())feeds.add(new String[]{c.getString(0),c.getString(1)});}return feeds;}
- private void refresh(){if(busy){notice(t("An operation is already running."));return;}final List<String[]> feeds=feedsForRefresh(selectedFeed);job(()->{int failures=0;for(String[] f:feeds){if(Thread.currentThread().isInterrupted())throw new IOException("Cancelled");try{saveEntries(Long.parseLong(f[0]),parse(fetch(f[1])));}catch(Exception e){failures++;}}if(failures>0)throw new IOException(failures+" feed(s) failed; saved articles remain available.");},"Refresh complete");}
+ private volatile FeedRefresh.Run refreshRun;
+ private void refresh(){
+  if(busy){notice(t("An operation is already running."));return;}
+  final long target=selectedFeed;
+  job(()->{
+   FeedRefresh.Run run=new FeedRefresh.Run();refreshRun=run;
+   try{
+    FeedRefresh.Result result=FeedRefresh.refresh(this,target,run,(done,total)->runOnUiThread(()->{
+     if(alive()&&status!=null)status.setText(t("Refreshing feeds")+" · "+done+" / "+total);
+    }));
+    if(result.failed>0)throw new IOException(result.failed+" feed(s) failed; saved articles remain available.");
+   }finally{refreshRun=null;}
+  },"Refresh complete");
+ }
+
  void job(Work action,String done){runJob(action,null,done);}
  void runJob(Work action,Runnable success,String done){if(busy){notice(t("An operation is already running."));return;}busy=true;if(status!=null){status.setVisibility(View.VISIBLE);status.setText(t("Working…"));}worker.execute(()->{String error=null;try{action.run();}catch(Exception e){error=e.getMessage()==null?"Operation failed":e.getMessage();}final String failure=error;runOnUiThread(()->{if(!alive())return;busy=false;if(failure!=null){show();notice(failure);}else{if(success!=null)success.run();show();if(done!=null&&!done.isEmpty())notice(done);}if(sync!=null)sync.schedule();});});}
  interface Work{void run()throws Exception;}
@@ -244,6 +253,7 @@ public class MainActivity extends Activity {
  private void settings(){
   LinearLayout view=new LinearLayout(this);view.setOrientation(1);view.setPadding(dp(12),dp(8),dp(12),dp(16));view.setBackgroundColor(paper);
   CheckBox hideRead=new CheckBox(this);hideRead.setText(t("Hide read articles by default"));hideRead.setTextColor(ink);hideRead.setChecked(getPreferences(0).getBoolean("hideReadArticles",true));hideRead.setOnCheckedChangeListener((b,on)->{getPreferences(0).edit().putBoolean("hideReadArticles",on).apply();readFilter=on?"unread":"all";listPage=0;show();});view.addView(hideRead);
+  FeedRefreshJob.addSettings(this,view);
   view.addView(label(t("Appearance"),18));RadioGroup modes=new RadioGroup(this);String[] modeKeys={"system","light","dark"},modeLabels={"System","Light","Dark"};for(int n=0;n<modeKeys.length;n++){final String mode=modeKeys[n];RadioButton choice=new RadioButton(this);choice.setId(View.generateViewId());choice.setText(t(modeLabels[n]));choice.setTextColor(ink);choice.setButtonTintList(android.content.res.ColorStateList.valueOf(purple));modes.addView(choice);choice.setChecked(getPreferences(0).getString("appearance","system").equals(mode));choice.setOnClickListener(v->{getPreferences(0).edit().putString("appearance",mode).apply();recreate();});}view.addView(modes);
   TextView sizeLabel=label(t("Text size")+": "+readingSize,16);view.addView(sizeLabel);LinearLayout textTools=row();addIcon(textTools,"minus","Decrease text size",()->{changeReadingSize(-1);sizeLabel.setText(t("Text size")+": "+readingSize);});addIcon(textTools,"plus","Increase text size",()->{changeReadingSize(1);sizeLabel.setText(t("Text size")+": "+readingSize);});view.addView(textTools);
   view.addView(button("Alternating article rows",()->new AlertDialog.Builder(this).setTitle(t("Alternating article rows")).setItems(new String[]{t("Pale purple"),t("Pale yellow"),t("None")},(d,n)->{getPreferences(0).edit().putString("rowHighlight",new String[]{"purple","yellow","none"}[n]).apply();show();}).show()));
@@ -261,17 +271,18 @@ public class MainActivity extends Activity {
   view.addView(button("Load Locale File",()->pick(LANGUAGE,"application/json")));
   view.addView(button("Remove language pack",()->{if(codes.size()==1)return;new AlertDialog.Builder(this).setTitle(t("Remove language pack")).setItems(names.subList(1,names.size()).toArray(new String[0]),(d,n)->{if(!new File(packs,codes.get(n+1)+".json").delete()){notice("Could not remove pack");return;}if(locale.equals(codes.get(n+1))){locale="en_US";getPreferences(0).edit().putString("locale",locale).apply();loadLanguage();show();}notice("Pack removed");}).show();}));
   addRow(view,button("About the Developer",()->external("https://splatworks.org/wiki/about-developer")),button("Buy Me a Coffee",()->external("https://buymeacoffee.com/drawsplat")));
-  view.addView(button("Privacy",()->new AlertDialog.Builder(this).setTitle(t("Privacy")).setMessage("RSSSplat stores subscriptions, article text, read/star state, images and media privately on this device. Feed, image and media hosts receive requests when content is loaded. Saved content works offline. Check for updates reads GitHub release metadata and can open its public download page; it never downloads or installs APKs; Get Miguel’s Reads downloads the featured OPML. Sharing sends the selected link to the app you choose. Optional shared-file sync is off by default. When connected, subscriptions, article headers, reading state and positions go to your chosen document provider; article bodies and media stay local. No analytics, ads or RSSSplat account. Android backup and transfer are excluded by app rules; device behavior can vary. Erasing local data disconnects sync but cannot erase exported, shared or provider copies or guarantee forensic erasure. Android uses native Java; desktop uses Go/Wails. Desktop rules and math rendering remain desktop features.").setPositiveButton(t("Close"),null).setNeutralButton("Online policy",(d,w)->external(privacyPolicyURL)).show()));
+  view.addView(button("Privacy",()->new AlertDialog.Builder(this).setTitle(t("Privacy")).setMessage("RSSSplat stores subscriptions, article text, read/star state, images and media privately on this device. Feed, image and media hosts receive requests when content is loaded. Optional automatic refresh contacts feed hosts on your chosen schedule, including with the app closed; Wi-Fi only is the default network choice. Saved content works offline. Check for updates reads GitHub release metadata and can open its public download page; it never downloads or installs APKs; Get Miguel’s Reads downloads the featured OPML. Sharing sends the selected link to the app you choose. Optional shared-file sync is off by default. When connected, subscriptions, article headers, reading state and positions go to your chosen document provider; article bodies and media stay local. No analytics, ads or RSSSplat account. Android backup and transfer are excluded by app rules; device behavior can vary. Erasing local data disconnects sync but cannot erase exported, shared or provider copies or guarantee forensic erasure. Android uses native Java; desktop uses Go/Wails. Desktop rules and math rendering remain desktop features.").setPositiveButton(t("Close"),null).setNeutralButton("Online policy",(d,w)->external(privacyPolicyURL)).show()));
   view.addView(button("Erase All Local Data",()->new AlertDialog.Builder(this).setTitle(t("Erase All Local Data")).setMessage("Delete subscriptions, saved articles and reading state? Export OPML first if needed.").setPositiveButton(t("Delete"),(d,w)->eraseLocalData()).setNegativeButton(t("Cancel"),null).show()));
   ScrollView settingsScroll=new ScrollView(this);settingsScroll.addView(view);view.setLayoutDirection(root.getLayoutDirection());new AlertDialog.Builder(this).setTitle(t("Settings")).setView(settingsScroll).setPositiveButton(t("Close"),null).show();
  }
  void eraseLocalData(){
   if(busy){notice("Wait for the active operation to finish.");return;}
   // Revoke sync and pending work before deleting any records. Cache I/O must not skip revocation.
+  FeedRefreshJob.disable(this);FeedRefresh.cancelActive();
   pageGeneration++;imageCache.cancel();imageWorker.getQueue().clear();
   try{sync.clear();}catch(Exception error){notice("Could not finish disconnecting sync. Local records were kept; retry erasing.");return;}
   try{updater.clear();}catch(Exception error){notice("Update cleanup needs retry; verified update access was revoked.");}
-  db.beginTransaction();try{db.delete("article_content",null,null);db.delete("read_undo",null,null);db.delete("articles",null,null);db.delete("feeds",null,null);db.setTransactionSuccessful();}catch(Exception error){notice("Could not erase the database. Sync is disconnected; retry erasing.");return;}finally{db.endTransaction();}
+  db.beginTransaction();try{db.delete("article_content",null,null);db.delete("read_undo",null,null);db.delete("articles",null,null);db.delete("feed_refresh",null,null);db.delete("feeds",null,null);db.setTransactionSuccessful();}catch(Exception error){notice("Could not erase the database. Sync is disconnected; retry erasing.");return;}finally{db.endTransaction();}
   boolean cacheFailure=false;try{imageCache.clear();}catch(Exception error){cacheFailure=true;}
   try{player.clear();}catch(Exception error){cacheFailure=true;}
   articleId=0;selectedFeed=0;listPage=0;search="";starred=false;show();
@@ -345,21 +356,7 @@ public class MainActivity extends Activity {
   }
   if(result.isEmpty())throw new IOException("No RSS, Atom, RDF or JSON Feed entries found.");return result;
  }
- private void saveEntries(long id,List<Entry> items){
-  db.beginTransaction();try{
-   String base;try(Cursor c=db.rawQuery("SELECT url FROM feeds WHERE id=?",new String[]{""+id})){if(!c.moveToFirst()){db.setTransactionSuccessful();return;}base=c.getString(0);}
-   for(Entry e:items){if(e.guid.isEmpty())continue;try{if(!e.url.isEmpty())e.url=new URL(new URL(base),e.url).toString();}catch(Exception ignored){}
-    db.execSQL("UPDATE articles SET guid=? WHERE feed_id=? AND guid<>? AND TRIM(guid,CHAR(9)||CHAR(10)||CHAR(13)||' ')=? AND NOT EXISTS(SELECT 1 FROM articles other WHERE other.feed_id=? AND other.guid=?)",new Object[]{e.guid,id,e.guid,e.guid,id,e.guid});
-    db.execSQL("INSERT OR IGNORE INTO articles(feed_id,guid,title,body,url) VALUES(?,?,?,?,?)",new Object[]{id,e.guid,e.title,e.body,e.url});
-    db.execSQL("UPDATE articles SET title=?,body=?,url=?,published=CASE WHEN ?>0 THEN ? ELSE published END WHERE feed_id=? AND guid=?",new Object[]{e.title,e.body,e.url,e.published,e.published,id,e.guid});
-    db.execSQL("INSERT OR REPLACE INTO article_content(article_id,html) SELECT id,? FROM articles WHERE feed_id=? AND guid=?",new Object[]{e.html,id,e.guid});
-   }
-   if(sync==null||!sync.isEnabled())db.execSQL("DELETE FROM articles WHERE feed_id=? AND star=0 AND id NOT IN (SELECT id FROM articles WHERE feed_id=? ORDER BY id DESC LIMIT 500)",new Object[]{id,id});
-   if(sync!=null&&sync.isEnabled())db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=? AND star=0 AND id NOT IN (SELECT id FROM articles WHERE feed_id=? ORDER BY published DESC,id DESC LIMIT 500))",new Object[]{id,id});
-   db.execSQL("DELETE FROM article_content WHERE article_id NOT IN (SELECT id FROM articles)");db.execSQL("DELETE FROM read_undo WHERE article_id NOT IN (SELECT id FROM articles)");
-   if(sync!=null)sync.applySavedStates();db.setTransactionSuccessful();
-  }finally{db.endTransaction();}
- }
+ private void saveEntries(long id,List<Entry> items){ReaderStore.saveEntries(db,id,items,sync!=null&&sync.isEnabled());}
  private String importSubscriptions(byte[] bytes)throws Exception{
   Document document=xml(bytes);if(!document.getDocumentElement().getTagName().equals("opml"))throw new IOException("Choose an OPML subscription file");NodeList nodes=document.getElementsByTagName("outline");if(nodes.getLength()>5000)throw new IOException("Too many subscriptions");int added=0,skipped=0;
   db.beginTransaction();try{

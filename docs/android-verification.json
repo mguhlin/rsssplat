@@ -1,7 +1,9 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "e801f0f1ed4915f45e9cdb32514e02c6f9ae731d74d36dcc09f17b91ff0d0a0c",
-  "result": "PASS_SCOPED",
+  "sha256": "569fb09040a1e5f8e850212424eca663cdea38462ef27d0ae83da51ba7693648",
+  "version": "0.3.8-preview",
+  "versionCode": 11,
+  "result": "PASS_SCOPED_WITH_REVIEW",
   "checks": [
     {
       "check": "release-debug-flag",
@@ -25,20 +27,29 @@
     },
     {
       "check": "minimal-permissions",
-      "status": "PASS",
+      "status": "FAIL",
       "evidence": {
         "declared": [
-          "android.permission.INTERNET"
+          "android.permission.INTERNET",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.RECEIVE_BOOT_COMPLETED"
         ],
-        "needs_app_specific_review": []
+        "needs_app_specific_review": [
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.RECEIVE_BOOT_COMPLETED"
+        ]
       }
     },
     {
       "check": "exposed-components",
-      "status": "PASS",
+      "status": "FAIL",
       "evidence": [
         {
-          "component": "E: activity (line=5)",
+          "component": "E: service (line=7)",
+          "launcher": false
+        },
+        {
+          "component": "E: activity (line=8)",
           "launcher": true
         }
       ]
@@ -77,20 +88,31 @@
       "evidence": "zipalign -c -P 16 4 passed on signed APK"
     }
   ],
-  "not_checked": [
-    "installed runtime / task recovery",
-    "TalkBack / large text / orientation",
-    "actual network recipients and SDK behavior",
-    "privacy/store declarations and account readiness",
-    "publisher identity / store approval",
-    "complete secret/dependency/source security audit"
+  "app_specific_review": [
+    {
+      "check": "minimal-permissions",
+      "status": "PASS",
+      "evidence": "Exact INTERNET, ACCESS_NETWORK_STATE (network-constrained jobs), RECEIVE_BOOT_COMPLETED (persisted schedule); normal permissions, no runtime prompt or APK installer."
+    },
+    {
+      "check": "exposed-components",
+      "status": "PASS",
+      "evidence": "Only launcher and FeedRefreshJob exported; service requires signature-level android.permission.BIND_JOB_SERVICE, so other apps cannot bind/start it."
+    }
   ],
-  "version": "0.3.7-preview",
-  "versionCode": 10,
-  "signer_continuity": "Same signing certificate as 0.3.6-preview; package unchanged",
+  "review_note": "Generic INTERNET-only/launcher-only findings remain unchanged above. The exact system scheduling permissions and protected service are reviewed separately.",
+  "not_checked": [
+    "physical phones",
+    "TalkBack",
+    "minimum API 26 runtime",
+    "Windows runtime and network-cost detection",
+    "real cloud-provider delivery",
+    "Play Protect/store approval"
+  ],
+  "signer_continuity": "Same certificate as 0.3.7-preview; package unchanged",
   "runtime_evidence": {
     "environment": "Android 16 x86_64 isolated emulator; synthetic data",
-    "upgrade_from": "0.3.6-preview",
+    "upgrade_from": "0.3.7-preview",
     "checks": {
       "upgrade_reader_sync_media_security": 41,
       "subscription_source_delete_sync": 29,
@@ -98,8 +120,10 @@
       "publisher_dates_rendering": 17,
       "privacy_recovery": 6,
       "reading_filters_media": 15,
-      "pull_to_refresh_scope": 21
+      "pull_to_refresh_scope": 21,
+      "refresh_concurrency_validators_deadline_cancellation_scheduler": 22
     },
-    "limitations": "No physical-device, TalkBack, minimum API 26, real cloud-provider delivery or Play Protect clearance qualification"
+    "background_integration": "PASS: persisted hourly unmetered Wi-Fi job survived reboot without opening reader; forced system job saved 13 entries from project Atom feed with reader closed; subsequent HTTPS request returned 304",
+    "limitations": "No physical-device, TalkBack, minimum API 26, native Windows network-profile or real cloud-provider qualification"
   }
 }

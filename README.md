@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.7-preview · Android v0.3.7-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.8-preview · Android v0.3.8-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -89,11 +89,20 @@ Optional translations are small JSON text packs in `languages/` beside the deskt
 | KaTeX, six reader layouts, tags/rules, snapshots | Supported | Remain desktop features |
 | Storage | Portable adjacent data folder | App-private SQLite; OPML is portable, databases are separate formats |
 
-Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text, cached images and downloaded media work offline; refreshing or downloading new content needs a connection. Only INTERNET is declared in Android v0.3.1. The app no longer downloads APK updates, requests installation permission, or supplies an installer file provider. Backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
+Android requires API 26 or newer and targets API 36. It uses Java bytecode, with no bundled native ABI libraries. Saved text, cached images and downloaded media work offline; refreshing or downloading new content needs a connection. Android v0.3.8 declares INTERNET, ACCESS_NETWORK_STATE for network-constrained jobs, and RECEIVE_BOOT_COMPLETED to retain an enabled schedule across reboot. Its exported job service is protected by Android’s signature-level BIND_JOB_SERVICE permission. The app no longer downloads APK updates, requests installation permission, or supplies an installer file provider. Backup/transfer exclusions and cleartext restrictions are explicit. Settings explains privacy and offers local data deletion.
 
 Build with `python3 android/build.py`; official Android SDK platform/build-tools archives and a JDK are required. Verified archives are cached outside this repository. Signing material is private in the user's application-data folder and never enters source/downloads. This uses a preview signing identity, not an established store publisher identity. Use `python3 android/build.py --languages es,vi` or `--languages ''` to reduce packaged languages. On Android, Settings can remove installed text packs; the APK's original compressed assets remain until installing a smaller build. This saves kilobytes, not a large language runtime.
 
-Run the VCC APK preflight against the final signed bytes before publishing a download. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
+Run `python3 android/verify.py --preflight ../vcc/scripts/check_android_release.py --build-tools /path/to/build-tools` against the final signed bytes before publishing a download. It preserves the generic preflight findings and separately verifies the exact scheduler permissions and protected service. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
+
+## Faster refresh and automatic schedules
+
+Desktop and Android v0.3.8 refresh four feeds concurrently by default, retain saved articles when a feed fails, and report completed/total feed counts. Conditional HTTP requests skip unchanged feeds when the publisher supports ETag or Last-Modified. Android limits each feed's network work to 20 seconds across redirects and downloads; desktop retains its configurable per-feed request timeout. Desktop also coalesces shared image downloads and reuses cached image URLs during the app session, fetching again if the file was pruned or cleared.
+
+- **Android:** Open **Settings → Automatic feed refresh**, turn on **Refresh feeds in the background**, choose **Refresh interval → 1 hour**, and leave **Wi-Fi only (unmetered)** checked. Automatic refresh starts off; its initial interval is 60 minutes. Choose 15, 30, 60, 120 or 240 minutes. Android runs the job with the reader closed and retains the schedule across reboot. Battery saving and unavailable networks can delay or skip a run; this is not an exact hourly alarm. Android force-stop suspends jobs until you open the app again. Background requests use the network assigned by Android, preventing a Wi-Fi-only job from falling back to cellular. Metered Wi-Fi is excluded. Turning the feature off or erasing local data cancels its scheduled work.
+- **Desktop:** In **Settings**, set **Background refresh interval → 60 minutes**, leave **Pause automatic background sync** unchecked, and optionally check **Automatic refresh on Wi-Fi only (unmetered)**. New installations default to 60 minutes and four workers; existing interval/worker preferences are preserved. Scheduling runs while the app is open, including minimized. Wi-Fi-only detection uses NetworkManager on Linux and the Windows Internet connection profile/cost. Unknown, metered and unsupported connections wait. Automatic refresh never replaces an active manual refresh; Wi-Fi-only automatic work is cancelled if a periodic network check detects that the connection no longer qualifies. Native Windows network detection remains unqualified here.
+
+Manual toolbar and pull-to-refresh actions use your current connection regardless of the automatic Wi-Fi preference. Optional shared-file sync remains a separate feature; background feed refresh does not open your cloud document provider or download images/media on Android.
 
 ## Pull to refresh
 
