@@ -140,7 +140,7 @@ Install this preview over the existing APK using the same package/signing identi
 
 Android v0.3.1 also disconnects sync and invalidates pending work before deleting records. A cache-cleanup error cannot skip that disconnection; remaining cache files are reported for retry. The same package and signing key preserve subscriptions across an in-place upgrade.
 
-A Play Protect installation warning has been reported for v0.3.0. Its precise classification has not been established. Removing the installer permission fixes a known policy concern, but does not establish that Google has cleared v0.3.1. Keep Play Protect enabled, allow its scan if offered, and do not bypass an unresolved warning. This remains a conditional technical preview, not a Google Play submission or approval.
+The developer verified that v0.3.8-preview cleared Play Protect and installed successfully. This installation check does not establish Play Store approval or complete physical-device/accessibility qualification. The release remains a technical preview.
 
 
 ## Optional shared-file sync

@@ -107,7 +107,7 @@
     "minimum API 26 runtime",
     "Windows runtime and network-cost detection",
     "real cloud-provider delivery",
-    "Play Protect/store approval"
+    "Play Store approval"
   ],
   "signer_continuity": "Same certificate as 0.3.7-preview; package unchanged",
   "runtime_evidence": {
@@ -125,5 +125,10 @@
     },
     "background_integration": "PASS: persisted hourly unmetered Wi-Fi job survived reboot without opening reader; forced system job saved 13 entries from project Atom feed with reader closed; subsequent HTTPS request returned 304",
     "limitations": "No physical-device, TalkBack, minimum API 26, native Windows network-profile or real cloud-provider qualification"
+  },
+  "developer_reported_verification": {
+    "version": "0.3.8-preview",
+    "play_protect": "Developer verified that this release cleared Play Protect and installed successfully.",
+    "scope": "Reported installation check; separate from Play Store approval and full device/accessibility qualification."
   }
 }
