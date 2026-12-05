@@ -63,7 +63,7 @@ func SafeDialControl(_ string, address string, _ syscall.RawConn) error {
 const (
 	MaxFeedResponseBytes int64 = 10 * 1024 * 1024 // 10 MiB max per feed
 	MaxImagesPerArticle        = 24
-	UserAgent                  = "RSSsplat/0.3.8 (Portable Offline Desktop Reader)"
+	UserAgent                  = "RSSsplat/0.3.10 (Portable Offline Desktop Reader)"
 )
 
 // ProgressEvent reports real-time sync progress to callers/UI.

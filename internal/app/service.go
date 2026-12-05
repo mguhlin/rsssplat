@@ -26,7 +26,7 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.8"
+const AppVersion = "0.3.10"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -363,6 +363,13 @@ func (s *Service) QueryArticles(q model.ArticleQuery) ([]model.Article, error) {
 
 func (s *Service) GetArticle(id int64) (model.Article, error) {
 	return s.store.GetArticle(context.Background(), id)
+}
+
+func (s *Service) OpenReadArticle(id int64) (int64, error) {
+	return s.store.OpenReadArticle(context.Background(), id)
+}
+func (s *Service) LeaveReadArticle(id int64) (int64, error) {
+	return s.store.LeaveReadArticle(context.Background(), id)
 }
 
 func (s *Service) SetArticleRead(id int64, isRead bool) error {

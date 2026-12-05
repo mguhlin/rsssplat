@@ -1,3 +1,22 @@
+# RSSSplat desktop v0.3.10-preview release evidence
+
+Desktop v0.3.10 adds the three-minute read-entry grace period already shipped in Android v0.3.9. Android bytes, versionCode 12 and signing identity are unchanged. Artifact versions and SHA-256 digests are in `docs/release-manifest.json`; Android retains `docs/android-release-manifest.json` and its existing verification report.
+
+Desktop opens an entry as read immediately, retaining its row and keyboard Previous/Next access until three minutes after leaving it. The current article remains available through a long read. Local SQLite deadlines survive a clean close/reopen, stay out of shared-file sync, and cascade with article/feed removal. Explicit Mark read, bulk read and Mark unread cancel grace as appropriate. No settings, feed content, read/star state or sync format is reset.
+
+Selecting a subscription now starts its first article at the title. Zero reading progress scrolls to the header rather than the body; subscription selection initializes that position explicitly. Continue reading retains saved-position restoration. Long plain text runs without authored block structure receive sentence-based paragraph spacing through safe DOM text nodes. The fallback preserves every character and leaves existing headings, lists, code, tables, links and structured paragraphs intact; it does not retrieve a publisher page or invent headings. Platforms without Intl.Segmenter retain their existing rendering.
+
+Validation:
+
+- Go race tests, vet and Linux production/WebKit build-tag tests pass, including new SQLite checks for three-minute duration, immediate flags/counts, long active reads, expiry, reopen, single/bulk actions, scoping and cascade cleanup.
+- Chromium frontend checks pass with all six layouts, keyboard backtracking through grace, simulated-clock expiry, subscription title visibility despite a nonzero saved-position fixture, paragraph text preservation, authored markup preservation, manual read reversal, sidebar/list scroll, date, media and pull-refresh regressions.
+- The production Linux amd64 executable launches under Xvfb using a fresh synthetic database. Its real Wails bridge marks the first entry read, keeps the row in Unread, persists a fresh three-minute deadline on clean shutdown, and renders a visible title with separated paragraphs. The native screenshot was inspected.
+- Windows amd64 and ARM64 executables are cross-built; native Windows execution is NOT_RUN. Packages include explicit binary/document/language allowlists and an empty data directory. The pre-existing development data directory is excluded.
+
+Four gates: task behavior passes within backend, frontend and native-Linux scopes; privacy keeps grace in local portable storage and adds no requests; security keeps existing sanitization and uses safe text nodes for paragraph spacing; delivery provides checksummed Linux/Windows packages with unchanged verified Android bytes. Verdict: CONDITIONAL_PREVIEW. Windows native runtime, assistive technology, Linux ARM64 and physical Android qualification remain outside this change's evidence.
+
+## Prior release evidence
+
 # RSSSplat Android v0.3.9-preview release evidence
 
 Android versionCode 12 retains the package and preview signer for an in-place upgrade from v0.3.8-preview. Desktop remains v0.3.8-preview. Exact Android bytes and SHA-256 are recorded in `docs/android-release-manifest.json` and `docs/android-verification.json`.

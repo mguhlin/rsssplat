@@ -45,6 +45,7 @@ type Feed struct {
 
 // Article represents a single feed item stored locally.
 type Article struct {
+	ReadHideAfter   int64    `json:"readHideAfter"` // local navigation deadline in Unix milliseconds
 	ID              int64    `json:"id"`
 	FeedID          int64    `json:"feedId"`
 	FeedTitle       string   `json:"feedTitle"`

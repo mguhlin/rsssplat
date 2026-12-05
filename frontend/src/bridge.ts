@@ -38,6 +38,8 @@ interface WailsServiceProxy {
   DeleteFeed(id: number): Promise<void>;
   QueryArticles(q: ArticleQuery): Promise<Article[]>;
   GetArticle(id: number): Promise<Article>;
+  OpenReadArticle(id: number): Promise<number>;
+  LeaveReadArticle(id: number): Promise<number>;
   SetArticleRead(id: number, isRead: boolean): Promise<void>;
   SetArticleStarred(id: number, starred: boolean): Promise<void>;
   DeleteArticle(id: number): Promise<void>;
@@ -110,6 +112,8 @@ export const api: WailsServiceProxy = {
   DeleteFeed: (id) => svc().DeleteFeed(id),
   QueryArticles: (q) => svc().QueryArticles(q),
   GetArticle: (id) => svc().GetArticle(id),
+  OpenReadArticle: (id) => svc().OpenReadArticle(id),
+  LeaveReadArticle: (id) => svc().LeaveReadArticle(id),
   SetArticleRead: (id, isRead) => svc().SetArticleRead(id, isRead),
   SetArticleStarred: (id, starred) => svc().SetArticleStarred(id, starred),
   DeleteArticle: (id) => svc().DeleteArticle(id),

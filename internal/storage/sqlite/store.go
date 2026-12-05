@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -22,9 +23,11 @@ var mediaRefRe = regexp.MustCompile(`/local-media/([a-f0-9]{64}\.(?:png|jpg|webp
 
 // Store wraps the portable SQLite database for RSSsplat.
 type Store struct {
-	db      *sql.DB
-	dbPath  string
-	dataDir string
+	db           *sql.DB
+	dbPath       string
+	dataDir      string
+	readGraceMu  sync.Mutex
+	activeReadID int64
 }
 
 // Open opens (or initializes) reader.db inside dataDir.
@@ -85,8 +88,12 @@ func (s *Store) Close() error {
 	if s.db == nil {
 		return nil
 	}
+	s.readGraceMu.Lock()
+	id := s.activeReadID
+	s.readGraceMu.Unlock()
+	_, graceErr := s.LeaveReadArticle(context.Background(), id)
 	_, _ = s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE);")
-	return s.db.Close()
+	return errors.Join(graceErr, s.db.Close())
 }
 
 // DBPath returns the path to reader.db.
@@ -202,6 +209,7 @@ func (s *Store) migrate() error {
 		is_deleted INTEGER NOT NULL DEFAULT 0,
 		UNIQUE(feed_id, guid)
 	);
+	CREATE TABLE IF NOT EXISTS read_grace (article_id INTEGER PRIMARY KEY REFERENCES articles(id) ON DELETE CASCADE, hide_after INTEGER NOT NULL);
 	CREATE INDEX IF NOT EXISTS idx_articles_feed_pub ON articles(feed_id, published_at DESC);
 	CREATE INDEX IF NOT EXISTS idx_articles_pub ON articles(published_at DESC);
 	CREATE INDEX IF NOT EXISTS idx_articles_read ON articles(is_read, is_deleted);
@@ -656,7 +664,11 @@ func (s *Store) QueryArticles(ctx context.Context, q model.ArticleQuery) ([]mode
 		where = append(where, "a.is_starred = 1")
 	}
 	if q.UnreadOnly {
-		where = append(where, "a.is_read = 0")
+		s.readGraceMu.Lock()
+		active := s.activeReadID
+		s.readGraceMu.Unlock()
+		where = append(where, "(a.is_read = 0 OR EXISTS (SELECT 1 FROM read_grace g WHERE g.article_id=a.id AND (g.hide_after>? OR g.article_id=?)))")
+		args = append(args, time.Now().UnixMilli(), active)
 	}
 	if q.ReadOnly {
 		where = append(where, "a.is_read = 1")
@@ -690,7 +702,7 @@ func (s *Store) QueryArticles(ctx context.Context, q model.ArticleQuery) ([]mode
 	sqlStr := fmt.Sprintf(`
 		SELECT a.id, a.feed_id, f.title, f.favicon_file, a.guid, a.title, a.url, a.author,
 		       a.summary, a.content_html, a.thumbnail_file, a.published_at, a.fetched_at,
-		       a.is_read, a.is_starred, a.is_deleted
+		       a.is_read, a.is_starred, a.is_deleted, COALESCE((SELECT hide_after FROM read_grace WHERE article_id=a.id),0)
 		FROM articles a
 		JOIN feeds f ON f.id = a.feed_id
 		WHERE %s
@@ -713,7 +725,7 @@ func (s *Store) QueryArticles(ctx context.Context, q model.ArticleQuery) ([]mode
 		if err := rows.Scan(
 			&a.ID, &a.FeedID, &a.FeedTitle, &a.FeedFaviconFile, &a.GUID, &a.Title, &a.URL, &a.Author,
 			&a.Summary, &a.ContentHTML, &a.ThumbnailFile, &a.PublishedAt, &a.FetchedAt,
-			&rInt, &sInt, &dInt,
+			&rInt, &sInt, &dInt, &a.ReadHideAfter,
 		); err != nil {
 			return nil, err
 		}
@@ -777,14 +789,14 @@ func (s *Store) GetArticle(ctx context.Context, id int64) (model.Article, error)
 	err := s.db.QueryRowContext(ctx, `
 		SELECT a.id, a.feed_id, f.title, f.favicon_file, a.guid, a.title, a.url, a.author,
 		       a.summary, a.content_html, a.thumbnail_file, a.published_at, a.fetched_at,
-		       a.is_read, a.is_starred, a.is_deleted
+		       a.is_read, a.is_starred, a.is_deleted, COALESCE((SELECT hide_after FROM read_grace WHERE article_id=a.id),0)
 		FROM articles a
 		JOIN feeds f ON f.id = a.feed_id
 		WHERE a.id = ?
 	`, id).Scan(
 		&a.ID, &a.FeedID, &a.FeedTitle, &a.FeedFaviconFile, &a.GUID, &a.Title, &a.URL, &a.Author,
 		&a.Summary, &a.ContentHTML, &a.ThumbnailFile, &a.PublishedAt, &a.FetchedAt,
-		&rInt, &sInt, &dInt,
+		&rInt, &sInt, &dInt, &a.ReadHideAfter,
 	)
 	if err != nil {
 		return a, err
@@ -842,6 +854,14 @@ func (s *Store) MarkReadByScope(ctx context.Context, scope string, targetID int6
 		return 0, fmt.Errorf("unknown scope %q", scope)
 	}
 	if err != nil {
+		return 0, err
+	}
+	// Explicit bulk actions dismiss grace entries too, even if already read.
+	clause, args, scopeErr := readGraceScope(scope, targetID, tagName)
+	if scopeErr != nil {
+		return 0, scopeErr
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM read_grace WHERE article_id IN (SELECT a.id FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE "+clause+")", args...); err != nil {
 		return 0, err
 	}
 	n, _ := res.RowsAffected()

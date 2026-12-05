@@ -881,6 +881,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   word-wrap: break-word;
 }
 
+.article-content p { margin: 0 0 1em; }
+
 .article-content.justified {
   text-align: justify;
 }

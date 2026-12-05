@@ -33,6 +33,9 @@ class RSSsplatApp {
   private articles: Article[] = [];
   private selectedArticleId: number | null = null;
   private retainedArticle: Article | null = null;
+  private activeReadArticleId: number | null = null;
+  private readExpiryTimer: number | null = null;
+  private articleFetchGeneration = 0;
   private selectionGeneration = 0;
   private renderedScope = "";
   private lastSidebarTop = 0;
@@ -91,6 +94,7 @@ class RSSsplatApp {
     pane.addEventListener('wheel', () => { touched = true; }, { passive: true });
     const restore = (position: number) => {
       if (!container.isConnected || touched) return;
+      if (position === 0) { pane.scrollTop = active.closest<HTMLElement>('.stream-card,.title-line-item')?.offsetTop || 0; return; }
       const top = active.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
       pane.scrollTop = top + position / 10000 * Math.max(0, active.scrollHeight - pane.clientHeight);
     };
@@ -212,6 +216,7 @@ class RSSsplatApp {
     tagName: string,
   ): Promise<void> {
     this.selectionGeneration++;
+    await this.leaveReadArticle();
     this.page = 'articles';
     this.retainedArticle = null;
     this.query = {
@@ -229,7 +234,10 @@ class RSSsplatApp {
 
   private async fetchArticles(autoSelectFirst: boolean): Promise<void> {
     this.retainedArticle = this.selectedArticleId === null ? null : (this.articles.find(a => a.id === this.selectedArticleId) || (this.retainedArticle?.id === this.selectedArticleId ? this.retainedArticle : null));
-    this.articles = await api.QueryArticles(this.query);
+    const generation=++this.articleFetchGeneration;
+    const articles=await api.QueryArticles({...this.query});
+    if(generation!==this.articleFetchGeneration)return;
+    this.articles=articles;
     if (this.articles.length === 0 && !this.retainedArticle) {
       this.selectedArticleId = null;
       return;
@@ -239,23 +247,54 @@ class RSSsplatApp {
       const skipAuto = (this.viewMode === 3 || this.viewMode === 6) && this.workspace.settings.doNotOpenFirstArticle;
       if (!skipAuto && (this.viewMode === 3 || this.viewMode === 6)) {
         this.selectedArticleId = this.articles[0].id;
+        // Subscription selection starts at the title; Continue reading restores progress.
+        this.readingPositions.set(this.selectedArticleId,0);
         await this.maybeAutoMarkRead(this.articles[0]);
       }
     }
   }
 
+  private rememberReadDeadline(id:number,until:number):void {
+    const article=this.articles.find(a=>a.id===id) || (this.retainedArticle?.id===id?this.retainedArticle:null);
+    if(article)article.readHideAfter=until;
+  }
+
+  private async leaveReadArticle():Promise<void> {
+    const id=this.activeReadArticleId;this.activeReadArticleId=null;
+    if(id===null)return;
+    const until=await api.LeaveReadArticle(id);
+    this.rememberReadDeadline(id,until);this.scheduleReadExpiry();
+  }
+
+  private scheduleReadExpiry():void {
+    if(this.readExpiryTimer!==null)window.clearTimeout(this.readExpiryTimer);
+    this.readExpiryTimer=null;
+    if(this.page!=='articles'||!this.query.unreadOnly)return;
+    const deadlines=this.articles.filter(a=>a.isRead&&a.readHideAfter&&a.id!==this.activeReadArticleId).map(a=>a.readHideAfter!);
+    if(!deadlines.length)return;
+    this.readExpiryTimer=window.setTimeout(()=>{
+      this.readExpiryTimer=null;
+      void this.fetchArticles(false).then(()=>this.render()).catch(error=>this.toast(String(error),true));
+    },Math.max(1,Math.min(...deadlines)-Date.now()));
+  }
+
   private async maybeAutoMarkRead(article: Article): Promise<void> {
     if (!article.contentHtml && article.summary.startsWith('This entry is in your shared reading list.')) return;
-    if (article.isRead) return;
     if (this.workspace.settings.markReadMode === 'manual') return;
-    await api.SetArticleRead(article.id, true);
-    article.isRead = true;
-    const fd = this.workspace.feeds.find((f) => f.id === article.feedId);
-    if (fd && fd.unreadCount > 0) fd.unreadCount--;
-    if (this.workspace.allUnread > 0) this.workspace.allUnread--;
+    const previous=this.activeReadArticleId,wasRead=article.isRead;
+    const until=await api.OpenReadArticle(article.id);
+    if(previous!==null&&previous!==article.id)this.rememberReadDeadline(previous,until);
+    this.activeReadArticleId=article.id;article.readHideAfter=until;article.isRead=true;
+    if(!wasRead){
+      const fd=this.workspace.feeds.find(f=>f.id===article.feedId);
+      if(fd&&fd.unreadCount>0)fd.unreadCount--;
+      if(this.workspace.allUnread>0)this.workspace.allUnread--;
+    }
+    this.scheduleCloud();
   }
 
   private render(): void {
+    if(this.page!=='articles')void this.leaveReadArticle().catch(error=>this.toast(String(error),true));
     const oldSidebar=this.root.querySelector<HTMLElement>('.sidebar');
     const sidebarTop=oldSidebar&&oldSidebar.clientHeight>0?oldSidebar.scrollTop:this.lastSidebarTop;this.lastSidebarTop=sidebarTop;
     const scope=JSON.stringify([this.query.scope,this.query.targetId,this.query.tagName,this.query.search,this.query.sort,this.query.starredOnly,this.query.unreadOnly,this.query.readOnly,this.viewMode]);
@@ -348,6 +387,7 @@ class RSSsplatApp {
     const sidebar=this.root.querySelector<HTMLElement>('.sidebar');if(sidebar)sidebar.scrollTop=sidebarTop;
     const list=this.root.querySelector<HTMLElement>('.article-list-pane');if(list)list.scrollTop=listTop;
     if(focusSelector)this.root.querySelector<HTMLElement>(focusSelector)?.focus({preventScroll:true});
+    this.scheduleReadExpiry();
   }
 
   private renderSidebarHtml(cfg: Settings): string {
@@ -447,6 +487,7 @@ class RSSsplatApp {
         if(generation!==this.selectionGeneration)return;
         this.render();
       },
+      onCloseArticle: async () => {await this.leaveReadArticle();this.selectedArticleId=null;this.render();},
       onToggleStar: async (id: number, starred: boolean) => {
         await api.SetArticleStarred(id, starred);
         this.scheduleCloud();
@@ -458,7 +499,7 @@ class RSSsplatApp {
       onToggleRead: async (id: number, isRead: boolean) => {
         await api.SetArticleRead(id, isRead);
         const art = this.articles.find(a => a.id === id) || this.retainedArticle;
-        if (art?.id === id) art.isRead = isRead;
+        if (art?.id === id) {art.isRead = isRead;art.readHideAfter=0;}
         this.scheduleCloud();
         await this.reloadWorkspace(true);
       },
@@ -508,7 +549,7 @@ class RSSsplatApp {
       renderArticlesWorkspace(
         container,
         this.viewMode,
-        this.articles.filter(a => (!this.query.unreadOnly || !a.isRead) && (!this.query.readOnly || a.isRead)),
+        this.articles.filter(a => (!this.query.unreadOnly || !a.isRead || (a.readHideAfter||0)>Date.now() || (a.id===this.activeReadArticleId&&!!a.readHideAfter)) && (!this.query.readOnly || a.isRead)),
         this.selectedArticleId,
         this.expandedTitleIds,
         this.workspace.settings,
@@ -795,6 +836,7 @@ class RSSsplatApp {
     this.root.querySelector<HTMLSelectElement>('#tb-read-filter')?.addEventListener('change', async e => {
       const value = (e.target as HTMLSelectElement).value;
       this.query.unreadOnly = value === 'unread'; this.query.readOnly = value === 'read';
+      await this.leaveReadArticle();
       this.selectedArticleId = null; this.retainedArticle = null; this.selectionGeneration++;
       await this.fetchArticles(false);
       this.render();
@@ -810,6 +852,7 @@ class RSSsplatApp {
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-view-mode]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if([2,4,5].includes(Number(btn.dataset.viewMode)))await this.leaveReadArticle();
         this.viewMode = Number(btn.dataset.viewMode);
         this.workspace.settings.defaultViewMode = this.viewMode;
         void api.SaveSettings(this.workspace.settings);
@@ -991,6 +1034,7 @@ class RSSsplatApp {
     }
 
     if (e.key >= '1' && e.key <= '6' && !e.altKey) {
+      if([2,4,5].includes(Number(e.key)))void this.leaveReadArticle();
       this.viewMode = Number(e.key);
       if (this.page === 'articles') this.render();
       return;
@@ -1023,7 +1067,7 @@ class RSSsplatApp {
     } else if (e.key === 'm' && (curIdx >= 0 || this.retainedArticle)) {
       e.preventDefault();
       const art = this.articles[curIdx] || this.retainedArticle!;
-      void api.SetArticleRead(art.id, !art.isRead).then(() => { art.isRead = !art.isRead; return this.reloadWorkspace(true); });
+      void api.SetArticleRead(art.id, !art.isRead).then(() => { art.isRead = !art.isRead; art.readHideAfter=0; return this.reloadWorkspace(true); });
     } else if (e.key === 'v' && (this.articles[curIdx] || this.retainedArticle)?.url) {
       e.preventDefault();
       void api.OpenExternalURL((this.articles[curIdx] || this.retainedArticle)!.url);

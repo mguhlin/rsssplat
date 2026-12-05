@@ -30,6 +30,7 @@ export interface Feed {
 }
 
 export interface Article {
+  readHideAfter?: number;
   id: number;
   feedId: number;
   feedTitle: string;

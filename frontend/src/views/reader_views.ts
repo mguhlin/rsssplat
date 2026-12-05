@@ -1,3 +1,4 @@
+import { spacePlainArticle } from '../article_paragraphs';
 import { th, t } from '../i18n';
 import katex from 'katex';
 import type { AppInfo, Article, Settings } from '../types';
@@ -15,6 +16,7 @@ import {
 } from '../format';
 
 export interface ReaderCallbacks {
+  onCloseArticle?: () => void | Promise<void>;
   onSelectArticle: (id: number) => void | Promise<void>;
   onToggleStar: (id: number, starred: boolean) => void;
   onToggleRead: (id: number, isRead: boolean) => void | Promise<void>;
@@ -251,6 +253,7 @@ function wireArticleActions(root: HTMLElement, settings: Settings, cb: ReaderCal
   // Add controls for ordinary podcast links, and a visible escape route for codecs/providers
   // that the host webview cannot play. All elements use safe DOM APIs, never remote script.
   root.querySelectorAll<HTMLElement>('.article-content').forEach(body => {
+    spacePlainArticle(body);
     const sources = new Set(Array.from(body.querySelectorAll('audio[src], video[src], source[src]')).map(e => e.getAttribute('src')));
     body.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
       try {
@@ -683,6 +686,8 @@ export function renderArticlesWorkspace(
       row.addEventListener('click', () => {
         if (expandedTitleIds.has(id)) {
           expandedTitleIds.delete(id);
+          void cb.onCloseArticle?.();
+          return;
         } else {
           expandedTitleIds.add(id);
         }
@@ -763,7 +768,7 @@ async function openArticleModal(articles: Article[], id: number, settings: Setti
       </div>
     </div>
   `;
-  const close = mountAccessibleModal(backdrop, '[data-close-modal]');
+  const close = mountAccessibleModal(backdrop, '[data-close-modal]', () => {void cb.onCloseArticle?.();});
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) close();
   });

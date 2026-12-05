@@ -452,9 +452,17 @@ func (s *Store) cloudSetState(ctx context.Context, id int64, column string, valu
 	if _, e = tx.ExecContext(ctx, "UPDATE articles SET "+column+"=? WHERE id=?", boolToInt(value), id); e != nil {
 		return e
 	}
+	if column == "is_read" {
+		if _, e = tx.ExecContext(ctx, "DELETE FROM read_grace WHERE article_id=?", id); e != nil {
+			return e
+		}
+	}
 	if e = cloudJournalArticle(ctx, tx, id); e != nil {
 		_ = tx.Rollback()
 		_, localErr := s.db.ExecContext(ctx, "UPDATE articles SET "+column+"=? WHERE id=?", boolToInt(value), id)
+		if localErr == nil && column == "is_read" {
+			_, localErr = s.db.ExecContext(ctx, "DELETE FROM read_grace WHERE article_id=?", id)
+		}
 		return localErr
 	}
 	return tx.Commit()
