@@ -13,6 +13,8 @@ final class ReaderStore {
   db.execSQL("CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY,feed_id INTEGER NOT NULL,guid TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,url TEXT NOT NULL,read INTEGER NOT NULL DEFAULT 0,star INTEGER NOT NULL DEFAULT 0,UNIQUE(feed_id,guid))");
   db.execSQL("CREATE TABLE IF NOT EXISTS article_content(article_id INTEGER PRIMARY KEY,html TEXT NOT NULL)");
   db.execSQL("CREATE TABLE IF NOT EXISTS read_undo(article_id INTEGER PRIMARY KEY,previous_read INTEGER NOT NULL,next_read INTEGER NOT NULL)");
+  // Local navigation grace only; read flags still sync immediately.
+  db.execSQL("CREATE TABLE IF NOT EXISTS read_grace(article_id INTEGER PRIMARY KEY,hide_after INTEGER NOT NULL)");
   boolean hasPublished=false;try(Cursor columns=db.rawQuery("PRAGMA table_info(articles)",null)){while(columns.moveToNext())if(columns.getString(1).equals("published"))hasPublished=true;}if(!hasPublished)db.execSQL("ALTER TABLE articles ADD COLUMN published INTEGER NOT NULL DEFAULT 0");
   FeedRefresh.ensureSchema(db);
   return db;
@@ -28,7 +30,7 @@ final class ReaderStore {
    }
    if(!synced)db.execSQL("DELETE FROM articles WHERE feed_id=? AND star=0 AND id NOT IN (SELECT id FROM articles WHERE feed_id=? ORDER BY id DESC LIMIT 500)",new Object[]{id,id});
    if(synced)db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=? AND star=0 AND id NOT IN (SELECT id FROM articles WHERE feed_id=? ORDER BY published DESC,id DESC LIMIT 500))",new Object[]{id,id});
-   db.execSQL("DELETE FROM article_content WHERE article_id NOT IN (SELECT id FROM articles)");db.execSQL("DELETE FROM read_undo WHERE article_id NOT IN (SELECT id FROM articles)");
+   db.execSQL("DELETE FROM article_content WHERE article_id NOT IN (SELECT id FROM articles)");db.execSQL("DELETE FROM read_undo WHERE article_id NOT IN (SELECT id FROM articles)");db.execSQL("DELETE FROM read_grace WHERE article_id NOT IN (SELECT id FROM articles)");
    applySavedStates(db);db.setTransactionSuccessful();
   }finally{db.endTransaction();}
  }

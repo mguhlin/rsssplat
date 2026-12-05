@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.8-preview · Android v0.3.8-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.8-preview · Android v0.3.9-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -112,7 +112,7 @@ Desktop v0.3.7 adds a **Pull down to refresh** handle at the top of every articl
 
 ## Read views and podcast/video playback
 
-Desktop and Android v0.3.7 hide read articles by default. Opening an entry removes it from the Unread list and updates subscription unread counts; the article stays open for reading. Use the **Unread / Read / All articles** selector on the reader screen to switch without opening Settings. **Settings → Hide read articles by default** controls the initial view on the next launch. The quick selector is a temporary view choice and does not change saved read flags. Search, starred items and subscription scopes respect the selected reading status. Android also shows the matching entry count, including entries on other pages.
+Desktop and Android hide read articles by default. Desktop removes an opened entry from the Unread list while keeping the article open for reading. Android v0.3.9 keeps opened entries in the Unread list and Previous/Next navigation for three minutes after you leave them. Returning to an entry starts a fresh three-minute window when you leave it again. The grace period survives closing and reopening the app; expired entries hide automatically while the list is open. Read flags and subscription unread counts update immediately. Explicit Mark read and bulk read actions still dismiss entries immediately; Mark unread cancels hiding. Use the **Unread / Read / All articles** selector on the reader screen to switch without opening Settings. **Settings → Hide read articles by default** controls the initial view on the next launch. The quick selector is a temporary view choice and does not change saved read flags. Search, starred items and subscription scopes respect the selected reading status. Android also shows the matching entry count, including entries on other pages.
 
 Desktop now includes RSS/Atom/JSON Feed audio/video enclosures, permits remote media in its content policy, and supplies controls for ordinary MP3/M4A/OGG and other direct media links. Media starts only when you press Play. Embedded iframe videos retain a sandbox and have a visible browser watch link; YouTube and Vimeo links open their normal watch pages. Provider restrictions and host codecs can still prevent playback inside a desktop webview. Android retains iframe video addresses as native **Watch embedded video** buttons, which open the provider’s app or browser; direct media uses its native player, with a browser fallback. Android also recognizes extensionless audio elements and typed enclosure URLs, plus additional common media formats supported by the device.
 

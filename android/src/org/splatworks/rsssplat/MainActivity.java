@@ -36,6 +36,9 @@ public class MainActivity extends Activity {
  private long pageGeneration;
  private int listPage;
  private String readFilter="unread";
+ private static final long READ_GRACE_MS=3*60*1000L;
+ private final Handler readGraceHandler=new Handler(Looper.getMainLooper());
+ private final Runnable readGraceExpiry=this::expireReadGrace;
  private TextView entryCount;
  private AssetCache imageCache;
  private final ThreadPoolExecutor imageWorker=new ThreadPoolExecutor(2,2,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<Runnable>(32));
@@ -73,7 +76,7 @@ public class MainActivity extends Activity {
  @Override public void onBackPressed(){navigateBack();}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("readFilter",readFilter);b.putLong("feed",selectedFeed);b.putLong("article",articleId);b.putBoolean("starred",starred);b.putString("search",search);b.putBoolean("wideLayout",wide());b.putBoolean("sidebar",sidebarOpen);b.putBoolean("searchOpen",searchOpen);if(sidebar!=null){sidebarFirst=sidebar.getFirstVisiblePosition();View first=sidebar.getChildAt(0);sidebarOffset=first==null?0:first.getTop();}b.putInt("sidebarFirst",sidebarFirst);b.putInt("sidebarOffset",sidebarOffset);b.putInt("articleOffset",articleScroll==null?0:articleScroll.getScrollY());if(player!=null)player.save(b);}
  @Override protected void onResume(){super.onResume();resumed=true;if(sync!=null){sync.onOpen();if(!busy)show();}}
- @Override protected void onPause(){resumed=false;if(player!=null)player.pause();super.onPause();}
+ @Override protected void onPause(){resumed=false;readGraceHandler.removeCallbacks(readGraceExpiry);extendReadGrace(articleId);if(player!=null)player.pause();super.onPause();}
  @Override public void onDestroy(){stopped=true;if(refreshRun!=null)refreshRun.cancel();if(player!=null)player.close();if(updater!=null)updater.close();if(sync!=null)sync.close();if(imageCache!=null)imageCache.close();imageWorker.shutdownNow();if(activeConnection!=null)activeConnection.disconnect();worker.shutdownNow();if(db!=null)db.close();super.onDestroy();}
  private void seedLanguages(){
   boolean initial=!getPreferences(0).getBoolean("packsSeeded",false);try{
@@ -110,7 +113,10 @@ public class MainActivity extends Activity {
  private boolean wide(){return getResources().getConfiguration().screenWidthDp>=600;}
  private void rememberScroll(){if(sidebar!=null){sidebarFirst=sidebar.getFirstVisiblePosition();View first=sidebar.getChildAt(0);sidebarOffset=first==null?0:first.getTop();}if(articleListScroll!=null)listOffsets.put(renderedListScope,articleListScroll.getScrollY());if(articleScroll!=null&&renderedArticleId!=0)articleOffsets.put(renderedArticleId,articleScroll.getScrollY());}
  private void show() {
-  rememberScroll();if(sync!=null)sync.flushPosition();pageGeneration++;imageCache.cancel();imageWorker.getQueue().clear();applyAppearance();articleScroll=null;articleListScroll=null;sidebar=null;body=null;
+  rememberScroll();
+  if(renderedArticleId!=0&&renderedArticleId!=articleId)extendReadGrace(renderedArticleId);
+  renderedArticleId=articleId;
+  if(sync!=null)sync.flushPosition();pageGeneration++;imageCache.cancel();imageWorker.getQueue().clear();applyAppearance();articleScroll=null;articleListScroll=null;sidebar=null;body=null;
   root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(paper);root.setLayoutDirection((locale.equals("ar")||locale.equals("ur"))?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
   root.setOnApplyWindowInsetsListener((v,insets)->{int top,bottom;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());top=i.top;bottom=i.bottom;}else{top=insets.getSystemWindowInsetTop();bottom=insets.getSystemWindowInsetBottom();}v.setPadding(0,top,0,bottom);return insets;});
   LinearLayout band=row();for(int color:new int[]{0xff7c3aed,0xffa855f7,0xfff97316,0xffef4444,0xff22c55e,0xfffacc15}){View segment=new View(this);segment.setBackgroundColor(color);band.addView(segment,new LinearLayout.LayoutParams(0,dp(2),1));}root.addView(band);
@@ -128,7 +134,22 @@ public class MainActivity extends Activity {
    if(searchOpen){LinearLayout searchRow=row();EditText query=new EditText(this);query.setSingleLine(true);query.setTextColor(ink);query.setHintTextColor(muted);query.setText(search);query.setHint(t("Search articles"));query.setContentDescription(t("Search articles"));query.setFilters(new InputFilter[]{new InputFilter.LengthFilter(250)});searchRow.addView(query,new LinearLayout.LayoutParams(0,dp(48),1));addIcon(searchRow,"close","Close search",()->{search="";searchOpen=false;show();});mainPane.addView(searchRow);query.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){search=s.toString();listPage=0;renderArticles();}public void afterTextChanged(Editable e){}});}
    articleListScroll=new ScrollView(this);articleListScroll.setTag("reader:entries");body=new LinearLayout(this);body.setOrientation(1);articleListScroll.addView(body);articleListScroll.setFillViewport(true);PullRefreshLayout pull=new PullRefreshLayout(this,articleListScroll,()->!busy&&articleId==0,()->{listPage=0;listOffsets.put(scopeKey(),0);refresh();});mainPane.addView(pull,new LinearLayout.LayoutParams(-1,0,1));renderedListScope=scopeKey();renderArticles();ScrollView list=articleListScroll;list.post(()->list.scrollTo(0,listOffsets.getOrDefault(renderedListScope,0)));
   }
-  installView();
+  installView();scheduleReadGraceExpiry();
+ }
+ private void expireReadGrace(){
+  if(!foreground()||articleId!=0||body==null||!readFilter.equals("unread"))return;
+  int offset=articleListScroll==null?0:articleListScroll.getScrollY();renderArticles();
+  if(articleListScroll!=null)articleListScroll.scrollTo(0,offset);
+  scheduleReadGraceExpiry();
+ }
+ private void extendReadGrace(long id){if(id!=0&&db!=null&&db.isOpen())db.execSQL("UPDATE read_grace SET hide_after=? WHERE article_id=?",new Object[]{System.currentTimeMillis()+READ_GRACE_MS,id});}
+ private void openedRead(long id){setRead(id,true);db.execSQL("INSERT OR REPLACE INTO read_grace(article_id,hide_after) VALUES(?,?)",new Object[]{id,System.currentTimeMillis()+READ_GRACE_MS});}
+ private void scheduleReadGraceExpiry(){
+  readGraceHandler.removeCallbacks(readGraceExpiry);
+  if(!foreground()||articleId!=0||!readFilter.equals("unread"))return;
+  long now=System.currentTimeMillis();
+  db.execSQL("DELETE FROM read_grace WHERE hide_after<=? OR article_id NOT IN (SELECT id FROM articles)",new Object[]{now});
+  try(Cursor c=db.rawQuery("SELECT MIN(hide_after) FROM read_grace",null)){if(c.moveToFirst()&&!c.isNull(0))readGraceHandler.postDelayed(readGraceExpiry,Math.max(1,c.getLong(0)-now));}
  }
  private String scopeKey(){return selectedFeed+":"+starred+":"+search+":"+readFilter+":"+listPage;}
  private void selectFeed(long id,boolean stars){articleId=0;selectedFeed=id;starred=stars;search="";listPage=0;sidebarOpen=true;show();}
@@ -155,7 +176,7 @@ public class MainActivity extends Activity {
  void deleteSubscriptionData(long id)throws Exception{if(id<=0)throw new IllegalArgumentException("Choose an individual subscription");db.beginTransaction();try{
   String url;try(Cursor c=db.rawQuery("SELECT url FROM feeds WHERE id=?",new String[]{""+id})){if(!c.moveToFirst()){db.setTransactionSuccessful();return;}url=c.getString(0);}
   sync.feedRemoved(url);
-  db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.execSQL("DELETE FROM read_undo WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.delete("articles","feed_id=?",new String[]{""+id});db.delete("feed_refresh","feed_id=?",new String[]{""+id});db.delete("feeds","id=?",new String[]{""+id});db.setTransactionSuccessful();
+  db.execSQL("DELETE FROM article_content WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.execSQL("DELETE FROM read_undo WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.execSQL("DELETE FROM read_grace WHERE article_id IN (SELECT id FROM articles WHERE feed_id=?)",new Object[]{id});db.delete("articles","feed_id=?",new String[]{""+id});db.delete("feed_refresh","feed_id=?",new String[]{""+id});db.delete("feeds","id=?",new String[]{""+id});db.setTransactionSuccessful();
  }finally{db.endTransaction();}}
  private void changeReadingSize(int delta){int next=Math.max(14,Math.min(30,readingSize+delta));if(next==readingSize)return;getPreferences(0).edit().putInt("readingSize",next).apply();show();notice(t("Text size")+": "+next);}
  private static final class Scope {
@@ -163,7 +184,7 @@ public class MainActivity extends Activity {
   Scope(String where,String[] args){this.where=where;this.args=args;}
   Scope and(String clause,String... extra){ArrayList<String> values=new ArrayList<>(Arrays.asList(args));values.addAll(Arrays.asList(extra));return new Scope(where+" AND "+clause,values.toArray(new String[0]));}
  }
- private Scope scope(){String where="(title LIKE ? OR body LIKE ?)";ArrayList<String> args=new ArrayList<>();args.add("%"+search+"%");args.add("%"+search+"%");if(selectedFeed!=0){where+=" AND feed_id=?";args.add(""+selectedFeed);}if(starred)where+=" AND star=1";if(readFilter.equals("unread"))where+=" AND read=0";else if(readFilter.equals("read"))where+=" AND read=1";return new Scope(where,args.toArray(new String[0]));}
+ private Scope scope(){String where="(title LIKE ? OR body LIKE ?)";ArrayList<String> args=new ArrayList<>();args.add("%"+search+"%");args.add("%"+search+"%");if(selectedFeed!=0){where+=" AND feed_id=?";args.add(""+selectedFeed);}if(starred)where+=" AND star=1";if(readFilter.equals("unread")){where+=" AND (read=0 OR id IN (SELECT article_id FROM read_grace WHERE hide_after>? OR article_id=?))";args.add(""+System.currentTimeMillis());args.add(""+articleId);}else if(readFilter.equals("read"))where+=" AND read=1";return new Scope(where,args.toArray(new String[0]));}
  private String scopeName(){if(selectedFeed==0)return t(starred?"Starred Items":"All Items");try(Cursor c=db.rawQuery("SELECT title,folder FROM feeds WHERE id=?",new String[]{""+selectedFeed})){if(c.moveToFirst())return(c.getString(1).isEmpty()?"":c.getString(1)+" / ")+c.getString(0);}return t("Subscriptions");}
  String articleDate(long seconds){
   if(seconds<=0||seconds>253402300799L)return t("Date unavailable");
@@ -188,8 +209,8 @@ public class MainActivity extends Activity {
   if(total==0)body.addView(label(t("No matching entries. Add a feed or refresh your subscriptions."),18));
   if(total>100){body.addView(label(t("Entries:")+" "+(listPage*100+1)+"–"+Math.min((listPage+1)*100,total)+" / "+total,14));Button previous=button("Previous page",()->{listPage--;renderArticles();((ScrollView)body.getParent()).fullScroll(View.FOCUS_UP);});previous.setEnabled(listPage>0);Button next=button("Next page",()->{listPage++;renderArticles();((ScrollView)body.getParent()).fullScroll(View.FOCUS_UP);});next.setEnabled((listPage+1)*100<total);addRow(body,previous,next);}
  }
- private void setRead(long id,boolean value){db.beginTransaction();try{db.execSQL("UPDATE articles SET read=? WHERE id=?",new Object[]{value?1:0,id});db.execSQL("DELETE FROM read_undo WHERE article_id=?",new Object[]{id});if(sync!=null)sync.articleChanged(id);db.setTransactionSuccessful();}finally{db.endTransaction();}}
- void openArticle(long id){boolean placeholder=false;try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){placeholder=c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}articleId=id;sidebarOpen=wide();if(placeholder){show();runJob(()->refreshEntry(id),()->{if(articleId==id&&!isPlaceholder(id)){setRead(id,true);if(sync!=null)sync.opened(id,sync.positionFor(id));}},null);}else{setRead(id,true);show();if(sync!=null)sync.opened(id,sync.positionFor(id));}}
+ private void setRead(long id,boolean value){db.beginTransaction();try{db.execSQL("UPDATE articles SET read=? WHERE id=?",new Object[]{value?1:0,id});db.execSQL("DELETE FROM read_undo WHERE article_id=?",new Object[]{id});db.execSQL("DELETE FROM read_grace WHERE article_id=?",new Object[]{id});if(sync!=null)sync.articleChanged(id);db.setTransactionSuccessful();}finally{db.endTransaction();}}
+ void openArticle(long id){boolean placeholder=false;try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){placeholder=c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}articleId=id;sidebarOpen=wide();if(placeholder){show();runJob(()->refreshEntry(id),()->{if(articleId==id&&!isPlaceholder(id)){openedRead(id);if(sync!=null)sync.opened(id,sync.positionFor(id));}},null);}else{openedRead(id);show();if(sync!=null)sync.opened(id,sync.positionFor(id));}}
  private boolean isPlaceholder(long id){try(Cursor c=db.rawQuery("SELECT body FROM articles WHERE id=?",new String[]{""+id})){return c.moveToFirst()&&c.getString(0).equals(SyncController.PLACEHOLDER);}}
  void refreshEntry(long id)throws Exception{try(Cursor c=db.rawQuery("SELECT f.id,f.url FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE a.id=?",new String[]{""+id})){if(c.moveToFirst())saveEntries(c.getLong(0),parse(fetch(c.getString(1))));}}
 
@@ -199,7 +220,7 @@ public class MainActivity extends Activity {
   new AlertDialog.Builder(this).setTitle(title).setItems(labels,(dialog,n)->{if(n<2){setRead(id,n==0);show();}else if(n==6)shareArticle(id);else confirmRange(id,n==2||n==4,n==2||n==3);}).setNegativeButton(t("Cancel"),null).show();
  }
  private void confirmRange(long anchor,boolean above,boolean read){Scope target=scope().and(above?"(published,id)>=(?,?)":"(published,id)<=(?,?)",""+published(anchor),""+anchor);long total=count(target);if(total==0){notice(t("No matching entries"));return;}String action=above?(read?"Mark this and above read":"Mark this and above unread"):(read?"Mark this and below read":"Mark this and below unread");new AlertDialog.Builder(this).setTitle(t(action)).setMessage(t("Entries affected:")+" "+total+"\n"+scopeName()+"\n"+t("Includes this entry and matching entries on other pages.")).setPositiveButton(t("Confirm"),(d,w)->job(()->markRange(target,read),t("Reading state saved"))).setNegativeButton(t("Cancel"),null).show();}
- private void markRange(Scope target,boolean read){db.beginTransaction();try{db.delete("read_undo",null,null);ArrayList<Object> args=new ArrayList<>();args.add(read?1:0);args.addAll(Arrays.asList(target.args));args.add(read?1:0);db.execSQL("INSERT INTO read_undo(article_id,previous_read,next_read) SELECT id,read,? FROM articles WHERE "+target.where+" AND read<>?",args.toArray());db.execSQL("UPDATE articles SET read=? WHERE id IN (SELECT article_id FROM read_undo)",new Object[]{read?1:0});if(sync!=null)sync.changedIDs("SELECT article_id FROM read_undo");db.setTransactionSuccessful();}finally{db.endTransaction();}}
+ private void markRange(Scope target,boolean read){db.beginTransaction();try{db.delete("read_undo",null,null);ArrayList<Object> args=new ArrayList<>();args.add(read?1:0);args.addAll(Arrays.asList(target.args));args.add(read?1:0);db.execSQL("INSERT INTO read_undo(article_id,previous_read,next_read) SELECT id,read,? FROM articles WHERE "+target.where+" AND read<>?",args.toArray());db.execSQL("DELETE FROM read_grace WHERE article_id IN (SELECT id FROM articles WHERE "+target.where+")",target.args);db.execSQL("UPDATE articles SET read=? WHERE id IN (SELECT article_id FROM read_undo)",new Object[]{read?1:0});if(sync!=null)sync.changedIDs("SELECT article_id FROM read_undo");db.setTransactionSuccessful();}finally{db.endTransaction();}}
  private void undoReadChanges(){job(()->{db.beginTransaction();try{db.execSQL("UPDATE articles SET read=(SELECT previous_read FROM read_undo WHERE article_id=articles.id) WHERE id IN (SELECT article_id FROM read_undo) AND read=(SELECT next_read FROM read_undo WHERE article_id=articles.id)");if(sync!=null)sync.changedIDs("SELECT article_id FROM read_undo");db.delete("read_undo",null,null);db.setTransactionSuccessful();}finally{db.endTransaction();}},t("Reading state restored"));}
  static Intent shareIntent(String title,String url){if(title.length()>1000)title=title.substring(0,1000);String safe=ArticleContent.shareURL(url);if(safe.isEmpty())throw new IllegalArgumentException("This entry has no shareable web link.");return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,safe).putExtra(Intent.EXTRA_SUBJECT,title).putExtra(Intent.EXTRA_TITLE,title);}
  private void shareArticle(long id){try(Cursor c=db.rawQuery("SELECT title,url FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst())try{startActivity(Intent.createChooser(shareIntent(c.getString(0),c.getString(1)),t("Share")));}catch(Exception e){notice(e.getMessage());}}}
@@ -282,7 +303,7 @@ public class MainActivity extends Activity {
   pageGeneration++;imageCache.cancel();imageWorker.getQueue().clear();
   try{sync.clear();}catch(Exception error){notice("Could not finish disconnecting sync. Local records were kept; retry erasing.");return;}
   try{updater.clear();}catch(Exception error){notice("Update cleanup needs retry; verified update access was revoked.");}
-  db.beginTransaction();try{db.delete("article_content",null,null);db.delete("read_undo",null,null);db.delete("articles",null,null);db.delete("feed_refresh",null,null);db.delete("feeds",null,null);db.setTransactionSuccessful();}catch(Exception error){notice("Could not erase the database. Sync is disconnected; retry erasing.");return;}finally{db.endTransaction();}
+  db.beginTransaction();try{db.delete("article_content",null,null);db.delete("read_undo",null,null);db.delete("read_grace",null,null);db.delete("articles",null,null);db.delete("feed_refresh",null,null);db.delete("feeds",null,null);db.setTransactionSuccessful();}catch(Exception error){notice("Could not erase the database. Sync is disconnected; retry erasing.");return;}finally{db.endTransaction();}
   boolean cacheFailure=false;try{imageCache.clear();}catch(Exception error){cacheFailure=true;}
   try{player.clear();}catch(Exception error){cacheFailure=true;}
   articleId=0;selectedFeed=0;listPage=0;search="";starred=false;show();

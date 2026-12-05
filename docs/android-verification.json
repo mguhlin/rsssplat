@@ -1,8 +1,8 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "569fb09040a1e5f8e850212424eca663cdea38462ef27d0ae83da51ba7693648",
-  "version": "0.3.8-preview",
-  "versionCode": 11,
+  "sha256": "fd89be0c5107a58a22b1bb13de899db26b229a37ca74ff3826c35d81615dc53e",
+  "version": "0.3.9-preview",
+  "versionCode": 12,
   "result": "PASS_SCOPED_WITH_REVIEW",
   "checks": [
     {
@@ -107,28 +107,25 @@
     "minimum API 26 runtime",
     "Windows runtime and network-cost detection",
     "real cloud-provider delivery",
-    "Play Store approval"
+    "Play Protect/store approval"
   ],
-  "signer_continuity": "Same certificate as 0.3.7-preview; package unchanged",
+  "signer_continuity": "Same certificate as 0.3.8-preview; package unchanged; installed upgrade passed",
   "runtime_evidence": {
-    "environment": "Android 16 x86_64 isolated emulator; synthetic data",
-    "upgrade_from": "0.3.7-preview",
+    "environment": "Android 16 x86_64 disposable emulator; synthetic data",
+    "upgrade_from": "0.3.8-preview",
     "checks": {
-      "upgrade_reader_sync_media_security": 41,
-      "subscription_source_delete_sync": 29,
-      "layout_preferences": 27,
-      "publisher_dates_rendering": 17,
-      "privacy_recovery": 6,
-      "reading_filters_media": 15,
-      "pull_to_refresh_scope": 21,
-      "refresh_concurrency_validators_deadline_cancellation_scheduler": 22
+      "UpgradeChecks": 41,
+      "UXChecks": 27,
+      "DateChecks": 17,
+      "SubscriptionChecks": 29,
+      "SecurityChecks": 6,
+      "ReadingChecks": 31,
+      "PullRefreshChecks": 21,
+      "RefreshChecks": 22
     },
-    "background_integration": "PASS: persisted hourly unmetered Wi-Fi job survived reboot without opening reader; forced system job saved 13 entries from project Atom feed with reader closed; subsequent HTTPS request returned 304",
-    "limitations": "No physical-device, TalkBack, minimum API 26, native Windows network-profile or real cloud-provider qualification"
-  },
-  "developer_reported_verification": {
-    "version": "0.3.8-preview",
-    "play_protect": "Developer verified that this release cleared Play Protect and installed successfully.",
-    "scope": "Reported installation check; separate from Play Store approval and full device/accessibility qualification."
+    "candidate_total": 194,
+    "prior_release_baseline": 12,
+    "grace_expiry_method": "Configured delay verified as 180000 ms. Tests shorten persisted expiry to exercise the foreground timer. Long-read, Previous/Next, restart, filter, count and single/bulk action behavior pass.",
+    "limitations": "No physical-device, TalkBack, minimum API 26 or real cloud-provider qualification; background reboot integration retained as prior-release evidence, not rerun for this Android-only navigation change."
   }
 }

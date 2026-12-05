@@ -1,3 +1,17 @@
+# RSSSplat Android v0.3.9-preview release evidence
+
+Android versionCode 12 retains the package and preview signer for an in-place upgrade from v0.3.8-preview. Desktop remains v0.3.8-preview. Exact Android bytes and SHA-256 are recorded in `docs/android-release-manifest.json` and `docs/android-verification.json`.
+
+Opening an Android entry still marks it read and updates subscription counts immediately. A device-local SQLite grace deadline keeps it in Unread and Previous/Next navigation for three minutes after leaving it. Returning to the entry renews the window on departure, including after a long read. Deadlines survive reopening; a foreground timer removes expired entries from an open list. Read/All views retain the saved articles. Explicit single/bulk Mark read dismisses immediately, and Mark unread cancels hiding. No permission, network or sync-format changes are introduced.
+
+The final signed APK is installed over v0.3.8 on a disposable Android 16 x86_64 emulator. 194 candidate checks pass across upgrade, layout, dates, subscriptions/removal, privacy recovery, reading/media, pull-refresh and refresh/scheduling suites, plus the separate 12-case prior-release baseline. Reading checks cover Next then Previous after a simulated long read, the configured 180,000 ms grace, immediate persisted read flags, search/star scoping, restart retention, scheduled disappearance, visible entry counts, Read/All access and explicit single/bulk actions. Expiry tests shorten the persisted deadline to exercise the real foreground callback without waiting three minutes. Synthetic data and instrumentation remain outside the release APK.
+
+Final APK signature/alignment/debug/backup/transport checks return `PASS_SCOPED_WITH_REVIEW`. The generic scheduler permission/component findings remain unchanged, with the existing exact permission and protected-service review retained. Upgrade execution confirms signer continuity. Existing desktop artifacts are unchanged. Physical-device, TalkBack, minimum API 26 and real cloud-provider checks are NOT_RUN for this candidate. Play Protect/store approval is unverified for v0.3.9; the prior developer-reported clearance applies to v0.3.8 only.
+
+Four gates: task behavior passes within the installed emulator scope; privacy keeps the added deadline in local app storage with erase/subscription/pruning cleanup; security retains the prior native boundaries and permission review; delivery uses a signed upgrade and checksummed final bytes. Verdict: CONDITIONAL_PREVIEW within these limits.
+
+## Prior release evidence
+
 # RSSSplat desktop and Android v0.3.8-preview release evidence
 
 Desktop AppVersion/product version 0.3.8 and Android versionName 0.3.8-preview/versionCode 11 identify this release. The Android package and signing certificate are unchanged for in-place upgrades. Published hashes are in `docs/release-manifest.json`, `docs/android-release-manifest.json` and `docs/android-verification.json`.
