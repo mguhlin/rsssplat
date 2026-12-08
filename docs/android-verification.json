@@ -1,8 +1,8 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "fd89be0c5107a58a22b1bb13de899db26b229a37ca74ff3826c35d81615dc53e",
-  "version": "0.3.9-preview",
-  "versionCode": 12,
+  "sha256": "a3ce845c8e2e347dc4cabe0ae8c8dead6992f4eddc39fe1f4af48d8a8ba0f3df",
+  "version": "0.3.11-preview",
+  "versionCode": 13,
   "result": "PASS_SCOPED_WITH_REVIEW",
   "checks": [
     {
@@ -45,11 +45,11 @@
       "status": "FAIL",
       "evidence": [
         {
-          "component": "E: service (line=7)",
+          "component": "E: service (line=8)",
           "launcher": false
         },
         {
-          "component": "E: activity (line=8)",
+          "component": "E: activity (line=9)",
           "launcher": true
         }
       ]
@@ -109,10 +109,10 @@
     "real cloud-provider delivery",
     "Play Protect/store approval"
   ],
-  "signer_continuity": "Same certificate as 0.3.8-preview; package unchanged; installed upgrade passed",
+  "signer_continuity": "Same package and preview certificate as v0.3.9-preview; installed in-place upgrade passed.",
   "runtime_evidence": {
     "environment": "Android 16 x86_64 disposable emulator; synthetic data",
-    "upgrade_from": "0.3.8-preview",
+    "upgrade_from": "0.3.9-preview",
     "checks": {
       "UpgradeChecks": 41,
       "UXChecks": 27,
@@ -121,11 +121,11 @@
       "SecurityChecks": 6,
       "ReadingChecks": 31,
       "PullRefreshChecks": 21,
-      "RefreshChecks": 22
+      "RefreshChecks": 22,
+      "ReadingToolsChecks": 35
     },
-    "candidate_total": 194,
+    "candidate_total": 229,
     "prior_release_baseline": 12,
-    "grace_expiry_method": "Configured delay verified as 180000 ms. Tests shorten persisted expiry to exercise the foreground timer. Long-read, Previous/Next, restart, filter, count and single/bulk action behavior pass.",
-    "limitations": "No physical-device, TalkBack, minimum API 26 or real cloud-provider qualification; background reboot integration retained as prior-release evidence, not rerun for this Android-only navigation change."
+    "limitations": "Speech tests cover controls, chunk integrity, offline voice selection and lifecycle state; actual synthesis/audio, physical devices, TalkBack and API 26 runtime remain unqualified. Prior background reboot integration was not rerun for this feature change."
   }
 }

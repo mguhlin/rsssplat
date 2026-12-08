@@ -16,6 +16,7 @@ final class ReaderStore {
   // Local navigation grace only; read flags still sync immediately.
   db.execSQL("CREATE TABLE IF NOT EXISTS read_grace(article_id INTEGER PRIMARY KEY,hide_after INTEGER NOT NULL)");
   boolean hasPublished=false;try(Cursor columns=db.rawQuery("PRAGMA table_info(articles)",null)){while(columns.moveToNext())if(columns.getString(1).equals("published"))hasPublished=true;}if(!hasPublished)db.execSQL("ALTER TABLE articles ADD COLUMN published INTEGER NOT NULL DEFAULT 0");
+  FolderStore.ensure(db);
   FeedRefresh.ensureSchema(db);
   return db;
  }

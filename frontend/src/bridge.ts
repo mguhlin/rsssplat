@@ -17,6 +17,11 @@ import type {
 } from './types';
 
 interface WailsServiceProxy {
+ MoveFeedsToFolder(ids:number[],folderId:number,newName:string):Promise<Folder>;
+ SpeakArticle(id:number,rate:number):Promise<void>;
+ PauseSpeech(paused:boolean):Promise<void>;
+ StopSpeech():Promise<void>;
+ GetSpeechState():Promise<{articleId:number;active:boolean;paused:boolean;error:string}>;
  GetCloudSyncInfo(): Promise<CloudSyncInfo>;
  ChooseCloudSyncFile(create: boolean): Promise<CloudSyncInfo>;
  CloudSyncNow(): Promise<CloudSyncInfo>;
@@ -91,6 +96,11 @@ function svc(): WailsServiceProxy {
 }
 
 export const api: WailsServiceProxy = {
+ MoveFeedsToFolder:(ids,folderId,newName)=>svc().MoveFeedsToFolder(ids,folderId,newName),
+ SpeakArticle:(id,rate)=>svc().SpeakArticle(id,rate),
+ PauseSpeech:(paused)=>svc().PauseSpeech(paused),
+ StopSpeech:()=>svc().StopSpeech(),
+ GetSpeechState:()=>svc().GetSpeechState(),
  GetCloudSyncInfo:()=>svc().GetCloudSyncInfo(),
  ChooseCloudSyncFile:(create)=>svc().ChooseCloudSyncFile(create),
  CloudSyncNow:()=>svc().CloudSyncNow(),

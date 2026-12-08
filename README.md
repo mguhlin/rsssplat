@@ -2,11 +2,13 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.10-preview · Android v0.3.9-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.11-preview · Android v0.3.11-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
 - **Portable USB storage:** All feeds, articles, read/star states, tags, rules, settings, favicons, and cached embedded images are stored inside `./data/` next to the binary (`--data-dir` overrides the path).
+- **Read aloud:** Listen to saved article text with installed local voices, pause/resume, stop and adjustable speed. Windows uses its speech voices; Linux needs eSpeak NG; Android selects an installed offline voice.
+- **Feed folders:** Multi-select subscriptions and create a topic folder during the move; rename folders and collapse groups and remove a folder while keeping its feeds and saved articles.
 - **6 View Modes:** Full Articles Stream, Compact Titles List, 3-Panel Vertical Split *(default)*, Card Grid, Magazine, and Horizontal Split.
 - **Offline Reading with Images & Math:** Embedded article images and favicons are cached locally in `data/media/` with a configurable LRU cap (pinned favicons and starred-article images are preserved). Bundled offline KaTeX math rendering is included with zero external CDN calls.
 - **Rules Engine & Tag Shortcuts:** Automate tagging, starring, marking read, deleting, notifications, and audio chimes. Quick-tag with `Alt+1`–`Alt+5`.
@@ -14,6 +16,26 @@
 - **Stable desktop navigation:** Selecting articles, changing read/star state and using the keyboard preserve your subscription sidebar position.
 - **Optional desktop/Android sync:** Share subscriptions, article headers, read/unread state, stars and reading position through one writable sync file. Sync starts off; local reading never requires a cloud account.
 - **Safety & Recovery:** Untrusted feed HTML is sanitized in Go (`bluemonday` allowlist) before storage; SQLite checkpoints its WAL on clean shutdown before USB ejection; destructive bulk deletes automatically snapshot `reader.db` into `data/backups/`.
+
+## Read aloud and feed folders
+
+Choose **Read aloud** in an open article. **Pause / Resume**, **Stop**, and **Speech speed** control playback. Speech starts only on request and stops when you leave the article or reader. Android also stops when the app leaves the foreground. Saved article text is passed to the installed speech engine on this device; RSSSplat adds no online speech service. Refresh shared-list placeholders to download their text first.
+
+- **Windows:** Uses installed Windows speech voices through Windows PowerShell and System.Speech. Speech integration is cross-built; native Windows audio remains unqualified.
+- **Linux:** Install your distribution's `espeak-ng` package (for example, `sudo apt install espeak-ng` on Debian/Ubuntu). The older `espeak` executable is also supported. No separate engine is bundled in the portable ZIP. Missing engines produce setup guidance without changing saved articles.
+- **Android:** Uses the system text-to-speech engine with an installed offline voice matching the device language. Install a voice through Android's text-to-speech settings if one is unavailable. Pause/resume repeats the current short section; it does not resume at an exact word. Long articles are split into bounded sections. Physical-device voice/audio behavior remains unqualified.
+
+Speed is saved on the current device. Changing desktop speed restarts the article; changing Android speed restarts its current section. Playback is foreground reading, rather than a background audio service. Text over the stated read-aloud size limit produces an error and stays available to read normally.
+
+On **desktop**, choose **Organize feeds** in the subscription sidebar, check the feeds you want, and choose **Move selected…**. In that dialog, leave **Create new folder…** selected, enter a topic name and choose **Move subscriptions**. All selected subscriptions move into the new folder together. The same picker offers existing folders and **(No folder)**. **Select all subscriptions**, **Clear**, and **Done** help manage selection. Ctrl/Cmd-click also selects feeds; Shift selects a range of visible feeds. Cancelling a move preserves the selection and makes no data changes.
+
+On **Android**, use **⋮ → Organize feeds**, check several subscriptions, and choose **Move selected…**. Enter a **New folder name** directly in the move dialog, or use its folder picker to choose an existing destination. **Move subscriptions** creates the new topic folder and moves the selection together. Cancelling the destination dialog returns to your selected subscriptions; **Select all subscriptions / Clear** toggles the whole list.
+
+On both platforms, creation and the batch move are one database transaction: if a selected subscription has disappeared or a destination is invalid, no subscriptions move and no new folder is left behind. Saved articles, read/unread state and stars are preserved.
+
+Single-subscription **⋮ → Move to folder…** uses the same destination dialog, including creating a new folder. Folder menus offer rename, collapse/expand and **Delete Folder (keep feeds)**. Select a folder heading to read its subscriptions together. Android's **⋮ → Folders** also manages groups; its add-feed dialog offers a folder selector. OPML import/export preserves folder groups, including empty folders. Android supports one folder level.
+
+Folder membership travels with subscriptions through optional shared-file sync. Empty folders and Android collapse state stay local; Android collapse state survives screen recreation during the activity session. Subscription deletion remains a separate, confirmed action that removes saved articles.
 
 ## Miguel's Reading Selections
 

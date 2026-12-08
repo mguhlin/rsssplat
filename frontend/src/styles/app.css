@@ -1479,3 +1479,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .pull-refresh-handle { display: block; width: 100%; min-height: 36px; border: 0; border-bottom: 1px solid var(--border-subtle); background: var(--bg-list); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: ns-resize; touch-action: none; user-select: none; }
 .pull-refresh-handle:hover, .pull-refresh-handle:focus-visible { color: var(--splat-purple); background: var(--bg-canvas); }
 .pull-refresh-handle[aria-busy="true"] { cursor: progress; }
+
+.read-aloud-bar { display:flex; align-items:center; gap:10px; padding:6px 14px; flex-wrap:wrap; border-bottom:1px solid var(--border-subtle); background:var(--bg-toolbar); flex-shrink:0; }
+.read-aloud-bar[hidden] { display:none; }
+.read-aloud-bar label { display:flex; align-items:center; gap:6px; }
+
+.subscription-organizer { position:sticky; top:0; z-index:3; background:var(--bg-sidebar); padding:8px 4px; display:grid; gap:6px; }
+.subscription-organizer > div { display:flex; flex-wrap:wrap; gap:5px; }
+.subscription-organizer .btn { font-size:12px; padding:5px 8px; }
+.feed-selection { flex:0 0 20px; width:20px; height:20px; margin:8px 4px 8px 8px; accent-color:var(--accent); cursor:pointer; }
+.subscription-picked { background:var(--bg-selected); border-radius:6px; }
+.move-feed-preview { max-height:150px; overflow:auto; padding-left:22px; }
+#new-folder-field[hidden] { display:none; }

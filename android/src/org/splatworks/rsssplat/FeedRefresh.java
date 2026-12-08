@@ -31,14 +31,15 @@ final class FeedRefresh {
  static boolean running(){return active.get()!=null;}
  static void ensureSchema(SQLiteDatabase db){db.execSQL("CREATE TABLE IF NOT EXISTS feed_refresh(feed_id INTEGER PRIMARY KEY,url TEXT NOT NULL,etag TEXT NOT NULL DEFAULT '',modified TEXT NOT NULL DEFAULT '')");}
  static Result refresh(Context context,long target,Run run,Progress progress)throws Exception{return refresh(context,target,run,progress,HTTP);}
- static Result refresh(Context context,long target,Run run,Progress progress,Fetch fetch)throws Exception {
+ static Result refresh(Context context,long target,Run run,Progress progress,Fetch fetch)throws Exception {return refresh(context,target,null,run,progress,fetch);}
+ static Result refresh(Context context,long target,String folder,Run run,Progress progress,Fetch fetch)throws Exception {
   if(!active.compareAndSet(null,run))throw new IOException("A feed refresh is already running.");
   ExecutorService pool=Executors.newFixedThreadPool(WORKERS);
   ScheduledExecutorService deadlines=Executors.newSingleThreadScheduledExecutor();
   SQLiteDatabase db=null;
   try{
    run.check();db=ReaderStore.open(context);List<Feed> feeds=new ArrayList<>();
-   try(Cursor c=db.rawQuery("SELECT f.id,f.url,COALESCE(r.etag,''),COALESCE(r.modified,'') FROM feeds f LEFT JOIN feed_refresh r ON r.feed_id=f.id AND r.url=f.url"+(target>0?" WHERE f.id=?":"")+" ORDER BY f.id",target>0?new String[]{""+target}:null)){
+   try(Cursor c=db.rawQuery("SELECT f.id,f.url,COALESCE(r.etag,''),COALESCE(r.modified,'') FROM feeds f LEFT JOIN feed_refresh r ON r.feed_id=f.id AND r.url=f.url"+(target>0?" WHERE f.id=?":folder!=null?" WHERE f.folder=? COLLATE NOCASE":"")+" ORDER BY f.id",target>0?new String[]{""+target}:folder!=null?new String[]{folder}:null)){
     while(c.moveToNext()){Feed f=new Feed();f.id=c.getLong(0);f.url=c.getString(1);f.etag=c.getString(2);f.modified=c.getString(3);feeds.add(f);}
    }
    Result result=new Result();progress.update(0,feeds.size());

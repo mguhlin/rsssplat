@@ -1,3 +1,28 @@
+# RSSSplat desktop and Android v0.3.11-preview release evidence
+
+This release adds optional read aloud and feed-folder organization. Android versionCode 13 retains its package and preview certificate for an in-place upgrade from v0.3.9-preview. The source and live download page contain no maintenance timestamps. Exact release bytes and hashes are recorded in the release manifests and SHA256SUMS.txt.
+
+| Feature / platform | Adapter and requirements | Limits / recovery | Evidence |
+| --- | --- | --- | --- |
+| Desktop read aloud | Installed Windows System.Speech voices via fixed PowerShell helper; Linux eSpeak NG/eSpeak via stdin | Offline engine required; missing engine guidance; pause/resume/stop; rate changes restart article; leaving stops playback | Local process lifecycle and failure tests, escaped plain text, bounded input, Chromium UI journey; Windows cross-build only |
+| Android read aloud | Native TextToSpeech; selects an installed embedded voice for device language | No network voice fallback; foreground only; pause resumes current short section; rate saved locally | Installed controls, offline voice selection, Unicode chunk integrity and lifecycle state; actual synthesis/device audio NOT_RUN |
+| Desktop folders | Existing SQLite/OPML model; checkbox/Ctrl/Shift multi-selection and inline new-folder move picker | Batch create/move is atomic; delete folder keeps feeds; membership eligible for optional sync | Chromium multi-select/range/select-all/clear/cancel/batch-create/existing-folder/move/rename/collapse/delete journey; SQLite atomic rollback and reading-state preservation; native Linux rendering |
+| Android folders | Additive local registry; native multi-choice selection and inline new-folder move picker | Empty groups remain local; one level; collapse state retained for activity recreation; folder deletion keeps articles/stars | Installed multi-select/batch-create/existing-folder/rollback/cancel/move/rename/scope/collapse/delete/restart/import checks |
+
+Validation:
+
+- PASS: Go race tests across all packages, vet, production/WebKit-tagged app and speech tests, and TypeScript/Vite production build. Speech tests cover empty/oversized input, invalid rates, literal Unicode/shell-like text through stdin, pause/resume, replacement, stop, successful completion and engine failure. HTML scripts/styles/embedded media are excluded from spoken text.
+- PASS: Existing desktop navigation, all six reading layouts, dates, read grace/filter behavior, media and pull-refresh checks. New UI coverage exercises folder management, speech start/pause/resume/stop/speed, read/star rerenders, mouse/keyboard navigation cancellation, card/magazine modal controls and missing-engine recovery.
+- PASS: Final signed APK installed over the prior signed preview on an Android 16 x86_64 disposable emulator: 229 candidate checks plus the separate 12-case prior-release baseline. The new 35-case suite covers folder behavior and speech controls/selection/lifecycle. Synthetic fixtures and test APKs are excluded from all downloads.
+- PASS: Linux amd64 production window launched under Xvfb with an isolated synthetic folder/article database, rendered the embedded interface and closed cleanly. Windows amd64 and arm64 binaries cross-compiled. Native and emulator screenshots were inspected.
+- PASS_SCOPED_WITH_REVIEW: Final APK signature/alignment/preflight, retaining the generic scheduling-permission/component findings and their exact app-specific review. TTS service discovery adds a package-visibility query, no new permission.
+
+Four gates: task behavior passes within desktop-fixture/native-Linux and installed-emulator scope; privacy retains local storage and passes saved text only to installed speech engines with no new online speech service; security keeps plain-text stdin/native TTS boundaries and existing import/rendering safeguards; recoverable delivery retains signed upgrades and checksummed whitelist packages with empty packaged data. Verdict: CONDITIONAL_PREVIEW.
+
+Remaining limits: actual Windows speech/audio, Linux audible output, Android voice synthesis/audio, physical phones, TalkBack, minimum API 26 execution and real cloud-provider delivery are NOT_RUN. This new APK has no physical-device Play Protect or store-approval claim. Linux needs a separately installed eSpeak engine; Android needs an installed offline voice. Existing provider/codec/runtime limitations remain.
+
+## Prior release evidence
+
 # RSSSplat desktop v0.3.10-preview release evidence
 
 Desktop v0.3.10 adds the three-minute read-entry grace period already shipped in Android v0.3.9. Android bytes, versionCode 12 and signing identity are unchanged. Artifact versions and SHA-256 digests are in `docs/release-manifest.json`; Android retains `docs/android-release-manifest.json` and its existing verification report.

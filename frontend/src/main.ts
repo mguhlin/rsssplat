@@ -7,6 +7,7 @@ import { escapeHtml, faviconMarkup, formatBytes, playRuleChime } from './format'
 import { icons } from './icons';
 import { mountAccessibleModal } from './modal';
 import { mountPullRefresh } from './pull_refresh';
+import { ReadAloud } from './read_aloud';
 import type {
   Article,
   ArticleQuery,
@@ -26,10 +27,14 @@ type PageKind = 'welcome' | 'articles' | 'rules' | 'tags' | 'stats' | 'settings'
 
 class RSSsplatApp {
   private root: HTMLElement;
+  private speech = new ReadAloud(message=>this.toast(message,true));
   private workspace!: WorkspaceSnapshot;
   private page: PageKind = 'welcome';
   private viewMode = 3;
   private sidebarCollapsed = false;
+  private organizingFeeds = false;
+  private selectedFeedIds = new Set<number>();
+  private lastPickedFeedId:number|null = null;
   private articles: Article[] = [];
   private selectedArticleId: number | null = null;
   private retainedArticle: Article | null = null;
@@ -189,6 +194,7 @@ class RSSsplatApp {
 
   private async reloadWorkspace(alsoReloadArticles: boolean): Promise<void> {
     this.workspace = await api.GetWorkspace();
+    this.selectedFeedIds=new Set([...this.selectedFeedIds].filter(id=>this.workspace.feeds.some(f=>f.id===id)));
     setLanguage(this.workspace.settings.locale === 'custom' || this.workspace.languages.some(l => l.code === this.workspace.settings.locale) ? this.workspace.settings.locale : 'en_US', this.workspace.customLocale);
     this.applySettingsStyles(this.workspace.settings);
     if (alsoReloadArticles && this.page === 'articles') {
@@ -215,6 +221,7 @@ class RSSsplatApp {
     targetId: number,
     tagName: string,
   ): Promise<void> {
+    this.speech.leave();
     this.selectionGeneration++;
     await this.leaveReadArticle();
     this.page = 'articles';
@@ -294,6 +301,7 @@ class RSSsplatApp {
   }
 
   private render(): void {
+    if(this.page!=='articles')this.speech.leave();
     if(this.page!=='articles')void this.leaveReadArticle().catch(error=>this.toast(String(error),true));
     const oldSidebar=this.root.querySelector<HTMLElement>('.sidebar');
     const sidebarTop=oldSidebar&&oldSidebar.clientHeight>0?oldSidebar.scrollTop:this.lastSidebarTop;this.lastSidebarTop=sidebarTop;
@@ -301,7 +309,7 @@ class RSSsplatApp {
     const listTop=scope===this.renderedScope?(this.root.querySelector<HTMLElement>('.article-list-pane')?.scrollTop??0):0;
     const active=document.activeElement instanceof HTMLElement&&this.root.contains(document.activeElement)?document.activeElement:null;
     let focusSelector=active?.id?'#'+CSS.escape(active.id):'';
-    if(active&&!focusSelector)for(const name of ['data-nav-feed','data-nav-folder','data-nav-smart','data-article-id','data-read','data-star']){const value=active.getAttribute(name);if(value!==null){focusSelector=`[${name}="${CSS.escape(value)}"]`;break;}}
+    if(active&&!focusSelector)for(const name of ['data-select-feed','data-nav-feed','data-nav-folder','data-nav-smart','data-article-id','data-read','data-star']){const value=active.getAttribute(name);if(value!==null){focusSelector=`[${name}="${CSS.escape(value)}"]`;break;}}
     this.renderedScope=scope;
     const cfg = this.workspace.settings;
     const viewButtons = [
@@ -366,6 +374,7 @@ class RSSsplatApp {
         </div>
       </header>
 
+      ${this.speech.markup()}
       <div id="sync-bar" class="sync-bar ${this.syncing ? '' : 'hidden'}">
         <span id="sync-bar-text">${this.syncProgress ? `Syncing (${this.syncProgress.completed}/${this.syncProgress.total}): ${escapeHtml(this.syncProgress.currentFeed)}` : 'Syncing feeds…'}</span>
         <button type="button" class="btn" id="btn-cancel-sync" style="padding:2px 10px;">${th("Cancel")}</button>
@@ -379,6 +388,7 @@ class RSSsplatApp {
       </div>
     `;
 
+    this.speech.mount(this.root);
     this.wireToolbar();
     this.wireSidebar();
 
@@ -408,7 +418,7 @@ class RSSsplatApp {
         ? faviconMarkup(fd.faviconFile, icons.feedDefault)
         : '';
       return `
-        <div class="subscription-row"><button type="button" class="nav-item ${nested ? 'nested' : ''} ${readCls} ${active}" data-nav-feed="${fd.id}" title="${escapeHtml(fd.lastError ? `${fd.title} — Error: ${fd.lastError}` : fd.title)}">
+        <div class="subscription-row ${this.selectedFeedIds.has(fd.id)&&this.organizingFeeds?'subscription-picked':''}">${this.organizingFeeds?`<input type="checkbox" class="feed-selection" data-select-feed="${fd.id}" aria-label="${escapeHtml(t('Select subscription')+': '+fd.title)}" ${this.selectedFeedIds.has(fd.id)?'checked':''}>`:''}<button type="button" class="nav-item ${nested ? 'nested' : ''} ${readCls} ${active}" data-nav-feed="${fd.id}" title="${escapeHtml(fd.lastError ? `${fd.title} — Error: ${fd.lastError}` : fd.title)}">
           ${iconHtml}
           <span class="nav-label">${escapeHtml(fd.title)}</span>
           ${fd.lastError ? `<span class="feed-err-dot" title="${escapeHtml(fd.lastError)}"></span>` : ''}
@@ -424,12 +434,12 @@ class RSSsplatApp {
         const active = isActiveScope('folder', fl.id) ? 'active' : '';
         return `
           <div class="folder-block">
-            <button type="button" class="nav-item folder-row ${active}" data-nav-folder="${fl.id}">
+            <div class="subscription-row"><button type="button" class="nav-item folder-row ${active}" data-nav-folder="${fl.id}">
               <span class="nav-chevron" data-toggle-folder="${fl.id}">${fl.expanded ? '▾' : '▸'}</span>
               ${icons.folderClosed}
               <span class="nav-label">${escapeHtml(fl.name)}</span>
               ${folderUnread > 0 ? `<span class="nav-count">${folderUnread}</span>` : ''}
-            </button>
+            </button><button type="button" class="subscription-actions" data-folder-actions="${fl.id}" aria-label="${escapeHtml(t("Folder actions")+": "+fl.name)}" title="${th("Folder actions")}">⋮</button></div>
             ${fl.expanded ? children.map((f) => renderFeedRow(f, true)).join('') : ''}
           </div>
         `;
@@ -469,6 +479,11 @@ class RSSsplatApp {
       <div class="nav-divider"></div>
 
       <div class="nav-section">
+        <div class="subscription-organizer">
+          ${this.organizingFeeds?`<span role="status">${this.selectedFeedIds.size} ${th('subscriptions selected')}</span>
+          <div><button type="button" class="btn btn-primary" id="move-selected-feeds" ${this.selectedFeedIds.size?'':'disabled'}>${th('Move selected…')}</button><button type="button" class="btn" id="organize-done">${th('Done')}</button></div>
+          <div><button type="button" class="btn" id="select-all-feeds">${th('Select all subscriptions')}</button><button type="button" class="btn" id="clear-feed-selection">${th('Clear')}</button></div>`:`<button type="button" class="btn" id="organize-feeds">${th('Organize feeds')}</button>`}
+        </div>
         ${folderBlocks}
         ${topFeeds}
       </div>
@@ -477,7 +492,11 @@ class RSSsplatApp {
 
   private renderMainPane(container: HTMLElement): void {
     const readerCb = {
+      onReadAloud: (id:number)=>this.speech.start(id),
+      speechMarkup: ()=>this.speech.markup(),
+      mountSpeech: (root:HTMLElement)=>this.speech.mount(root),
       onSelectArticle: async (id: number) => {
+        this.speech.leave(id);
         const generation=++this.selectionGeneration;
         this.selectedArticleId = id;
         let art = this.articles.find((a) => a.id === id) || (this.retainedArticle?.id === id ? this.retainedArticle : undefined);
@@ -487,7 +506,7 @@ class RSSsplatApp {
         if(generation!==this.selectionGeneration)return;
         this.render();
       },
-      onCloseArticle: async () => {await this.leaveReadArticle();this.selectedArticleId=null;this.render();},
+      onCloseArticle: async () => {this.speech.leave();await this.leaveReadArticle();this.selectedArticleId=null;this.render();},
       onToggleStar: async (id: number, starred: boolean) => {
         await api.SetArticleStarred(id, starred);
         this.scheduleCloud();
@@ -504,6 +523,7 @@ class RSSsplatApp {
         await this.reloadWorkspace(true);
       },
       onDeleteArticle: async (id: number) => {
+        this.speech.leave();
         await api.DeleteArticle(id);
         if (this.retainedArticle?.id === id) this.retainedArticle = null;
         this.articles = this.articles.filter((a) => a.id !== id);
@@ -837,6 +857,7 @@ class RSSsplatApp {
       const value = (e.target as HTMLSelectElement).value;
       this.query.unreadOnly = value === 'unread'; this.query.readOnly = value === 'read';
       await this.leaveReadArticle();
+      this.speech.leave();
       this.selectedArticleId = null; this.retainedArticle = null; this.selectionGeneration++;
       await this.fetchArticles(false);
       this.render();
@@ -863,7 +884,24 @@ class RSSsplatApp {
     });
   }
 
+  private toggleFeedSelection(id:number,range=false):void {
+    const selected=!this.selectedFeedIds.has(id);
+    const order=[...this.root.querySelectorAll<HTMLElement>('[data-nav-feed]')].map(e=>Number(e.dataset.navFeed));
+    const anchor=order.indexOf(this.lastPickedFeedId??-1),current=order.indexOf(id);
+    const ids=range&&anchor>=0&&current>=0?order.slice(Math.min(anchor,current),Math.max(anchor,current)+1):[id];
+    for(const feed of ids){if(selected)this.selectedFeedIds.add(feed);else this.selectedFeedIds.delete(feed);}
+    this.lastPickedFeedId=id;this.organizingFeeds=true;this.render();
+  }
+
   private wireSidebar(): void {
+    this.root.querySelector('#organize-feeds')?.addEventListener('click',()=>{this.organizingFeeds=true;this.render();});
+    this.root.querySelector('#organize-done')?.addEventListener('click',()=>{this.organizingFeeds=false;this.selectedFeedIds.clear();this.lastPickedFeedId=null;this.render();});
+    this.root.querySelector('#select-all-feeds')?.addEventListener('click',()=>{this.selectedFeedIds=new Set(this.workspace.feeds.map(f=>f.id));this.render();});
+    this.root.querySelector('#clear-feed-selection')?.addEventListener('click',()=>{this.selectedFeedIds.clear();this.lastPickedFeedId=null;this.render();});
+    this.root.querySelector('#move-selected-feeds')?.addEventListener('click',()=>this.openMoveFeedsModal([...this.selectedFeedIds]));
+    this.root.querySelectorAll<HTMLInputElement>('[data-select-feed]').forEach(box=>box.addEventListener('click',e=>this.toggleFeedSelection(Number(box.dataset.selectFeed),(e as MouseEvent).shiftKey)));
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-folder-actions]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const folder=this.workspace.folders.find(f=>f.id===Number(btn.dataset.folderActions));const box=btn.getBoundingClientRect();if(folder)this.openFolderContextMenu(box.left,box.bottom,folder);}));
     this.root.querySelectorAll<HTMLButtonElement>('[data-feed-actions]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -927,7 +965,7 @@ class RSSsplatApp {
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-nav-feed]').forEach((btn) => {
       const id = Number(btn.dataset.navFeed);
-      btn.addEventListener('click', () => void this.openArticlesScope('feed', id, ''));
+      btn.addEventListener('click', e => {if(this.organizingFeeds||e.ctrlKey||e.metaKey||e.shiftKey)this.toggleFeedSelection(id,e.shiftKey);else void this.openArticlesScope('feed',id,'');});
       const openMenu = (x: number, y: number) => {
         const fd = this.workspace.feeds.find((f) => f.id === id);
         if (fd) this.openFeedContextMenu(x, y, fd);
@@ -999,7 +1037,7 @@ class RSSsplatApp {
         return;
       }
       const modal = document.querySelector('.modal-backdrop');
-      if (modal) modal.remove();
+      if (modal) {this.speech.leave();modal.remove();}
       return;
     }
 
@@ -1047,6 +1085,7 @@ class RSSsplatApp {
       e.preventDefault();
       const next = this.articles[Math.min(this.articles.length - 1, curIdx + 1)];
       if (next) {
+        this.speech.leave(next.id);
         this.selectedArticleId = next.id;
         void this.maybeAutoMarkRead(next).then(() => this.render());
       }
@@ -1054,6 +1093,7 @@ class RSSsplatApp {
       e.preventDefault();
       const prev = this.articles[Math.max(0, curIdx - 1)];
       if (prev) {
+        this.speech.leave(prev.id);
         this.selectedArticleId = prev.id;
         void this.maybeAutoMarkRead(prev).then(() => this.render());
       }
@@ -1258,10 +1298,34 @@ class RSSsplatApp {
     });
   }
 
+  private openMoveFeedModal(fd: Feed): void {this.openMoveFeedsModal([fd.id]);}
+
+  private openMoveFeedsModal(ids:number[]):void {
+    const feeds=this.workspace.feeds.filter(f=>ids.includes(f.id));if(!feeds.length)return;
+    const backdrop=document.createElement('div');backdrop.className='modal-backdrop';
+    backdrop.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="move-title"><div class="modal-header" id="move-title">${th('Move subscriptions')}</div>
+    <div class="modal-body"><p>${feeds.length} ${th('subscriptions selected')}</p><ul class="move-feed-preview">${feeds.slice(0,5).map(f=>`<li>${escapeHtml(f.title)}</li>`).join('')}${feeds.length>5?`<li>+${feeds.length-5}</li>`:''}</ul>
+    <div class="field-group"><label for="move-folder">${th('Folder')}</label><select id="move-folder" class="form-input-boxed"><option value="new">${th('Create new folder…')}</option><option value="0">${th('(No folder)')}</option>${this.workspace.folders.map(f=>`<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</select></div>
+    <div class="field-group" id="new-folder-field"><label for="move-new-folder">${th('New folder name')}</label><input type="text" id="move-new-folder" class="form-input-boxed" maxlength="80" placeholder="${th('e.g. EdTech, Security, News')}"></div><p role="alert" id="move-error"></p></div>
+    <div class="modal-footer"><button type="button" class="btn" data-cancel>${th('Cancel')}</button><button type="button" class="btn btn-primary" data-save>${th('Move subscriptions')}</button></div></div>`;
+    const close=mountAccessibleModal(backdrop,'#move-new-folder');
+    const choice=backdrop.querySelector<HTMLSelectElement>('#move-folder')!,name=backdrop.querySelector<HTMLInputElement>('#move-new-folder')!;
+    choice.addEventListener('change',()=>{backdrop.querySelector<HTMLElement>('#new-folder-field')!.hidden=choice.value!=='new';if(choice.value==='new')name.focus();});
+    backdrop.querySelector('[data-cancel]')?.addEventListener('click',close);
+    const save=backdrop.querySelector<HTMLButtonElement>('[data-save]')!;
+    save.addEventListener('click',async()=>{
+      if(choice.value==='new'&&!name.value.trim()){name.focus();backdrop.querySelector('#move-error')!.textContent=t('Folder name is required.');return;}
+      save.disabled=true;
+      try{await api.MoveFeedsToFolder(feeds.map(f=>f.id),choice.value==='new'?0:Number(choice.value),choice.value==='new'?name.value:'');this.scheduleCloud();for(const f of feeds)this.selectedFeedIds.delete(f.id);close();await this.reloadWorkspace(true);this.toast(t('Subscriptions moved.'));}
+      catch(error){save.disabled=false;backdrop.querySelector('#move-error')!.textContent=String(error);}
+    });
+  }
+
   private openFeedContextMenu(x: number, y: number, fd: Feed): void {
     this.showContextMenu(x, y, [
       { label: 'Refresh Feed', action: () => void api.SyncFeed(fd.id) },
       { label: 'Mark Feed as Read', action: async () => { await api.MarkReadByScope('feed', fd.id, ''); await this.reloadWorkspace(true); } },
+      { label: 'Move to folder…', action: () => this.openMoveFeedModal(fd) },
       { label: 'Edit Feed…', action: () => this.openEditFeedModal(fd) },
       ...(fd.siteUrl ? [{ label: 'Open Website', action: () => void api.OpenExternalURL(fd.siteUrl) }] : []),
       {
@@ -1293,7 +1357,9 @@ class RSSsplatApp {
         danger: true,
         action: async () => {
           await api.DeleteFolder(fl.id, false);
-          await this.reloadWorkspace(false);
+          this.scheduleCloud();
+          if(this.query.scope==='folder'&&this.query.targetId===fl.id){await this.openArticlesScope('all',0,'');}
+          await this.reloadWorkspace(true);
         },
       },
     ]);

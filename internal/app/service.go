@@ -22,11 +22,12 @@ import (
 	"rsssplat/internal/core/rules"
 	"rsssplat/internal/core/sanitize"
 	"rsssplat/internal/platform/network"
+	"rsssplat/internal/platform/speech"
 	"rsssplat/internal/storage/mediacache"
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.10"
+const AppVersion = "0.3.11"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -71,6 +72,7 @@ type DialogResult struct {
 
 // Service is the Wails-bound desktop backend facade.
 type Service struct {
+	speech        speech.Player
 	ctx           context.Context
 	store         *sqlite.Store
 	media         *mediacache.Cache
@@ -143,6 +145,7 @@ func (s *Service) checkpointNow(reason string) {
 
 // Shutdown cancels active work, stops background scanning, and checkpoints SQLite for safe USB unplug.
 func (s *Service) Shutdown(_ context.Context) {
+	s.speech.Stop()
 	s.cloudEpoch.Add(1)
 	s.bgOnce.Do(func() { close(s.bgStop) })
 	s.CancelSync()

@@ -16,6 +16,9 @@ import {
 } from '../format';
 
 export interface ReaderCallbacks {
+  onReadAloud: (id:number) => void;
+  speechMarkup: () => string;
+  mountSpeech: (root:HTMLElement) => void;
   onCloseArticle?: () => void | Promise<void>;
   onSelectArticle: (id: number) => void | Promise<void>;
   onToggleStar: (id: number, starred: boolean) => void;
@@ -187,6 +190,7 @@ function renderSingleArticleMarkup(
       </div>
       <div class="reader-meta-right">
         <div class="reader-actions">
+          <button type="button" class="btn" data-speak="${article.id}">${th("Read aloud")}</button>
           ${
             article.url
               ? `<button type="button" class="icon-btn" data-copy-url="${escapeHtml(article.url)}" title="${th("Copy article link URL")}" aria-label="${th("Copy article link URL")}">${icons.copyLink}</button>
@@ -250,6 +254,7 @@ function mediaWatchURL(raw: string): string {
 }
 
 function wireArticleActions(root: HTMLElement, settings: Settings, cb: ReaderCallbacks): void {
+  root.querySelectorAll<HTMLButtonElement>('[data-speak]').forEach(btn=>btn.addEventListener('click',()=>cb.onReadAloud(Number(btn.dataset.speak))));
   // Add controls for ordinary podcast links, and a visible escape route for codecs/providers
   // that the host webview cannot play. All elements use safe DOM APIs, never remote script.
   root.querySelectorAll<HTMLElement>('.article-content').forEach(body => {
@@ -763,11 +768,13 @@ async function openArticleModal(articles: Article[], id: number, settings: Setti
         <span>${escapeHtml(articles[idx].feedTitle)}</span>
         <button type="button" class="btn" data-close-modal="1">${th("Close")}</button>
       </div>
+      ${cb.speechMarkup()}
       <div class="modal-body">
         ${renderSingleArticleMarkup(articles[idx], idx + 1, settings)}
       </div>
     </div>
   `;
+  cb.mountSpeech(backdrop);
   const close = mountAccessibleModal(backdrop, '[data-close-modal]', () => {void cb.onCloseArticle?.();});
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) close();
