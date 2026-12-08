@@ -39,7 +39,7 @@ Folder membership travels with subscriptions through optional shared-file sync. 
 
 ## Miguel's Reading Selections
 
-[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 46 feed subscriptions selected by Miguel. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Get Miguel’s Reads** on Android (or import the OPML manually). The Android preview skips the collection's one HTTP address.
+[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 57 feed subscriptions selected by Miguel, organized into five topic folders. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Get Miguel’s Reads** on Android (or import the OPML manually). The Android preview skips the collection's one HTTP address.
 
 ## Portable USB Folder Layout
 
