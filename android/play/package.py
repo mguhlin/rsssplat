@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Package a locally verified, unsubmitted Play candidate and review material. No keys."""
-import hashlib,json,zipfile
+import base64,hashlib,json,textwrap,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent;PROJECT=ROOT.parent.parent;OUTPUT=PROJECT/'dist/play'
 
@@ -14,9 +14,13 @@ def main():
  for item in build['artifacts']:
   if sha(OUTPUT/item['artifact'])!=item['sha256']:raise SystemExit('Artifact bytes changed after verification: '+item['artifact'])
  if sha(OUTPUT/'upload-certificate.der')!=build['upload_certificate_sha256']:raise SystemExit('Public upload certificate does not match')
+ certificate=(OUTPUT/'upload-certificate.der').read_bytes()
+ pem='-----BEGIN CERTIFICATE-----\n'+'\n'.join(textwrap.wrap(base64.b64encode(certificate).decode('ascii'),64))+'\n-----END CERTIFICATE-----\n'
+ (OUTPUT/'upload-certificate.pem').write_text(pem)
  sources={
   'RSSsplat-Plus-play-candidate.aab':OUTPUT/'RSSsplat-Plus-play-candidate.aab',
   'upload-certificate.der':OUTPUT/'upload-certificate.der',
+  'upload-certificate.pem':OUTPUT/'upload-certificate.pem',
   'build-report.json':OUTPUT/'build-report.json',
   'verification.json':OUTPUT/'verification.json',
   'runtime-verification.json':OUTPUT/'runtime-verification.json',

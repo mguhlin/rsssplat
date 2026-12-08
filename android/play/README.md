@@ -22,10 +22,10 @@ The build produces these local files in `dist/play/`:
 | `RSSsplat-Plus-play-candidate.aab` | Upload-key-signed candidate for Play Console, after owner/account preparation |
 | `RSSsplat-Plus-local-test.apks` | Bundle-generated split APK set for local emulator/device qualification |
 | `RSSsplat-Plus-local-test.apk` | Universal local-test APK extracted from the same AAB |
-| `upload-certificate.der` | Public certificate for registering the upload key |
+| `upload-certificate.der` | Public certificate exported by the build; packaging also provides `upload-certificate.pem` for Play Console |
 | `build-report.json`, `verification.json`, `SHA256SUMS.txt` | Exact identity, signatures, checks and digests |
 
-The local-test APKs use the upload key for local testing. They are not Google Play-signed production downloads. Real Play delivery uses the app-signing key enrolled with Google; a purchase, Play-signature or Play Protect result is not established by these local builds. Do not publish the local-test APK as a free download of the paid app.
+The local-test APKs use the upload key for local testing. They are not Google Play-signed production downloads. Real Play delivery uses the app-signing key enrolled with Google; a purchase, Play-signature or Play Protect result is not established by these local builds. Do not publish the local-test APK as a free download of the paid app. Before installing the Play-signed edition on a device that has a locally signed Plus test build, export/sync any real reading data and remove that local test build if its signer differs. The free RSSSplat app can remain installed.
 
 After the public privacy page is deployed and `readiness.py --check-live-policy` verifies it, run `python3 android/play/package.py` to create `dist/play/RSSsplat-Plus-submission-kit.zip`. The kit includes the AAB, public upload certificate, draft listing/declarations, store graphics, native screenshots and evidence. It excludes private keys and local-test APKs. Its status remains PREPARED_NOT_SUBMITTED until owner and store actions are complete.
 
