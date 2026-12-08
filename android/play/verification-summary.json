@@ -1,0 +1,64 @@
+{
+  "status": "PREPARED_NOT_SUBMITTED",
+  "app_name": "RSSsplat Plus",
+  "application_id": "org.splatworks.rsssplat.plus",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "artifact_checks": 20,
+  "technical_result": "PASS_TECHNICAL_CANDIDATE",
+  "runtime_result": "PASS_INSTALLED_LOCAL_SPLITS",
+  "runtime_suites": {
+    "PlusChecks": 19,
+    "ReaderChecks": 12,
+    "UXChecks": 27,
+    "DateChecks": 17,
+    "SubscriptionChecks": 29,
+    "SecurityChecks": 6,
+    "ReadingChecks": 31,
+    "PullRefreshChecks": 21,
+    "RefreshChecks": 22,
+    "ReadingToolsChecks": 35
+  },
+  "runtime_total": 219,
+  "artifacts": [
+    {
+      "artifact": "RSSsplat-Plus-play-candidate.aab",
+      "sha256": "18f21d82030fed7e574b195dd25e0292a90c2dc2b8bec46fbc49869ef7f293e0",
+      "bytes": 149118
+    },
+    {
+      "artifact": "RSSsplat-Plus-local-test.apks",
+      "sha256": "ee9c60a1159a4e29bed9c1104c60c1d1411330247added795e087719398619f0",
+      "bytes": 724841
+    },
+    {
+      "artifact": "RSSsplat-Plus-local-test.apk",
+      "sha256": "c16ae54a08a52b4234709e4ef35fb3935b299cab69439f15706a05c9673914d5",
+      "bytes": 156701
+    }
+  ],
+  "source_input_sha256": "998dd9dd3d03980a10ea0844187fd3f9849e0dce6a816dfe306c61cfc0877de1",
+  "upload_certificate_sha256": "839fece53afa58b70a7dd517beccbc53171061265cbfcba3be0608786755eaa2",
+  "direct_channel_regression": {
+    "prior_apk": "v0.3.11-preview",
+    "baseline_checks": 12,
+    "candidate_checks": 229,
+    "result": "PASS"
+  },
+  "price": {
+    "currency": "USD",
+    "proposed_base_price": "2.62",
+    "target_proceeds_before_tax_refund": "2.22",
+    "assumed_fee_percent": "15",
+    "fee_rate_confirmed": false
+  },
+  "not_verified": [
+    "publisher/payments account",
+    "Play App Signing enrollment and delivery",
+    "purchase/production submission",
+    "physical phone speech/audio",
+    "TalkBack",
+    "minimum API 26 runtime",
+    "real cloud-provider delivery"
+  ]
+}

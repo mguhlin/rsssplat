@@ -16,11 +16,11 @@ expected={'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE
 declared=set(re.findall(r"uses-permission: name='([^']+)'",permissions))
 components=re.split(r'(?=\n\s*E: (?:activity|service|receiver|provider)\b)',tree)[1:]
 service=[b for b in components if 'E: service' in b.splitlines()[1]]
-service_ok=len(service)==1 and '=".FeedRefreshJob"' in service[0] and '="android.permission.BIND_JOB_SERVICE"' in service[0] and 'exported(0x01010010)=true' in service[0]
+service_ok=len(service)==1 and any(name in service[0] for name in ['=".FeedRefreshJob"','="org.splatworks.rsssplat.FeedRefreshJob"']) and '="android.permission.BIND_JOB_SERVICE"' in service[0] and 'exported(0x01010010)=true' in service[0]
 exports=[]
 for block in components:
  if re.search(r'exported[^\n]*=(?:true|0xffffffff)',block):
-  exports.append('launcher' if 'android.intent.category.LAUNCHER' in block else 'scheduler' if '=".FeedRefreshJob"' in block and '="android.permission.BIND_JOB_SERVICE"' in block else 'unexpected')
+  exports.append('launcher' if 'android.intent.category.LAUNCHER' in block else 'scheduler' if any(name in block for name in ['=".FeedRefreshJob"','="org.splatworks.rsssplat.FeedRefreshJob"']) and '="android.permission.BIND_JOB_SERVICE"' in block else 'unexpected')
 reviews=[
  {'check':'minimal-permissions','status':'PASS' if declared==expected else 'FAIL','evidence':'Exact INTERNET, ACCESS_NETWORK_STATE (network-constrained jobs), RECEIVE_BOOT_COMPLETED (persisted schedule); normal permissions, no runtime prompt or APK installer.'},
  {'check':'exposed-components','status':'PASS' if service_ok and sorted(exports)==['launcher','scheduler'] else 'FAIL','evidence':'Only launcher and FeedRefreshJob exported; service requires signature-level android.permission.BIND_JOB_SERVICE, so other apps cannot bind/start it.'}

@@ -1,0 +1,17 @@
+{
+  "application_id": "org.splatworks.rsssplat.plus",
+  "app_name": "RSSsplat Plus",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "privacy_policy": "https://mguhlin.github.io/rsssplat/plus/privacy-policy.html",
+  "distribution": "google-play",
+  "purchase_model": "paid-upfront",
+  "currency": "USD",
+  "target_proceeds": "2.22",
+  "assumed_service_fee_percent": "15",
+  "proposed_base_price": "2.62",
+  "fee_rate_confirmed_in_play_console": false,
+  "price_configured_in_play_console": false,
+  "publisher_display_name": null,
+  "support_email": null
+}

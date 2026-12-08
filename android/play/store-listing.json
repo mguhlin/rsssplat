@@ -1,0 +1,14 @@
+{
+  "status": "DRAFT_NOT_SUBMITTED",
+  "app_name": "RSSsplat Plus",
+  "application_id": "org.splatworks.rsssplat.plus",
+  "purchase_model": "paid-upfront",
+  "proposed_category": "NEWS_AND_MAGAZINES",
+  "short_description": "Read feeds offline, organize subscriptions and listen with an offline voice.",
+  "full_description": "RSSsplat Plus is the one-time paid Google Play edition of the RSSSplat Android feed reader.\n\nSubscribe to RSS, Atom, RDF and JSON feeds. Read saved article text offline, search your reading list and keep track of read and starred entries. Select several subscriptions and create a topic folder directly while moving them.\n\nRead aloud uses an installed offline text-to-speech voice for your device language, with pause/resume, stop and speed controls. Voice installation is managed through Android.\n\nImport or export OPML subscriptions and folders. Optionally connect a writable document-provider sync file to share supported subscription and reading-state metadata with another RSSSplat installation. App databases and cached media stay local; your provider controls cloud delivery.\n\nBackground refresh is optional and starts off. When enabled, its initial schedule is hourly on unmetered Wi-Fi; Android battery and network rules can delay refresh.\n\nNo RSSsplat account, advertising or analytics SDK. Google Play handles the upfront purchase and app updates. Plus has separate private storage from the free direct-download edition. OPML transfers subscriptions and folders, rather than saved articles or read/star state.\n\nNetwork access is needed to download new content. Saved text and finished cached media can be used offline. Media codec and offline voice availability depend on the device. Android 8 or newer is required.\n\nThis app is a reader for content from publishers you choose; access to publisher subscriptions or paywalled articles is not included.",
+  "privacy_policy_url": "https://mguhlin.github.io/rsssplat/plus/privacy-policy.html",
+  "website_url": "https://mguhlin.github.io/rsssplat/plus/",
+  "support_email": null,
+  "publisher_display_name": null,
+  "notes_for_review": "One-time paid download; no in-app products or subscription. Reader needs no account. Add a public HTTPS feed or import OPML. Read aloud needs an installed offline voice. Optional cloud-file sync starts off. No APK installer, GitHub updater or in-app donation link is present in this build. Complete publisher details and review all declarations before submission."
+}

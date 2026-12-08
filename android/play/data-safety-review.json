@@ -1,0 +1,26 @@
+{
+  "status": "DRAFT_REQUIRES_OWNER_REVIEW",
+  "application_id": "org.splatworks.rsssplat.plus",
+  "not_a_submitted_play_console_form": true,
+  "source_facts": {
+    "app_accounts": false,
+    "advertising_sdk": false,
+    "analytics_sdk": false,
+    "in_app_billing_sdk": false,
+    "broad_storage_permission": false,
+    "apk_install_permission": false,
+    "local_data": ["feed URLs and titles", "folder names", "article text and metadata", "read and star flags", "reading position", "selected language and appearance preferences", "cached images and requested media"],
+    "network_recipients": ["subscribed feed publishers", "permitted article image hosts", "requested media hosts", "GitHub Pages for the optional featured OPML collection", "user-selected document providers for optional shared-file sync", "Google Play when the user opens the store listing"],
+    "optional_sync_fields": ["subscription URLs and folder names", "article headers", "read/unread flags", "stars", "reading position"],
+    "sync_excludes": ["full article bodies", "private app database", "cached images", "cached media"],
+    "speech": "Saved text is passed to the installed Android TTS engine with an installed embedded voice; no new online speech service is used.",
+    "payments": "Upfront purchase and merchant/payment processing occur through Google Play. The app does not request payment-card details.",
+    "deletion": "Erase disconnects sync and removes subscriptions, articles, state and private media/image caches. Language packs can be removed separately. Exports/provider copies and merchant records remain outside app erase."
+  },
+  "requires_review": [
+    "Map these concrete flows to Google's current collection/sharing definitions and applicable user-directed/service-provider exceptions.",
+    "Assess request metadata received by publisher/image/media hosts and any user-selected providers; do not infer a completed No data collected declaration merely from the absence of analytics.",
+    "Confirm publisher identity, public support contact, merchant practices and the published privacy policy.",
+    "Complete content rating, audience and any news-app requirements truthfully."
+  ]
+}

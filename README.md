@@ -117,6 +117,10 @@ Build with `python3 android/build.py`; official Android SDK platform/build-tools
 
 Run `python3 android/verify.py --preflight ../vcc/scripts/check_android_release.py --build-tools /path/to/build-tools` against the final signed bytes before publishing a download. It preserves the generic preflight findings and separately verifies the exact scheduler permissions and protected service. The release evidence distinguishes static checks, installed emulator checks, native-device gaps and upstream source-rule findings. This is an evaluation download, not Play Store qualification or a security certification.
 
+## RSSsplat Plus for Google Play
+
+A separate, one-time paid Android edition is being prepared as **RSSsplat Plus** (`org.splatworks.rsssplat.plus`). Its build pipeline produces a signed AAB, local split/universal test APKs, final-byte checks and a submission-readiness report. The app uses private writable storage and Play-managed updates. It is not yet available in Google Play. See the [Plus preparation guide](android/play/README.md) and [privacy policy](https://mguhlin.github.io/rsssplat/plus/privacy-policy.html). The existing direct-download edition remains available.
+
 ## Faster refresh and automatic schedules
 
 Desktop and Android v0.3.8 refresh four feeds concurrently by default, retain saved articles when a feed fails, and report completed/total feed counts. Conditional HTTP requests skip unchanged feeds when the publisher supports ETag or Last-Modified. Android limits each feed's network work to 20 seconds across redirects and downloads; desktop retains its configurable per-feed request timeout. Desktop also coalesces shared image downloads and reuses cached image URLs during the app session, fetching again if the file was pruned or cleared.

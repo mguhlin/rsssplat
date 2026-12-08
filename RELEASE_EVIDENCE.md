@@ -1,3 +1,20 @@
+# RSSsplat Plus Google Play preparation
+
+The separate paid Android edition uses application ID `org.splatworks.rsssplat.plus`, display name **RSSsplat Plus**, and initial store version `1.0.0` / versionCode `1`. A one-time Play purchase is configured as the release model. The proposed US price is $2.62 to target at least $2.22 before tax/refund adjustments under an assumed combined 15% fee; merchant enrollment, actual fees and the Play Console price remain owner actions. No price or in-app purchase logic is embedded in the reader.
+
+The build produces an upload-key-signed AAB plus split/universal local-test APKs from that exact bundle. Build tools and their hashes are pinned. The local upload key is private outside the repository; no private key has been submitted to Google. The final Play app-signing identity, account and payments verification, purchase flow and production review are not established by local tests. No Plus APK or app bundle is published as a free public download.
+
+| Gate | Evidence and result |
+| --- | --- |
+| Task/design | PASS within emulator scope: 219 native checks against bundle-generated split APKs, including 19 paid identity/storage/Play routing checks and existing reader/folder/refresh/privacy suites. Three native listing screenshots use authored sample content. Physical phones, actual speech/audio and TalkBack remain NOT_RUN. |
+| Privacy | Android already uses private writable database/files/cache directories. Plus has its own application ID and storage; preference filenames are explicit to remain stable when application ID and Java namespace differ. Sync remains optional/off initially. A Plus privacy policy and a draft Data safety inventory are supplied; owner review remains required. |
+| Security | PASS local artifact checks: final AAB/JAR signature, matching public upload certificate, exact app/SDK identity, final APK signature and DEX correspondence, expected scheduler permissions, no installer/billing/storage permission, no test code/keys/databases, and no direct APK updater or donation URL in Play code. Generic scheduler preflight findings remain visible with exact reviews. |
+| Recoverable delivery | PASS local build/install: checksum-pinned tools, signed AAB, actual split installation, local artifact hashes and private-key custody instructions. The free direct-download channel retains its application ID, signer, update adapter and 229 upgrade/regression checks plus its 12-case prior-release baseline. The currently published free APK remains the existing release. |
+
+Exact candidate digests and runtime counts are recorded in `android/play/verification-summary.json`. The technical candidate is **PREPARED_NOT_SUBMITTED**, rather than Store-approved. Verified account/publisher/support details, payments/tax/payout setup, fee confirmation, app-signing enrollment, Play test-track purchase/delivery/update testing, applicable closed testing and final Google review remain required. Windows Store preparation is outside this change.
+
+## Previously published release evidence
+
 # RSSSplat desktop and Android v0.3.11-preview release evidence
 
 This release adds optional read aloud and feed-folder organization. Android versionCode 13 retains its package and preview certificate for an in-place upgrade from v0.3.9-preview. The source and live download page contain no maintenance timestamps. Exact release bytes and hashes are recorded in the release manifests and SHA256SUMS.txt.

@@ -21,7 +21,7 @@ import java.util.concurrent.*;
 
 /** Native Android reader. No WebView, JavaScript bridge, account or analytics SDK. */
 public class MainActivity extends Activity {
- private static final String privacyPolicyURL="https://mguhlin.github.io/rsssplat/privacy-policy.html";
+ private static final String privacyPolicyURL=Distribution.PRIVACY_POLICY;
  private SQLiteDatabase db;
  private LinearLayout root,body;
  private TextView status;
@@ -60,6 +60,9 @@ public class MainActivity extends Activity {
  private final HashMap<String,Integer> listOffsets=new HashMap<>();
  private final HashMap<Long,Integer> articleOffsets=new HashMap<>();
 
+ // Keep preference names stable when application ID and Java namespace differ.
+ @Override public SharedPreferences getPreferences(int mode){return getSharedPreferences("MainActivity",mode);}
+
  @Override public void onCreate(Bundle state){
   applyAppearance();setTheme(dark?android.R.style.Theme_Material_NoActionBar:android.R.style.Theme_Material_Light_NoActionBar);
   super.onCreate(state);
@@ -97,7 +100,7 @@ public class MainActivity extends Activity {
  TextView label(String value,int size){TextView v=new TextView(this);v.setText(value);v.setTextColor(ink);v.setTextSize(size);v.setPadding(dp(8),dp(8),dp(8),dp(8));return v;}
  Button button(String text,Runnable action){Button b=new Button(this);b.setText(t(text));b.setAllCaps(false);b.setMinHeight(dp(48));b.setTextColor(purple);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(paper);bg.setCornerRadius(dp(8));bg.setStroke(dp(1),lineColor);b.setBackground(bg);b.setElevation(0);b.setOnFocusChangeListener((v,focused)->{bg.setStroke(dp(focused?2:1),focused?purple:lineColor);bg.setColor(focused?stripe:paper);});b.setOnClickListener(v->{try{action.run();}catch(RuntimeException e){notice("This action could not be completed. Your saved data is still available.");}});return b;}
  private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);return r;}
- private void addRow(LinearLayout parent,Button...buttons){LinearLayout r=row();for(Button b:buttons){LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(0,-2,1);layout.setMargins(dp(3),dp(3),dp(3),dp(3));r.addView(b,layout);}parent.addView(r);}
+ void addRow(LinearLayout parent,Button...buttons){LinearLayout r=row();for(Button b:buttons){LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(0,-2,1);layout.setMargins(dp(3),dp(3),dp(3),dp(3));r.addView(b,layout);}parent.addView(r);}
  private void installView() {
   SwipeFrame frame = new SwipeFrame(this, direction -> { if (articleId != 0) navigateArticle(direction); else navigateSubscription(direction); });
   frame.setLayoutDirection(root.getLayoutDirection()); frame.addView(root); setContentView(frame);
@@ -126,7 +129,7 @@ public class MainActivity extends Activity {
   LinearLayout band=row();for(int color:new int[]{0xff7c3aed,0xffa855f7,0xfff97316,0xffef4444,0xff22c55e,0xfffacc15}){View segment=new View(this);segment.setBackgroundColor(color);band.addView(segment,new LinearLayout.LayoutParams(0,dp(2),1));}root.addView(band);
   LinearLayout toolbar=row();toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setTag("reader:toolbar");
   addIcon(toolbar,articleId==0?"menu":"back",articleId==0?"Subscriptions":"Back to list",()->{if(articleId==0){sidebarOpen=!sidebarOpen;show();}else navigateBack();});
-  TextView title=label(articleId==0?"RSSSplat":articleSubscriptionName(articleId),16);title.setPadding(dp(8),0,dp(8),0);title.setTooltipText(articleId==0?"RSSSplat":articleSubscriptionName(articleId));title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTypeface(null,1);toolbar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+  TextView title=label(articleId==0?Distribution.APP_NAME:articleSubscriptionName(articleId),16);title.setPadding(dp(8),0,dp(8),0);title.setTooltipText(articleId==0?Distribution.APP_NAME:articleSubscriptionName(articleId));title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setTypeface(null,1);toolbar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
   if(articleId==0){addIcon(toolbar,"refresh","Refresh feeds",()->refresh());addIcon(toolbar,"search","Search articles",()->{searchOpen=!searchOpen;if(!searchOpen)search="";show();});}else addIcon(toolbar,"share","Share",()->shareArticle(articleId));
   ImageButton more=icon("more","More options",()->{});more.setOnClickListener(v->overflow(more));toolbar.addView(more,new LinearLayout.LayoutParams(dp(48),dp(48)));root.addView(toolbar,new LinearLayout.LayoutParams(-1,dp(48)));
   status=label(busy?t("Working…"):"",12);status.setVisibility(busy?View.VISIBLE:View.GONE);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);root.addView(status);
@@ -307,7 +310,7 @@ public class MainActivity extends Activity {
   view.addView(button("Alternating article rows",()->new AlertDialog.Builder(this).setTitle(t("Alternating article rows")).setItems(new String[]{t("Pale purple"),t("Pale yellow"),t("None")},(d,n)->{getPreferences(0).edit().putString("rowHighlight",new String[]{"purple","yellow","none"}[n]).apply();show();}).show()));
   addRow(view,button("Import OPML",()->pick(IMPORT,"text/*")),button("Export OPML",()->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("text/x-opml");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,"rsssplat-subscriptions.opml");startActivityForResult(i,EXPORT);}));
   view.addView(button("Get Miguel’s Reads",()->getMiguelReads()));
-  view.addView(button("Check for updates",()->updater.check()));
+  view.addView(button(Distribution.PLAY_STORE?"Open in Google Play":"Check for updates",()->updater.check()));
   view.addView(button("Open media file",()->pick(MEDIA,"audio/*")));
   view.addView(button("Clear media cache",()->{try{player.clear();notice(t("Media cache cleared"));}catch(Exception e){notice("Could not clear all cached media.");}}));
   view.addView(button("Clear image cache",()->{try{imageCache.clear();notice(t("Image cache cleared"));}catch(Exception e){notice("Could not clear all cached images.");}}));
@@ -318,8 +321,9 @@ public class MainActivity extends Activity {
   view.addView(button("Interface language",()->new AlertDialog.Builder(this).setTitle(t("Interface language")).setItems(names.toArray(new String[0]),(d,n)->{locale=codes.get(n);getPreferences(0).edit().putString("locale",locale).apply();loadLanguage();show();}).show()));
   view.addView(button("Load Locale File",()->pick(LANGUAGE,"application/json")));
   view.addView(button("Remove language pack",()->{if(codes.size()==1)return;new AlertDialog.Builder(this).setTitle(t("Remove language pack")).setItems(names.subList(1,names.size()).toArray(new String[0]),(d,n)->{if(!new File(packs,codes.get(n+1)+".json").delete()){notice("Could not remove pack");return;}if(locale.equals(codes.get(n+1))){locale="en_US";getPreferences(0).edit().putString("locale",locale).apply();loadLanguage();show();}notice("Pack removed");}).show();}));
-  addRow(view,button("About the Developer",()->external("https://splatworks.org/wiki/about-developer")),button("Buy Me a Coffee",()->external("https://buymeacoffee.com/drawsplat")));
-  view.addView(button("Privacy",()->new AlertDialog.Builder(this).setTitle(t("Privacy")).setMessage("RSSSplat stores subscriptions, article text, read/star state, images and media privately on this device. Feed, image and media hosts receive requests when content is loaded. Optional automatic refresh contacts feed hosts on your chosen schedule, including with the app closed; Wi-Fi only is the default network choice. Saved content works offline. Check for updates reads GitHub release metadata and can open its public download page; it never downloads or installs APKs; Get Miguel’s Reads downloads the featured OPML. Sharing sends the selected link to the app you choose. Optional shared-file sync is off by default. When connected, subscriptions, article headers, reading state and positions go to your chosen document provider; article bodies and media stay local. No analytics, ads or RSSSplat account. Android backup and transfer are excluded by app rules; device behavior can vary. Erasing local data disconnects sync but cannot erase exported, shared or provider copies or guarantee forensic erasure. Android uses native Java; desktop uses Go/Wails. Desktop rules and math rendering remain desktop features.").setPositiveButton(t("Close"),null).setNeutralButton("Online policy",(d,w)->external(privacyPolicyURL)).show()));
+  updater.addDeveloperLinks(view);
+  view.addView(button("Open source licenses",()->{try(InputStream input=getAssets().open("LICENSE.txt")){TextView license=label(new String(read(input,512*1024),StandardCharsets.UTF_8),14);license.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(license);new AlertDialog.Builder(this).setTitle(t("Open source licenses")).setView(scroll).setPositiveButton(t("Close"),null).show();}catch(Exception error){notice(t("The license text could not be opened."));}}));
+  view.addView(button("Privacy",()->new AlertDialog.Builder(this).setTitle(t("Privacy")).setMessage(Distribution.APP_NAME+" stores subscriptions, article text, read/star state, images and media privately on this device. Feed, image and media hosts receive requests when content is loaded. Optional automatic refresh contacts feed hosts on your chosen schedule, including with the app closed; Wi-Fi only is the default network choice. Saved content works offline. "+updater.privacyNote()+"Get Miguel’s Reads downloads the featured OPML. Sharing sends the selected link to the app you choose. Optional shared-file sync is off by default. When connected, subscriptions, article headers, reading state and positions go to your chosen document provider; article bodies and media stay local. No analytics, ads or RSSSplat account. Android backup and transfer are excluded by app rules; device behavior can vary. Erasing local data disconnects sync but cannot erase exported, shared or provider copies or guarantee forensic erasure. Android uses native Java; desktop uses Go/Wails. Desktop rules and math rendering remain desktop features.").setPositiveButton(t("Close"),null).setNeutralButton("Online policy",(d,w)->external(privacyPolicyURL)).show()));
   view.addView(button("Erase All Local Data",()->new AlertDialog.Builder(this).setTitle(t("Erase All Local Data")).setMessage("Delete subscriptions, saved articles and reading state? Export OPML first if needed.").setPositiveButton(t("Delete"),(d,w)->eraseLocalData()).setNegativeButton(t("Cancel"),null).show()));
   ScrollView settingsScroll=new ScrollView(this);settingsScroll.addView(view);view.setLayoutDirection(root.getLayoutDirection());new AlertDialog.Builder(this).setTitle(t("Settings")).setView(settingsScroll).setPositiveButton(t("Close"),null).show();
  }
