@@ -19,6 +19,8 @@ with sync_playwright() as pw:
  expect(page.locator('[data-nav-folder="9"]')).to_be_visible();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
  page.locator('[data-toggle-folder="9"]').click();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
  page.reload();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
+ toggle=page.locator('[data-toggle-folder="9"]');toggle.focus();page.keyboard.press('Space');expect(toggle).to_have_attribute('aria-expanded','true');expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
+ page.keyboard.press('Space');expect(toggle).to_have_attribute('aria-expanded','false');expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
  page.evaluate("""()=>{
  const old=window.go.app.Service;let folders=[],moves={},speech={articleId:0,active:false,paused:false,error:''};window.__speechCalls=[];
  window.go.app.Service=new Proxy(old,{get(target,key){return async(...args)=>{

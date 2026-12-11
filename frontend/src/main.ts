@@ -438,13 +438,12 @@ class RSSsplatApp {
         const active = isActiveScope('folder', fl.id) ? 'active' : '';
         return `
           <div class="folder-block">
-            <div class="subscription-row"><button type="button" class="nav-item folder-row ${active}" data-nav-folder="${fl.id}">
-              <span class="nav-chevron" data-toggle-folder="${fl.id}">${fl.expanded ? '▾' : '▸'}</span>
+            <div class="subscription-row"><button type="button" class="folder-toggle" data-toggle-folder="${fl.id}" aria-expanded="${fl.expanded}" aria-controls="folder-feeds-${fl.id}" aria-label="${escapeHtml(`${t(fl.expanded ? 'Collapse folder' : 'Expand folder')}: ${fl.name}`)}">${fl.expanded ? '▾' : '▸'}</button><button type="button" class="nav-item folder-row ${active}" data-nav-folder="${fl.id}">
               ${icons.folderClosed}
               <span class="nav-label">${escapeHtml(fl.name)}</span>
               ${folderUnread > 0 ? `<span class="nav-count">${folderUnread}</span>` : ''}
             </button><button type="button" class="subscription-actions" data-folder-actions="${fl.id}" aria-label="${escapeHtml(t("Folder actions")+": "+fl.name)}" title="${th("Folder actions")}">⋮</button></div>
-            ${fl.expanded ? children.map((f) => renderFeedRow(f, true)).join('') : ''}
+            <div id="folder-feeds-${fl.id}" ${fl.expanded ? '' : 'hidden'}>${fl.expanded ? children.map((f) => renderFeedRow(f, true)).join('') : ''}</div>
           </div>
         `;
       })
@@ -945,6 +944,7 @@ class RSSsplatApp {
         if (fl.expanded) this.expandedFolderIds.add(id);
         else this.expandedFolderIds.delete(id);
         this.render();
+        this.root.querySelector<HTMLButtonElement>(`[data-toggle-folder="${id}"]`)?.focus();
       });
     });
 
