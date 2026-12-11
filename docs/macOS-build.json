@@ -1,0 +1,20 @@
+{
+  "artifact": "RSSSplat-macOS-universal.zip",
+  "version": "0.3.13-preview",
+  "bytes": 16110174,
+  "sha256": "0041fe07edf11b5d20caee4adab90cd276ca1eac66793ea82645c5d19ad5dee6",
+  "source_revision": "54f1d35ae0d7673441782158a9786afd7ede5839",
+  "toolchain": "go version go1.27.4 darwin/amd64",
+  "build_host": "15.7.9",
+  "minimum_macos": "13.0",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "signing": "ad hoc integrity signature; no Developer ID or notarization",
+  "not_checked": [
+    "minimum macOS 13 runtime",
+    "downloaded quarantine/Gatekeeper acceptance",
+    "physical-device audio and VoiceOver"
+  ]
+}

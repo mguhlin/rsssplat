@@ -1,0 +1,29 @@
+{
+  "result": "PASS_SCOPED",
+  "artifact": "RSSSplat-macOS-universal.zip",
+  "sha256": "0041fe07edf11b5d20caee4adab90cd276ca1eac66793ea82645c5d19ad5dee6",
+  "source_revision": "54f1d35ae0d7673441782158a9786afd7ede5839",
+  "host_macos": "15.8.3",
+  "host_architecture": "x86_64",
+  "checks": [
+    "ZIP digest",
+    "extracted signature",
+    "universal architectures",
+    "bundle identity/minimum OS",
+    "executable mode and notices",
+    "native launch with embedded frontend",
+    "Application Support database and six optional language packs",
+    "native Quit and SQLite integrity",
+    "unchanged app bundle after launch"
+  ],
+  "screenshot_captured": false,
+  "not_checked": [
+    "minimum macOS 13 runtime",
+    "downloaded quarantine/Gatekeeper acceptance",
+    "physical-device audio and VoiceOver",
+    "native picker gestures",
+    "VoiceOver",
+    "downloaded quarantine/Gatekeeper acceptance",
+    "manual Wi-Fi/Low Data Mode transitions"
+  ]
+}

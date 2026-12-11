@@ -4,7 +4,7 @@ The Mac adapter preserves the Go/Wails v2.17.1 reader, portable OPML/sync format
 
 | Task | Mac adapter | Evidence and limits |
 | --- | --- | --- |
-| Native reader, menus and quit | WKWebView; Application/Edit/Window menus | Extracted-artifact launch checks on Apple Silicon and Intel runners; full native picker/VoiceOver gestures remain unqualified |
+| Native reader, menus and quit | WKWebView; Application/Edit/Window menus | Extracted-artifact launch PASS on macOS 15 Intel; Apple Silicon is cross-built with its runtime job queued; full native picker/VoiceOver gestures remain unqualified |
 | Writable reading library | Application Support/RSSSplat; explicit --data-dir override | Tests preserve Linux/Windows portability and keep normal/translocated Mac bundles immutable |
 | Optional languages | Six small per-user text packs seeded once | Tests preserve edited and deliberately removed packs; bundle remains unchanged |
 | Read aloud | /usr/bin/say, plain stdin, local system voice; signals for pause/resume | Native tests render an AIFF file locally; actual speakers/voice quality remain unqualified |
@@ -13,6 +13,6 @@ The Mac adapter preserves the Go/Wails v2.17.1 reader, portable OPML/sync format
 
 The build workflow uses native macOS runners, pinned Go/Node/Wails versions and immutable action revisions. `macOS-build.json` links the ZIP digest to its source revision and toolchain, without a maintenance timestamp. Per-architecture check reports identify the exact ZIP, host and performed checks. An app-source commit alone does not qualify the distributed bytes.
 
-Four evidence gates: task/design retains the reader and native menus with the stated UI qualification gaps; privacy retains local reading and existing optional feed/sync recipients; security preserves safe feed rendering and narrow native adapters while leaving publisher trust/notarization open; recoverable delivery keeps data outside the replaceable bundle and checks the extracted artifact. The preview verdict is conditional on native build/launch checks passing. Minimum macOS 13 runtime, downloaded quarantine/Gatekeeper acceptance, physical-device audio and VoiceOver remain NOT_RUN.
+Four evidence gates: task/design retains the reader and native menus with the stated UI qualification gaps; privacy retains local reading and existing optional feed/sync recipients; security preserves safe feed rendering and narrow native adapters while leaving publisher trust/notarization open; recoverable delivery keeps data outside the replaceable bundle and checks the extracted artifact. The preview verdict is CONDITIONAL within Intel runner checks; Apple Silicon runtime qualification is NOT_RUN while its GitHub job is queued. Publisher trust/notarization and the stated device/accessibility qualification remain open. Minimum macOS 13 runtime, downloaded quarantine/Gatekeeper acceptance, physical-device audio and VoiceOver remain NOT_RUN.
 
 The architecture and checks follow [Miguel Guhlin’s VCC Go App Builder](https://mguhlin.github.io/vcc/skills/go-app-builder/SKILL.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The application remains MIT-licensed; third-party components retain their own licenses.

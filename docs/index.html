@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="RSSsplat — Portable, offline-first Go desktop RSS, Atom, and RDF reader for Linux and Windows flash drives. No browser, no accounts, no telemetry." />
+  <meta name="description" content="RSSsplat — Portable, offline-first Go desktop RSS, Atom, and RDF reader for Linux, Windows and macOS. No browser, no accounts, no telemetry." />
   <title>RSSsplat — Portable Offline RSS Reader</title>
   <style>
     :root {
@@ -275,7 +275,7 @@
         RSS<span>splat</span>
       </a>
       <nav aria-label="Primary">
-        <a href="#downloads">Downloads</a><a href="#reading-selections">Reading Selections</a><a href="#android">Android</a>
+        <a href="#downloads">Downloads</a><a href="#reading-selections">Reading Selections</a><a href="#macos">macOS</a><a href="#android">Android</a>
         <a href="#features">Features</a>
         <a href="#usb">Flash-Drive Setup</a>
         <a href="#privacy">Privacy &amp; Security</a>
@@ -303,10 +303,11 @@
         <path d="M48 52a28 28 0 0 1 28 28" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
       </svg>
       <div>
-        <h1>Read RSS, Atom &amp; RDF feeds off a flash drive — no browser required.</h1>
-        <p><strong>RSSsplat</strong> is a clean-room, portable Go desktop feed reader for Linux and Windows. Sync articles, favicons, and embedded images into a single <code>./data/</code> folder and read completely offline.</p>
+        <h1>Read RSS, Atom &amp; RDF feeds offline — no browser required.</h1>
+        <p><strong>RSSsplat</strong> is a clean-room Go feed reader for Linux, Windows, macOS and Android. Save articles and images for offline reading. Linux and Windows share a portable <code>./data/</code> folder; the Mac app keeps your library in Application Support.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-Portable.zip">Download Linux / Windows ZIP</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-macOS-universal.zip">Download macOS app</a>
           <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Android-preview.apk">Download Android APK</a>
           <a class="btn" href="https://github.com/mguhlin/rsssplat">View Source on GitHub</a>
         </div>
@@ -321,14 +322,15 @@
     </section>
 
     <section id="downloads">
-      <h2>Portable Downloads (v0.3.12-preview Prerelease)</h2>
+      <h2>Desktop Downloads (v0.3.13-preview Prerelease)</h2>
       <p>Folders start collapsed when you open the reader. Use folder actions to mark every subscription in a folder as read or unread on desktop and Android.</p>
       <div class="cta-row download-actions">
-        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Portable.zip">Download portable ZIP</a>
-        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Android-preview.apk">Download Android APK</a>
+        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-Portable.zip">Download Linux / Windows ZIP</a>
+        <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-macOS-universal.zip">Download macOS app</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Android-preview.apk">Download Android APK</a>
         <a class="btn" href="#android">Android features &amp; checklist</a>
       </div>
-      <p>Place one or all executables in the same folder on a USB flash drive. They share one portable <code>data/</code> directory automatically.</p>
+      <p>The Linux / Windows ZIP shares one portable <code>data/</code> directory beside its executables. The separate macOS ZIP contains RSSsplat.app, which stores its library in your account’s Application Support folder. The Android APK remains v0.3.12-preview.</p>
       <div class="table-scroll" role="region" aria-label="Portable downloads" tabindex="0">
       <table class="downloads-table">
         <thead>
@@ -342,25 +344,31 @@
         <tbody>
           <tr>
             <td><strong>Linux (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/rsssplat-linux-amd64">rsssplat-linux-amd64</a></td>
             <td><code>libgtk-3</code> &amp; <code>libwebkit2gtk-4.1</code></td>
             <td><span class="badge">Tested on Debian 13</span></td>
           </tr>
           <tr>
             <td><strong>Windows (x86_64 / amd64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/rsssplat-windows-amd64.exe">rsssplat-windows-amd64.exe</a></td>
             <td>Windows 10/11 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
             <td><strong>Windows (ARM64)</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/rsssplat-windows-arm64.exe">rsssplat-windows-arm64.exe</a></td>
             <td>Windows 11 ARM64 WebView2</td>
             <td><span class="badge">Cross-compiled prerelease</span></td>
           </tr>
           <tr>
+            <td><strong>macOS (Apple Silicon + Intel)</strong></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-macOS-universal.zip">RSSSplat-macOS-universal.zip</a></td>
+            <td>macOS 13+; system WKWebView</td>
+            <td>Intel native launch verified; Apple Silicon runtime check pending; ad hoc signature, no notarization</td>
+          </tr>
+          <tr>
             <td><strong>Verification Checksums</strong></td>
-            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
+            <td><a href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/SHA256SUMS.txt">SHA256SUMS.txt</a></td>
             <td>SHA-256 digests</td>
             <td><a href="https://github.com/mguhlin/rsssplat/blob/main/RELEASE_EVIDENCE.md">Release Evidence</a></td>
           </tr>
@@ -368,8 +376,17 @@
       </table>
       </div>
       <div class="notice">
-        <strong>Note on unsigned prereleases:</strong> Desktop preview binaries are unsigned open-source builds. The Android APK has a preview signature. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
+        <strong>Note on unsigned prereleases:</strong> Linux / Windows preview binaries are unsigned. The Mac app has an ad hoc integrity signature, without Apple Developer ID or notarization. The Android APK has a preview signature. Always verify against <code>SHA256SUMS.txt</code>, or compile directly from source with <code>./scripts/build-portable.sh</code> (including native <code>rsssplat-linux-arm64</code> on ARM64 Linux hosts).
       </div>
+    </section>
+
+    <section id="macos" aria-labelledby="macos-title">
+      <h2 id="macos-title">macOS desktop v0.3.13-preview</h2>
+      <p>One universal app runs natively on Apple Silicon and Intel Macs with macOS 13 or newer. Extract the ZIP and move <strong>RSSsplat.app</strong> to Applications. The reader includes the same six layouts, collapsed folder groups, folder read/unread actions, OPML import/export and optional shared-file sync.</p>
+      <p>Your database, cached content, settings and removable language packs live in <code>~/Library/Application Support/RSSSplat/</code>. Replacing the app keeps your library. Read aloud uses the installed local Mac voice; standard Application, Edit and Window menus support familiar Cmd shortcuts.</p>
+      <div class="notice"><strong>Preview signing:</strong> This app has an ad hoc integrity signature and has not been notarized by Apple. A browser-downloaded copy may be blocked by Gatekeeper. Review the download and publisher before using the per-app <strong>Privacy &amp; Security → Open Anyway</strong> route described in <a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">Apple’s instructions</a>. Managed Macs may require administrator approval.</div>
+      <p>The extracted ZIP passes signature, architecture, native launch, clean quit, database and bundle-integrity checks on a macOS 15 Intel runner. The Apple Silicon slice is cross-built and its native runtime check is still <a href="https://github.com/mguhlin/rsssplat/actions/runs/48843377344">queued in GitHub Actions</a>; no Apple Silicon runtime PASS is claimed. Minimum macOS 13 runtime, physical-device audio, VoiceOver, native picker gestures and downloaded Gatekeeper acceptance remain unqualified.</p>
+      <p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-macOS-universal.zip">Download macOS app</a> <a class="btn" href="macOS-build.json">Build identity and checksum</a> <a class="btn" href="macOS-checks-arm64.json">Apple Silicon qualification</a> <a class="btn" href="macOS-checks-x86_64.json">Intel checks</a></p>
     </section>
 
     <section id="android" aria-labelledby="android-title">
@@ -399,7 +416,8 @@
         <ul><li>Six reading layouts, tags, rules, offline math rendering and backup snapshots.</li></ul>
       </div>
       <p class="feature-note">Android scheduling starts off, works with the reader closed and survives reboot. Battery rules or unavailable Wi-Fi may delay it; force-stop suspends jobs until reopening. Manual refresh uses your current connection. <a href="https://github.com/mguhlin/rsssplat#faster-refresh-and-automatic-schedules">Setup details and platform limits</a>.</p>
-      <p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p>
+      <p><a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.13-preview/RSSSplat-macOS-universal.zip">Download macOS app</a>
+          <a class="btn btn-primary" href="https://github.com/mguhlin/rsssplat/releases/download/v0.3.12-preview/RSSSplat-Android-preview.apk">Download Android APK</a> <a class="btn" href="android-verification.json">APK checks and limits</a></p>
       <figure class="android-art">
         <a href="images/rsssplat-android-sunlit-workspace.png" aria-label="View full-size RSSSplat Android promotional illustration"><img src="images/rsssplat-android-sunlit-workspace.png" width="1672" height="941" loading="lazy" decoding="async" alt="RSSSplat for Android illustrated on a phone beside a laptop, RSS mug and USB drive in a sunlit workspace. The image reads: A mobile RSS reader, pretty darn close to ideal." /></a>
         <figcaption>Promotional illustration. See the Android screenshots below for the current interface.</figcaption>

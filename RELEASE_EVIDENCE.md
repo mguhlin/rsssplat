@@ -1,3 +1,15 @@
+# RSSSplat desktop v0.3.13-preview release evidence
+
+This desktop release adds a universal macOS application for macOS 13+, with Apple Silicon and Intel slices, native Application/Edit/Window menus, a per-user Application Support library, removable language-pack copies, local system speech and native network-path flags for optional scheduled refresh. Desktop folder disclosure controls are now labeled buttons with keyboard activation and retained focus.
+
+The final Mac ZIP is built from source revision `54f1d35ae0d7673441782158a9786afd7ede5839`. The build report links its exact digest, architectures and toolchain. Native Intel checks pass against the extracted ZIP: signature, architectures, bundle identity/minimum OS, executable mode/notices, native launch and quit, SQLite integrity, six language packs and an unchanged app bundle. The Apple Silicon slice is cross-built; its native launch job remains queued, so Apple Silicon runtime qualification is NOT_RUN rather than PASS. See the matching per-architecture reports and [native workflow](https://github.com/mguhlin/rsssplat/actions/runs/48843377344).
+
+Go race/vet checks pass on Debian 13 and the native Mac build host, including local AIFF speech rendering and per-user storage/language-copy regressions. Final Linux amd64 and Windows amd64/arm64 binaries build. Desktop Chromium checks cover collapsed startup/reopening, Space-key folder disclosure, expansion retention across refresh, both folder read/unread actions and existing reading/navigation/speech behavior. The download page passes desktop/mobile layout and maintenance-timestamp checks.
+
+Signing is ad hoc bundle integrity, without Developer ID or Apple notarization. Minimum macOS 13 runtime, downloaded Gatekeeper acceptance, physical-device audio, VoiceOver, native picker gestures and manual Wi-Fi/Low Data Mode transitions remain unqualified. Native Windows runtime remains unqualified. The Mac preview is CONDITIONAL within this stated evidence; no signing, accessibility or security certification is claimed.
+
+Android remains v0.3.12-preview with the previously published signed bytes. This desktop release omits an unchanged APK so Android’s updater does not announce a false upgrade. The folder/OPML changes were committed and published before Mac work began. Miguel’s Reads remains 58 subscriptions in five folders.
+
 # RSSSplat desktop and Android v0.3.12-preview release evidence
 
 Folders begin collapsed in each reader session. Explicit expansion stays local to that session; Android retains it through screen recreation. Desktop and Android folder actions mark every saved entry across all subscriptions in the selected folder as read or unread, independent of filters and pagination. Bulk changes preserve content and stars, cancel delayed hiding and participate in optional sync. Android retains Undo for the last bulk action.
