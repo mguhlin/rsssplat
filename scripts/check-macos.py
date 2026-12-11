@@ -7,7 +7,7 @@ assert hashlib.sha256(p.read_bytes()).hexdigest()==report['sha256']
 root=Path(tempfile.mkdtemp(prefix='RSSSplat Mac 検証 '));subprocess.run(['ditto','-x','-k',str(p),str(root)],check=True)
 app=root/'RSSsplat.app';binary=app/'Contents/MacOS/rsssplat'
 subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
-subprocess.run(['lipo','-verify_arch','arm64','x86_64',str(binary)],check=True)
+subprocess.run(['lipo',str(binary),'-verify_arch','arm64','x86_64'],check=True)
 with (app/'Contents/Info.plist').open('rb') as f:info=plistlib.load(f)
 assert info['CFBundleIdentifier']=='org.splatworks.rsssplat' and info['LSMinimumSystemVersion']=='13.0'
 assert info['CFBundleShortVersionString']+'-preview'==report['version']

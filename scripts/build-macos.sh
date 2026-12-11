@@ -17,7 +17,7 @@ for name in LICENSE README.md THIRD_PARTY_NOTICES.md; do cp "${name}" "${APP}/Co
 # or Apple notarization. Never include a developer's private signing material.
 codesign --force --sign - "${APP}"
 codesign --verify --deep --strict --verbose=2 "${APP}"
-lipo -verify_arch arm64 x86_64 "${APP}/Contents/MacOS/rsssplat"
+lipo "${APP}/Contents/MacOS/rsssplat" -verify_arch arm64 x86_64
 mkdir -p dist/macos
 rm -f dist/macos/RSSSplat-macOS-universal.zip
 ditto -c -k --sequesterRsrc --keepParent "${APP}" dist/macos/RSSSplat-macOS-universal.zip
