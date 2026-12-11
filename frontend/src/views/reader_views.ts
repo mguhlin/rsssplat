@@ -60,7 +60,7 @@ export function renderWelcome(container: HTMLElement, info: AppInfo, cb: ReaderC
         </button>
       </div>
       <div class="welcome-footer">
-        RSSsplat v${escapeHtml(info.version)} &middot; Portable data folder: <code>${escapeHtml(info.dataDir)}</code>
+        RSSsplat v${escapeHtml(info.version)} &middot; ${info.portableMode ? th('Portable data folder') : th('Data folder')}: <code>${escapeHtml(info.dataDir)}</code>
       </div>
     </div>
   `;
@@ -119,7 +119,7 @@ export function openFirstRunSplash(info: AppInfo, cb: SplashCallbacks): void {
         <button type="button" class="btn btn-primary" id="sp-skip">${th("Go to Workspace")}</button>
       </div>
       <div class="splash-meta">
-        RSSsplat v${escapeHtml(info.version)} &middot; Portable data folder: <code>${escapeHtml(info.dataDir)}</code>
+        RSSsplat v${escapeHtml(info.version)} &middot; ${info.portableMode ? th('Portable data folder') : th('Data folder')}: <code>${escapeHtml(info.dataDir)}</code>
       </div>
     </div>
   `;

@@ -32,7 +32,9 @@ with log.open('w') as output:
   capture=subprocess.run(['screencapture','-x',str(screenshot)],capture_output=True,text=True)
   script='tell application "'+str(app).replace('"','\\"')+'" to quit'
   quit_result=subprocess.run(['osascript','-e',script],capture_output=True,text=True,timeout=20)
-  assert quit_result.returncode==0,quit_result.stderr
+  # Wails v2 returns NSTerminateCancel while asynchronously dispatching Quit
+  # to Go. AppleScript reports -128 even when the normal shutdown succeeds.
+  assert quit_result.returncode==0 or '(-128)' in quit_result.stderr,quit_result.stderr
   assert proc.wait(timeout=20)==0
  finally:
   if proc.poll() is None:proc.kill();proc.wait()
