@@ -1,3 +1,11 @@
+# RSSSplat desktop and Android v0.3.12-preview release evidence
+
+Folders begin collapsed in each reader session. Explicit expansion stays local to that session; Android retains it through screen recreation. Desktop and Android folder actions mark every saved entry across all subscriptions in the selected folder as read or unread, independent of filters and pagination. Bulk changes preserve content and stars, cancel delayed hiding and participate in optional sync. Android retains Undo for the last bulk action.
+
+Miguel’s Reads now publishes the supplied replacement OPML with 58 subscriptions in five folders, without an internal export timestamp.
+
+Validation: Go race tests and vet pass; Linux amd64 and Windows amd64/arm64 binaries build; desktop Chromium folder/read-unread and navigation regressions pass. Final signed Android bytes pass the existing scoped artifact checks with the exact scheduling-permission/component review. Installed Android 16 emulator checks pass: 242 regression cases plus a 12-case previous-release baseline. This includes 48 folder/speech checks, a 126-entry/two-subscription filtered bulk-read/unread case, Undo, preserved stars/content, and collapse on reopening. Earlier System UI interruptions were resolved by restarting the disposable emulator with reduced memory; the final targeted folder suite used a clean synthetic app database. Native Windows, physical Android audio/voice, TalkBack and real provider delivery remain outside this qualification.
+
 # RSSsplat Plus Google Play preparation
 
 The separate paid Android edition uses application ID `org.splatworks.rsssplat.plus`, display name **RSSsplat Plus**, and initial store version `1.0.0` / versionCode `1`. A one-time Play purchase is configured as the release model. The proposed US price is $2.62 to target at least $2.22 before tax/refund adjustments under an assumed combined 15% fee; merchant enrollment, actual fees and the Play Console price remain owner actions. No price or in-app purchase logic is embedded in the reader.

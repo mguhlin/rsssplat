@@ -83,3 +83,54 @@ func TestBulkFeedFolderMove(t *testing.T) {
 		}
 	}
 }
+
+func TestFolderReadStateCoversSubscriptionsAndClearsGrace(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := context.Background()
+	folder, err := s.CreateFolder(ctx, "Reading", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []int64
+	for i, name := range []string{"first", "second", "outside"} {
+		folderID := folder.ID
+		if i == 2 {
+			folderID = 0
+		}
+		f, e := s.CreateFeed(ctx, model.Feed{Title: name, FeedURL: "https://example.org/" + name, FolderID: folderID})
+		if e != nil {
+			t.Fatal(e)
+		}
+		id, _, e := s.UpsertArticle(ctx, model.Article{FeedID: f.ID, GUID: name, Title: name, ContentHTML: "<p>Keep content</p>", IsStarred: true})
+		if e != nil {
+			t.Fatal(e)
+		}
+		ids = append(ids, id)
+	}
+	if _, err = s.OpenReadArticle(ctx, ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	for _, read := range []bool{true, false} {
+		if _, err = s.SetReadByScope(ctx, "folder", folder.ID, "", read); err != nil {
+			t.Fatal(err)
+		}
+		for i, id := range ids {
+			a, e := s.GetArticle(ctx, id)
+			want := read && i < 2
+			if e != nil || a.IsRead != want || !a.IsStarred || a.ContentHTML != "<p>Keep content</p>" || a.ReadHideAfter != 0 {
+				t.Fatalf("article %d read=%v: %+v %v", id, read, a, e)
+			}
+		}
+	}
+	if _, err = s.SetReadByScope(ctx, "invalid", folder.ID, "", true); err == nil {
+		t.Fatal("invalid scope accepted")
+	}
+	n, err := s.SetReadByScope(ctx, "folder", 999999, "", true)
+	if err != nil || n != 0 {
+		t.Fatalf("missing folder: %d %v", n, err)
+	}
+}

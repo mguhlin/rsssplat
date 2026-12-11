@@ -1,8 +1,8 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "a3ce845c8e2e347dc4cabe0ae8c8dead6992f4eddc39fe1f4af48d8a8ba0f3df",
-  "version": "0.3.11-preview",
-  "versionCode": 13,
+  "sha256": "d4c530904386b716eb14dc93079080049188452883f1c64f8324f24553619603",
+  "version": "0.3.12-preview",
+  "versionCode": 14,
   "result": "PASS_SCOPED_WITH_REVIEW",
   "checks": [
     {
@@ -45,11 +45,11 @@
       "status": "FAIL",
       "evidence": [
         {
-          "component": "E: service (line=8)",
+          "component": "E: service (line=9)",
           "launcher": false
         },
         {
-          "component": "E: activity (line=9)",
+          "component": "E: activity (line=10)",
           "launcher": true
         }
       ]
@@ -108,24 +108,5 @@
     "Windows runtime and network-cost detection",
     "real cloud-provider delivery",
     "Play Protect/store approval"
-  ],
-  "signer_continuity": "Same package and preview certificate as v0.3.9-preview; installed in-place upgrade passed.",
-  "runtime_evidence": {
-    "environment": "Android 16 x86_64 disposable emulator; synthetic data",
-    "upgrade_from": "0.3.9-preview",
-    "checks": {
-      "UpgradeChecks": 41,
-      "UXChecks": 27,
-      "DateChecks": 17,
-      "SubscriptionChecks": 29,
-      "SecurityChecks": 6,
-      "ReadingChecks": 31,
-      "PullRefreshChecks": 21,
-      "RefreshChecks": 22,
-      "ReadingToolsChecks": 35
-    },
-    "candidate_total": 229,
-    "prior_release_baseline": 12,
-    "limitations": "Speech tests cover controls, chunk integrity, offline voice selection and lifecycle state; actual synthesis/audio, physical devices, TalkBack and API 26 runtime remain unqualified. Prior background reboot integration was not rerun for this feature change."
-  }
+  ]
 }

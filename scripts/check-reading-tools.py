@@ -7,7 +7,8 @@ root=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--url',default='http://127.0.0.1:4190');args=p.parse_args()
 settings=json.loads(subprocess.check_output(['go','run','-buildvcs=false','scripts/ui-fixture.go'],cwd=root,text=True))
 feeds=[{'id':n,'title':f'Synthetic feed {n:03}','feedUrl':f'https://example.org/{n}/feed','folderId':0,'unreadCount':100,'totalCount':100,'lastError':'','faviconFile':''}for n in range(1,101)]
-fixture={'info':{'name':'RSSSplat','version':'0.3.0','dataDir':'./data','platform':'linux','arch':'amd64','portableMode':True},'folders':[],'feeds':feeds,'tags':[],'rules':[],'settings':settings,'languages':[{'code':'en_US','name':'English','direction':'ltr'}],'allUnread':10000,'starredCount':0,'cloudSync':{'enabled':False,'status':'Off','fileName':'','lastTitle':'','lastArticleId':0,'lastPosition':0}}
+fixture={'info':{'name':'RSSSplat','version':'0.3.0','dataDir':'./data','platform':'linux','arch':'amd64','portableMode':True},'folders':[{'id':9,'name':'Existing group','expanded':True,'parentId':0}],'feeds':feeds,'tags':[],'rules':[],'settings':settings,'languages':[{'code':'en_US','name':'English','direction':'ltr'}],'allUnread':10000,'starredCount':0,'cloudSync':{'enabled':False,'status':'Off','fileName':'','lastTitle':'','lastArticleId':0,'lastPosition':0}}
+feeds[0]['folderId']=9
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
  page=browser.new_page(viewport={'width':1440,'height':900});page.clock.install();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -15,12 +16,16 @@ with sync_playwright() as pw:
  page.route('https://www.youtube.com/**',lambda route:route.fulfill(status=200,content_type='text/html',body='<p>Embedded provider fixture</p>'))
  page.route('https://media.example.org/**',lambda route:route.fulfill(path='/tmp/rsssplat-android-tests/assets/'+route.request.url.rsplit('/',1)[1],content_type='audio/mpeg' if route.request.url.endswith('.mp3') else 'video/mp4'))
  page.goto(args.url)
+ expect(page.locator('[data-nav-folder="9"]')).to_be_visible();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
+ page.locator('[data-toggle-folder="9"]').click();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
+ page.reload();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
  page.evaluate("""()=>{
  const old=window.go.app.Service;let folders=[],moves={},speech={articleId:0,active:false,paused:false,error:''};window.__speechCalls=[];
  window.go.app.Service=new Proxy(old,{get(target,key){return async(...args)=>{
  if(key==='GetWorkspace'){const w=await old.GetWorkspace();return {...w,folders,feeds:w.feeds.map(f=>({...f,folderId:moves[f.id]||0}))};}
  if(key==='CreateFolder'){const f={id:folders.length+1,name:args[0],parentId:0,expanded:true};folders.push(f);return f;}
  if(key==='RenameFolder'){folders.find(f=>f.id===args[0]).name=args[1];return;}
+ if(key==='SetReadByScope'){window.__folderReadCalls??=[];window.__folderReadCalls.push(args);return 100;}
  if(key==='SetFolderExpanded'){folders.find(f=>f.id===args[0]).expanded=args[1];return;}
  if(key==='MoveFeedsToFolder'){let folderId=args[1];if(args[2]){if(folders.some(f=>f.name.toLowerCase()===args[2].trim().toLowerCase()))throw Error('A folder with that name already exists.');folderId=Math.max(0,...folders.map(f=>f.id))+1;folders.push({id:folderId,name:args[2].trim(),expanded:true,parentId:0});}for(const id of args[0])moves[id]=folderId;window.__bulkMoves??=[];window.__bulkMoves.push(args);return folders.find(f=>f.id===folderId)||{id:0};}
  if(key==='UpdateFeed'){moves[args[0].id]=args[0].folderId;return;}
@@ -35,7 +40,7 @@ with sync_playwright() as pw:
  page.locator('#organize-feeds').click();expect(page.locator('#move-selected-feeds')).to_be_disabled()
  page.locator('[data-select-feed="2"]').check();page.locator('[data-select-feed="3"]').check();page.locator('#move-selected-feeds').click()
  page.locator('#move-new-folder').fill('Topic on the fly');page.locator('[data-save]').click()
- expect(page.locator('.folder-block [data-nav-feed="2"]')).to_be_visible();expect(page.locator('.folder-block [data-nav-feed="3"]')).to_be_visible()
+ expect(page.locator('.folder-block [data-nav-feed="2"]')).to_have_count(0);page.locator('[data-toggle-folder="1"]').click();expect(page.locator('.folder-block [data-nav-feed="2"]')).to_be_visible();expect(page.locator('.folder-block [data-nav-feed="3"]')).to_be_visible()
  assert page.evaluate('window.__bulkMoves[0]')==[[2,3],0,'Topic on the fly']
  page.locator('[data-select-feed="4"]').check();page.locator('[data-select-feed="5"]').click(modifiers=['Shift']);assert page.locator('[data-select-feed]:checked').count()==2
  page.locator('#move-selected-feeds').click();page.locator('[data-cancel]').click();assert page.locator('[data-select-feed]:checked').count()==2
@@ -48,11 +53,15 @@ with sync_playwright() as pw:
  page.locator('#tb-add-folder').click();page.locator('#fld-name').fill('Science & learning');page.locator('#fld-ok').click()
  expect(page.locator('[data-nav-folder="1"]')).to_contain_text('Science & learning')
  page.locator('[data-feed-actions="1"]').click();page.get_by_role('menuitem',name='Move to folder…',exact=True).click();page.locator('#move-folder').select_option('1');page.locator('[data-save]').click()
- expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
+ expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0);page.locator('[data-toggle-folder="1"]').click();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
  page.locator('[data-folder-actions="1"]').click();page.get_by_role('menuitem',name='Rename Folder…',exact=True).click();page.locator('#rnf-name').fill('Research');page.locator('#rnf-ok').click()
  expect(page.locator('[data-nav-folder="1"]')).to_contain_text('Research')
  page.locator('[data-toggle-folder="1"]').click();expect(page.locator('.folder-block [data-nav-feed="1"]')).to_have_count(0)
  page.locator('[data-toggle-folder="1"]').click();page.locator('[data-nav-feed="1"]').click()
+ for read,label in [(True,'Mark Folder as Read'),(False,'Mark Folder as Unread')]:
+  page.locator('[data-folder-actions="1"]').click();page.get_by_role('menuitem',name=label,exact=True).click();page.wait_for_timeout(50)
+  assert page.evaluate('window.__folderReadCalls.at(-1)')==['folder',1,'',read]
+  expect(page.locator('.folder-block [data-nav-feed="1"]')).to_be_visible()
  page.locator('[data-speak="1001"]').click();expect(page.locator('[data-speech-bar]')).to_be_visible();expect(page.locator('[data-speech-status]')).to_have_text('Reading aloud')
  page.locator('[data-speech-pause]').click();expect(page.locator('[data-speech-pause]')).to_have_text('Resume');page.locator('[data-speech-pause]').click();expect(page.locator('[data-speech-pause]')).to_have_text('Pause')
  page.locator('[data-speech-rate]').select_option('1.5');page.wait_for_timeout(100)
@@ -68,5 +77,5 @@ with sync_playwright() as pw:
  page.screenshot(path='/tmp/rsssplat-v0311-desktop.png')
  page.locator('[data-folder-actions="1"]').click();page.get_by_role('menuitem',name='Delete Folder (keep feeds)',exact=True).click();expect(page.locator('[data-nav-folder="1"]')).to_have_count(0);expect(page.locator('[data-nav-feed="1"]')).to_be_visible()
  assert not errors,errors
- print('PASS: desktop multi-select, Shift ranges/Ctrl selection, select all/clear/cancel, create-on-the-fly batch moves and existing-folder moves; folder create/move/rename/collapse/delete-keep-feeds; read-aloud start/pause/resume/speed/stop, rerender retention, keyboard/mouse navigation cancellation, modal controls and missing-engine recovery')
+ print('PASS: desktop multi-select, Shift ranges/Ctrl selection, select all/clear/cancel, create-on-the-fly batch moves and existing-folder moves; folder create/move/rename, collapsed defaults, expansion retained across refresh, read/unread actions and delete-keep-feeds; read-aloud start/pause/resume/speed/stop, rerender retention, keyboard/mouse navigation cancellation, modal controls and missing-engine recovery')
  browser.close()

@@ -27,7 +27,7 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.11"
+const AppVersion = "0.3.12"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -389,6 +389,10 @@ func (s *Service) DeleteArticle(id int64) error {
 
 func (s *Service) MarkReadByScope(scope string, targetID int64, tagName string) (int64, error) {
 	return s.store.MarkReadByScope(context.Background(), scope, targetID, tagName)
+}
+
+func (s *Service) SetReadByScope(scope string, targetID int64, tagName string, read bool) (int64, error) {
+	return s.store.SetReadByScope(context.Background(), scope, targetID, tagName, read)
 }
 
 // --- Tags ---

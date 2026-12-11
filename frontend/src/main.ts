@@ -32,6 +32,7 @@ class RSSsplatApp {
   private page: PageKind = 'welcome';
   private viewMode = 3;
   private sidebarCollapsed = false;
+  private expandedFolderIds = new Set<number>();
   private organizingFeeds = false;
   private selectedFeedIds = new Set<number>();
   private lastPickedFeedId:number|null = null;
@@ -194,6 +195,9 @@ class RSSsplatApp {
 
   private async reloadWorkspace(alsoReloadArticles: boolean): Promise<void> {
     this.workspace = await api.GetWorkspace();
+    // Expansion belongs to this reader session; every launch starts collapsed.
+    this.expandedFolderIds = new Set([...this.expandedFolderIds].filter(id => this.workspace.folders.some(f => f.id === id)));
+    for (const folder of this.workspace.folders) folder.expanded = this.expandedFolderIds.has(folder.id);
     this.selectedFeedIds=new Set([...this.selectedFeedIds].filter(id=>this.workspace.feeds.some(f=>f.id===id)));
     setLanguage(this.workspace.settings.locale === 'custom' || this.workspace.languages.some(l => l.code === this.workspace.settings.locale) ? this.workspace.settings.locale : 'en_US', this.workspace.customLocale);
     this.applySettingsStyles(this.workspace.settings);
@@ -938,7 +942,8 @@ class RSSsplatApp {
         const fl = this.workspace.folders.find((f) => f.id === id);
         if (!fl) return;
         fl.expanded = !fl.expanded;
-        await api.SetFolderExpanded(id, fl.expanded);
+        if (fl.expanded) this.expandedFolderIds.add(id);
+        else this.expandedFolderIds.delete(id);
         this.render();
       });
     });
@@ -1344,10 +1349,19 @@ class RSSsplatApp {
     ]);
   }
 
+  private async markFolderRead(folder: Folder, read: boolean): Promise<void> {
+    await this.runSafe(read ? 'Mark Folder as Read' : 'Mark Folder as Unread', async () => {
+      await api.SetReadByScope('folder', folder.id, '', read);
+      this.scheduleCloud();
+      await this.reloadWorkspace(true);
+    });
+  }
+
   private openFolderContextMenu(x: number, y: number, fl: Folder): void {
     this.showContextMenu(x, y, [
       { label: 'Refresh Folder', action: () => void api.SyncFolder(fl.id) },
-      { label: 'Mark Folder as Read', action: async () => { await api.MarkReadByScope('folder', fl.id, ''); await this.reloadWorkspace(true); } },
+      { label: 'Mark Folder as Read', action: () => void this.markFolderRead(fl, true) },
+      { label: 'Mark Folder as Unread', action: () => void this.markFolderRead(fl, false) },
       {
         label: 'Rename Folder…',
         action: () => this.openRenameFolderModal(fl),

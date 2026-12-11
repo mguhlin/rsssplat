@@ -2,7 +2,7 @@
 
 **RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
 
-**Current releases: desktop v0.3.11-preview · Android v0.3.11-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.12-preview · Android v0.3.12-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
 - **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
@@ -33,13 +33,13 @@ On **Android**, use **⋮ → Organize feeds**, check several subscriptions, and
 
 On both platforms, creation and the batch move are one database transaction: if a selected subscription has disappeared or a destination is invalid, no subscriptions move and no new folder is left behind. Saved articles, read/unread state and stars are preserved.
 
-Single-subscription **⋮ → Move to folder…** uses the same destination dialog, including creating a new folder. Folder menus offer rename, collapse/expand and **Delete Folder (keep feeds)**. Select a folder heading to read its subscriptions together. Android's **⋮ → Folders** also manages groups; its add-feed dialog offers a folder selector. OPML import/export preserves folder groups, including empty folders. Android supports one folder level.
+Single-subscription **⋮ → Move to folder…** uses the same destination dialog, including creating a new folder. Folder menus offer **Mark Folder as Read**, **Mark Folder as Unread**, rename and **Delete Folder (keep feeds)**. These read actions apply to every saved article across all subscriptions in the folder, including entries hidden by filters or pagination. On desktop, open the folder’s **⋮** menu (or right-click its heading). On Android, long-press the folder or choose **⋮ → Folder actions**; **Undo read changes** can reverse the last folder action. Select a folder heading to read its subscriptions together. Android's **⋮ → Folders** also manages groups; its add-feed dialog offers a folder selector. OPML import/export preserves folder groups, including empty folders. Android supports one folder level.
 
-Folder membership travels with subscriptions through optional shared-file sync. Empty folders and Android collapse state stay local; Android collapse state survives screen recreation during the activity session. Subscription deletion remains a separate, confirmed action that removes saved articles.
+Folder membership travels with subscriptions through optional shared-file sync. Empty folders and collapse state stay local. Folders start collapsed each time the reader opens; expanding a folder keeps it open during that session, including Android screen recreation. Subscription deletion remains a separate, confirmed action that removes saved articles.
 
 ## Miguel's Reading Selections
 
-[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 57 feed subscriptions selected by Miguel, organized into five topic folders. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Get Miguel’s Reads** on Android (or import the OPML manually). The Android preview skips the collection's one HTTP address.
+[Download Miguel's Reading Selections (OPML)](https://mguhlin.github.io/rsssplat/downloads/MiguelsReads_RSSsplat.opml): 58 feed subscriptions selected by Miguel, organized into five topic folders. Import through **Settings → Import OPML Subscriptions** on desktop or **Settings → Get Miguel’s Reads** on Android (or import the OPML manually). The Android preview skips the collection's one HTTP address.
 
 ## Portable USB Folder Layout
 

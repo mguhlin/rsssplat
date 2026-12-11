@@ -48,6 +48,7 @@ interface WailsServiceProxy {
   SetArticleRead(id: number, isRead: boolean): Promise<void>;
   SetArticleStarred(id: number, starred: boolean): Promise<void>;
   DeleteArticle(id: number): Promise<void>;
+  SetReadByScope(scope: string, targetId: number, tagName: string, read: boolean): Promise<number>;
   MarkReadByScope(scope: string, targetId: number, tagName: string): Promise<number>;
   ToggleArticleTag(articleId: number, tagName: string): Promise<boolean>;
   DeleteTag(tagId: number): Promise<void>;
@@ -127,6 +128,7 @@ export const api: WailsServiceProxy = {
   SetArticleRead: (id, isRead) => svc().SetArticleRead(id, isRead),
   SetArticleStarred: (id, starred) => svc().SetArticleStarred(id, starred),
   DeleteArticle: (id) => svc().DeleteArticle(id),
+  SetReadByScope: (scope, targetId, tagName, read) => svc().SetReadByScope(scope, targetId, tagName, read),
   MarkReadByScope: (scope, targetId, tagName) => svc().MarkReadByScope(scope, targetId, tagName),
   ToggleArticleTag: (articleId, tagName) => svc().ToggleArticleTag(articleId, tagName),
   DeleteTag: (tagId) => svc().DeleteTag(tagId),

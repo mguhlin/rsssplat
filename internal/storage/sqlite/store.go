@@ -827,45 +827,42 @@ func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
 }
 
 func (s *Store) MarkReadByScope(ctx context.Context, scope string, targetID int64, tagName string) (int64, error) {
-	tx, beginErr := s.db.BeginTx(ctx, nil)
-	if beginErr != nil {
-		return 0, beginErr
-	}
-	defer tx.Rollback()
-	var res sql.Result
-	var err error
-	switch scope {
-	case "all":
-		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0`)
-	case "starred":
-		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_starred = 1 AND is_read = 0 AND is_deleted = 0`)
-	case "feed":
-		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE feed_id = ? AND is_read = 0 AND is_deleted = 0`, targetID)
-	case "folder":
-		res, err = tx.ExecContext(ctx, `UPDATE articles SET is_read = 1 WHERE is_read = 0 AND is_deleted = 0 AND feed_id IN (SELECT id FROM feeds WHERE folder_id = ?)`, targetID)
-	case "tag":
-		res, err = tx.ExecContext(ctx, `
-			UPDATE articles SET is_read = 1
-			WHERE is_read = 0 AND is_deleted = 0 AND id IN (
-				SELECT at.article_id FROM article_tags at JOIN tags t ON t.id = at.tag_id WHERE LOWER(t.name) = LOWER(?)
-			)
-		`, tagName)
-	default:
-		return 0, fmt.Errorf("unknown scope %q", scope)
-	}
+	return s.SetReadByScope(ctx, scope, targetID, tagName, true)
+}
+
+// SetReadByScope changes all saved, non-deleted entries in the requested scope,
+// independent of reader filters or pagination, and captures optional sync state.
+func (s *Store) SetReadByScope(ctx context.Context, scope string, targetID int64, tagName string, read bool) (int64, error) {
+	clause, args, err := readGraceScope(scope, targetID, tagName)
 	if err != nil {
 		return 0, err
 	}
-	// Explicit bulk actions dismiss grace entries too, even if already read.
-	clause, args, scopeErr := readGraceScope(scope, targetID, tagName)
-	if scopeErr != nil {
-		return 0, scopeErr
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
 	}
+	defer tx.Rollback()
+	value := 0
+	if read {
+		value = 1
+	}
+	updateArgs := append([]any{value}, args...)
+	updateArgs = append(updateArgs, value)
+	res, err := tx.ExecContext(ctx, "UPDATE articles SET is_read=? WHERE id IN (SELECT a.id FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE "+clause+" AND a.is_deleted=0) AND is_read<>?", updateArgs...)
+	if err != nil {
+		return 0, err
+	}
+	// Explicit bulk actions cancel delayed hiding, even for already-read entries.
 	if _, err = tx.ExecContext(ctx, "DELETE FROM read_grace WHERE article_id IN (SELECT a.id FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE "+clause+")", args...); err != nil {
 		return 0, err
 	}
-	n, _ := res.RowsAffected()
-	_ = s.cloudCapture(ctx, tx)
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if err = s.cloudCapture(ctx, tx); err != nil {
+		return 0, err
+	}
 	return n, tx.Commit()
 }
 

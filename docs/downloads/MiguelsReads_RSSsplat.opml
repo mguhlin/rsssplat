@@ -4,7 +4,6 @@
     <title>RSSsplat Subscriptions</title>
   </head>
   <body>
-    <outline text="Control Alt Achieve" title="Control Alt Achieve" type="rss" xmlUrl="https://www.controlaltachieve.com/feeds/posts/default" htmlUrl="https://www.controlaltachieve.com/"></outline>
     <outline text="EdTech" title="EdTech">
       <outline text="!SplatWorks" title="!SplatWorks" type="rss" xmlUrl="https://drawsplat.org/blog/drawsplat.rss" htmlUrl="https://splatworks.org/blog/"></outline>
       <outline text="Another Think Coming" title="Another Think Coming" type="rss" xmlUrl="https://mguhlin.org/feed/" htmlUrl="https://mguhlin.org/"></outline>
@@ -12,6 +11,7 @@
       <outline text="Blog | @mcleod" title="Blog | @mcleod" type="rss" xmlUrl="https://dangerouslyirrelevant.org/feed" htmlUrl="https://dangerouslyirrelevant.org"></outline>
       <outline text="Blue Skunk Blog" title="Blue Skunk Blog" type="rss" xmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/rss.xml" htmlUrl="http://doug-johnson.squarespace.com/blue-skunk-blog/"></outline>
       <outline text="Control Alt Achieve" title="Control Alt Achieve" type="rss" xmlUrl="https://www.blogger.com/feeds/996378730884778735/posts/default" htmlUrl="https://www.controlaltachieve.com/"></outline>
+      <outline text="Control Alt Achieve" title="Control Alt Achieve" type="rss" xmlUrl="https://www.controlaltachieve.com/feeds/posts/default" htmlUrl="https://www.controlaltachieve.com/"></outline>
       <outline text="Cool Cat Teacher Blog" title="Cool Cat Teacher Blog" type="rss" xmlUrl="https://www.coolcatteacher.com/feed/" htmlUrl="https://www.coolcatteacher.com/"></outline>
       <outline text="Cult of Pedagogy" title="Cult of Pedagogy" type="rss" xmlUrl="https://www.cultofpedagogy.com/feed/" htmlUrl="https://www.cultofpedagogy.com"></outline>
       <outline text="Daily-Ink by David Truss | Writing is my artistic expression. My keyboard is my brush. Words are my medium. My blog is my canvas. And committing to writing daily makes me feel like an artist." title="Daily-Ink by David Truss | Writing is my artistic expression. My keyboard is my brush. Words are my medium. My blog is my canvas. And committing to writing daily makes me feel like an artist." type="rss" xmlUrl="https://daily-ink.davidtruss.com/feed/" htmlUrl="https://daily-ink.davidtruss.com"></outline>
@@ -22,6 +22,7 @@
       <outline text="Scott H Young - Learn faster, achieve more" title="Scott H Young - Learn faster, achieve more" type="rss" xmlUrl="https://www.scotthyoung.com/blog/feed/" htmlUrl="https://www.scotthyoung.com/blog/"></outline>
       <outline text="Stephen&#39;s Web ~ OLDaily" title="Stephen&#39;s Web ~ OLDaily" type="rss" xmlUrl="https://www.downes.ca/news/OLDaily.xml" htmlUrl="http://www.downes.ca/"></outline>
       <outline text="Troy Patterson - Educator, Podcaster, Writer, Photographer" title="Troy Patterson - Educator, Podcaster, Writer, Photographer" type="rss" xmlUrl="https://troypatterson.me/feed/" htmlUrl="https://troypatterson.me/"></outline>
+      <outline text="Wes Fryer: everywhere Wes shares" title="Wes Fryer: everywhere Wes shares" type="rss" xmlUrl="https://wesfryer.com/feed.xml" htmlUrl="https://wesfryer.com/newsroom/"></outline>
     </outline>
     <outline text="Education" title="Education">
       <outline text="Agile Learning" title="Agile Learning" type="rss" xmlUrl="https://derekbruff.org/feed/" htmlUrl="https://derekbruff.org"></outline>
