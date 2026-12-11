@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/wailsapp/wails/v2"
+	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
@@ -46,10 +48,15 @@ func main() {
 	}
 
 	fetcher := feed.NewFetcher(store, media, nil)
-	svc := app.NewService(store, media, fetcher, dataDir, *dataDirFlag == "")
+	svc := app.NewService(store, media, fetcher, dataDir, runtime.GOOS != "darwin" && *dataDirFlag == "")
+	var appMenu *menu.Menu
+	if runtime.GOOS == "darwin" {
+		appMenu = menu.NewMenuFromItems(menu.AppMenu(), menu.EditMenu(), menu.WindowMenu())
+	}
 
 	err = wails.Run(&options.App{
 		Title:     "RSSsplat",
+		Menu:      appMenu,
 		Width:     1360,
 		Height:    860,
 		MinWidth:  900,

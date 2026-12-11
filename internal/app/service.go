@@ -27,7 +27,7 @@ import (
 	"rsssplat/internal/storage/sqlite"
 )
 
-const AppVersion = "0.3.12"
+const AppVersion = "0.3.13"
 
 //go:embed locale_template.json
 var englishLocaleTemplate []byte
@@ -241,7 +241,7 @@ func (s *Service) GetWorkspace() (WorkspaceSnapshot, error) {
 		return WorkspaceSnapshot{}, err
 	}
 	customLoc, _ := s.store.GetCustomLocale(ctx)
-	languages, selected := executableLanguages(cfg.Locale)
+	languages, selected := executableLanguages(cfg.Locale, s.dataDir)
 	if cfg.Locale != "custom" {
 		customLoc = selected
 	}

@@ -1,11 +1,11 @@
 # RSSsplat
 
-**RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on both **Linux** and **Windows** while sharing one portable `./data/` folder.
+**RSSsplat** is a clean-room, portable, offline-first desktop RSS, Atom, RDF, and JSON Feed reader written in Go with a standalone desktop window (Wails v2). It is designed to live in a single folder on a USB flash drive and run on **Linux** and **Windows** while sharing one portable `./data/` folder. A separate universal **macOS** app supports Apple Silicon and Intel with private per-user storage.
 
-**Current releases: desktop v0.3.12-preview · Android v0.3.12-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
+**Current releases: desktop v0.3.13-preview · Android v0.3.12-preview** — [downloads and checks](https://mguhlin.github.io/rsssplat/).
 
 ## Features
-- **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux).
+- **No browser required:** Runs in its own standalone desktop window (OS WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS).
 - **Portable USB storage:** All feeds, articles, read/star states, tags, rules, settings, favicons, and cached embedded images are stored inside `./data/` next to the binary (`--data-dir` overrides the path).
 - **Read aloud:** Listen to saved article text with installed local voices, pause/resume, stop and adjustable speed. Windows uses its speech voices; Linux needs eSpeak NG; Android selects an installed offline voice.
 - **Feed folders:** Multi-select subscriptions and create a topic folder during the move; rename folders and collapse groups and remove a folder while keeping its feeds and saved articles.
@@ -23,6 +23,7 @@ Choose **Read aloud** in an open article. **Pause / Resume**, **Stop**, and **Sp
 
 - **Windows:** Uses installed Windows speech voices through Windows PowerShell and System.Speech. Speech integration is cross-built; native Windows audio remains unqualified.
 - **Linux:** Install your distribution's `espeak-ng` package (for example, `sudo apt install espeak-ng` on Debian/Ubuntu). The older `espeak` executable is also supported. No separate engine is bundled in the portable ZIP. Missing engines produce setup guidance without changing saved articles.
+- **macOS:** Uses the built-in `say` engine and installed system voice. Pause/resume, Stop and speed use local system controls; no voice service or helper download is added.
 - **Android:** Uses the system text-to-speech engine with an installed offline voice matching the device language. Install a voice through Android's text-to-speech settings if one is unavailable. Pause/resume repeats the current short section; it does not resume at an exact word. Long articles are split into bounded sections. Physical-device voice/audio behavior remains unqualified.
 
 Speed is saved on the current device. Changing desktop speed restarts the article; changing Android speed restarts its current section. Playback is foreground reading, rather than a background audio service. Text over the stated read-aloud size limit produces an error and stays available to read normally.
@@ -94,6 +95,18 @@ go test -fuzz=FuzzParseOPML -fuzztime=5s ./internal/core/portable
 The interface uses the shared purple/neutral SplatWorks palette, compact reader controls, visible keyboard focus, and rainbow header. Choose English, Spanish, Vietnamese, Arabic, Chinese, Hindi or Urdu in Settings. Arabic and Urdu use RTL layout. Feed text, titles, folder names and tags remain as authored. Some diagnostics and long help text can fall back to English; translations are engineering drafts awaiting native-speaker review.
 
 Optional translations are small JSON text packs in `languages/` beside the desktop binary, not language engines compiled into it. Delete an unwanted `es.json`, `vi.json`, `ar.json`, `zh.json`, `hi.json` or `ur.json` while the app is closed. Missing packs disappear from the selector and fall back to English. Restore them from this source folder. Keep English without extra packs with `RSSSPLAT_LANGUAGES='' ./scripts/build-portable.sh`, or list only the codes you need. Download the portable ZIP for the complete set. The existing flat custom-locale import remains supported, with a full English UI template.
+
+## macOS desktop preview
+
+The universal `RSSSplat-macOS-universal.zip` contains **RSSsplat.app** for Apple Silicon and Intel Macs running **macOS 13 or newer**. Extract it and move RSSsplat.app to Applications. It uses the system WKWebView and installed speech voice; Node, Go and a separate web browser are unnecessary for reading.
+
+This preview has an **ad hoc integrity signature**, without an Apple Developer ID signature or notarization. A browser-downloaded copy may be blocked by Gatekeeper. Review the publisher/download before using macOS’s per-app **Privacy & Security → Open Anyway** route. Do not disable Gatekeeper globally. Managed Macs may require administrator approval. See [Apple’s instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
+
+Feeds, articles, settings, media and removable language packs are stored in `~/Library/Application Support/RSSSplat/`, outside the immutable app bundle. Replacing the application keeps this data. Deleting the application leaves the reading library in place. `--data-dir` remains available for an explicit alternate library. Optional language files are copied from the app once; removing a per-user pack while RSSsplat is closed keeps it removed. Native Application/Edit/Window menus enable standard Cmd+C/V/X/A/Z/Q shortcuts.
+
+Automatic refresh runs while the app is open. Wi-Fi-only scheduling uses Network.framework to reject expensive, constrained and unknown routes. Manual refresh uses the current connection. Native runner launch and core tests are separate from physical-device, VoiceOver, minimum-OS and downloaded Gatekeeper qualification; see [Mac build and qualification](docs/macos.md).
+
+Build on a Mac with Xcode command line tools, Go 1.27.4, Node 22.23.5 and `go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`, then run `./scripts/build-macos.sh`. The workflow builds one universal ZIP, extracts those exact bytes and runs launch checks on both Apple Silicon and Intel macOS runners.
 
 ## Native Android preview
 

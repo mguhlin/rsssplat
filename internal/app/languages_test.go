@@ -32,3 +32,32 @@ func TestOptionalLanguagePacks(t *testing.T) {
 		t.Fatal("unsafe locale selected")
 	}
 }
+
+func TestMacLanguageCopiesPreserveEditsAndRemovals(t *testing.T) {
+	source, destination := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(source, "es.json"), []byte(`{"code":"es"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(source, "vi.json"), []byte(`{"code":"vi"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(destination, "es.json"), []byte("custom pack"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := seedLanguagePacks(source, destination); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(destination, "es.json"))
+	if err != nil || string(data) != "custom pack" {
+		t.Fatal("custom pack overwritten", err)
+	}
+	if err := os.Remove(filepath.Join(destination, "vi.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := seedLanguagePacks(source, destination); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(destination, "vi.json")); !os.IsNotExist(err) {
+		t.Fatal("removed pack restored", err)
+	}
+}

@@ -1,0 +1,66 @@
+name: macOS desktop preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['main.go', 'internal/**', 'frontend/**', 'build/**', 'scripts/build-macos.sh', 'scripts/check-macos.py', 'scripts/copy-languages.py', 'languages/**', 'go.mod', 'go.sum', 'wails.json', '.github/workflows/macos.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22.23.5'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build production frontend
+        run: cd frontend && npm ci && npm run build
+      - name: Native Go checks and offline speech rendering
+        run: go test -race ./... && go vet ./internal/...
+      - name: Install matching Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+      - name: Build and package universal app
+        run: ./scripts/build-macos.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RSSSplat-macOS-universal
+          path: dist/macos/*
+          if-no-files-found: error
+          retention-days: 14
+  launch:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: RSSSplat-macOS-universal
+          path: dist/macos
+      - name: Verify and launch the extracted app
+        run: python3 scripts/check-macos.py dist/macos/RSSSplat-macOS-universal.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: macOS-checks-${{ matrix.runner }}
+          path: |
+            dist/macos/macOS-checks-*.json
+            dist/macos/macOS-reader-*.png
+            dist/macos/macOS-launch-*.log
+          if-no-files-found: warn
+          retention-days: 14

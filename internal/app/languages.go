@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
+	"strings"
 )
 
 type Language struct {
@@ -55,10 +57,67 @@ func readLanguages(dir, selected string) ([]Language, map[string]string) {
 	return languages, dict
 }
 
-func executableLanguages(selected string) ([]Language, map[string]string) {
+func executableLanguages(selected, dataDir string) ([]Language, map[string]string) {
 	exe, err := os.Executable()
 	if err != nil {
 		return readLanguages("", selected)
 	}
+	if runtime.GOOS == "darwin" {
+		dir := filepath.Join(dataDir, "languages")
+		// Keep removable per-user copies outside the immutable app bundle.
+		_ = seedLanguagePacks(filepath.Join(filepath.Dir(filepath.Dir(exe)), "Resources", "languages"), dir)
+		return readLanguages(dir, selected)
+	}
 	return readLanguages(filepath.Join(filepath.Dir(exe), "languages"), selected)
+}
+
+func seedLanguagePacks(source, destination string) error {
+	marker := filepath.Join(destination, ".seeded")
+	if _, err := os.Stat(marker); err == nil {
+		return nil
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	if err := os.MkdirAll(destination, 0700); err != nil {
+		return err
+	}
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.Type()&os.ModeSymlink != 0 || entry.IsDir() || !languageCode.MatchString(strings.TrimSuffix(name, ".json")) || filepath.Ext(name) != ".json" {
+			continue
+		}
+		input, err := os.Open(filepath.Join(source, name))
+		if err != nil {
+			return err
+		}
+		data, err := io.ReadAll(io.LimitReader(input, 512*1024+1))
+		input.Close()
+		if err != nil {
+			return err
+		}
+		if len(data) > 512*1024 {
+			continue
+		}
+		out, err := os.OpenFile(filepath.Join(destination, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if os.IsExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		_, writeErr := out.Write(data)
+		closeErr := out.Close()
+		if writeErr != nil || closeErr != nil {
+			_ = os.Remove(filepath.Join(destination, name))
+			if writeErr != nil {
+				return writeErr
+			}
+			return closeErr
+		}
+	}
+	return os.WriteFile(marker, []byte("Optional language packs copied. Removed packs stay removed.\n"), 0600)
 }

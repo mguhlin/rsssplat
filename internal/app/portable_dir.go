@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -29,11 +30,27 @@ func ResolveDataDir(override string) (string, error) {
 	if resolved, err := filepath.EvalSymlinks(exePath); err == nil {
 		exePath = resolved
 	}
-	dir := filepath.Join(filepath.Dir(exePath), "data")
+	dir, err := defaultDataDir(runtime.GOOS, exePath, os.UserConfigDir)
+	if err != nil {
+		return "", err
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("create portable data dir %s: %w", dir, err)
 	}
 	return dir, nil
+}
+
+// macOS bundles are immutable and may be translocated by Gatekeeper. Keep user
+// state in Application Support instead of writing inside the signed app.
+func defaultDataDir(platform, executable string, userConfigDir func() (string, error)) (string, error) {
+	if platform == "darwin" {
+		config, err := userConfigDir()
+		if err != nil {
+			return "", fmt.Errorf("locate application support: %w", err)
+		}
+		return filepath.Join(config, "RSSSplat"), nil
+	}
+	return filepath.Join(filepath.Dir(executable), "data"), nil
 }
 
 // WriteFileAtomic stages bytes in a private temp file inside the destination directory,
