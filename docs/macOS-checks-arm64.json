@@ -4,7 +4,7 @@
   "sha256": "0041fe07edf11b5d20caee4adab90cd276ca1eac66793ea82645c5d19ad5dee6",
   "source_revision": "54f1d35ae0d7673441782158a9786afd7ede5839",
   "host_architecture": "arm64",
-  "reason": "GitHub-hosted Apple Silicon runner is queued. No native Apple Silicon runtime PASS is claimed.",
+  "reason": "The GitHub-hosted Apple Silicon job ended without receiving a runner. No native Apple Silicon runtime PASS is claimed.",
   "workflow_url": "https://github.com/mguhlin/rsssplat/actions/runs/48843377344",
   "checks": [
     "Universal arm64 slice verified by lipo on the build host"
