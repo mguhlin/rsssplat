@@ -155,6 +155,11 @@ func (s *Service) cloudFile(path string, initialize bool, epoch uint64) error {
 				return fmt.Errorf("sync file was not changed: %w", err)
 			}
 		}
+		if syncfile.IsLegacy(before) {
+			if err = s.backupLegacySync(before); err != nil {
+				return fmt.Errorf("sync upgrade backup failed; shared file was not changed: %w", err)
+			}
+		}
 		if s.cloudEpoch.Load() != epoch {
 			return errors.New("sync disconnected")
 		}
@@ -284,4 +289,40 @@ func (s *Service) ContinueCloudReading() (model.Article, error) {
 		return model.Article{}, errors.New("this entry is no longer in the feed; its reading state is still saved")
 	}
 	return s.LoadSyncedArticle(id)
+}
+
+// Keep an immutable content-addressed recovery copy before converting a v1 file.
+func (s *Service) backupLegacySync(data []byte) error {
+	directory := filepath.Join(s.dataDir, "backups")
+	if err := os.MkdirAll(directory, 0700); err != nil {
+		return err
+	}
+	sum := sha256.Sum256(data)
+	path := filepath.Join(directory, fmt.Sprintf("sync-v1-%x.json", sum))
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if errors.Is(err, os.ErrExist) {
+		saved, e := os.ReadFile(path)
+		if e != nil {
+			return e
+		}
+		if sha256.Sum256(saved) != sum {
+			return errors.New("existing sync backup differs")
+		}
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	_, err = file.Write(data)
+	if err == nil {
+		err = file.Sync()
+	}
+	closed := file.Close()
+	if err == nil {
+		err = closed
+	}
+	if err != nil {
+		_ = os.Remove(path)
+	}
+	return err
 }

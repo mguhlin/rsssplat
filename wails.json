@@ -12,7 +12,7 @@
   },
   "info": {
     "productName": "RSSsplat",
-    "productVersion": "0.3.13",
+    "productVersion": "0.3.14",
     "comments": "Portable offline RSS, Atom, and RDF desktop reader"
   }
 }

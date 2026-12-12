@@ -73,20 +73,21 @@ func cloudActor(ctx context.Context, tx *sql.Tx) (string, error) {
 	id := sha256.Sum256([]byte(seed + "\n" + host + "\n" + runtime.GOOS + "\n" + os.Getenv("USER") + os.Getenv("USERNAME")))
 	return "desktop-" + hex.EncodeToString(id[:16]), nil
 }
-func cloudChange(ctx context.Context, tx *sql.Tx, kind, key string, value syncfile.Value) error {
+func cloudChange(ctx context.Context, tx *sql.Tx, kind, key string, value syncfile.Value, forceUnread ...bool) error {
 	old, exists, e := cloudRecord(ctx, tx, kind, key)
 	if e != nil {
 		return e
 	}
+	force := kind == "read" && value.Bool != nil && !*value.Bool && len(forceUnread) > 0 && forceUnread[0]
 	if exists {
 		same := syncfile.Fingerprint(old.Value) == syncfile.Fingerprint(value)
 		if kind == "read" || kind == "star" {
 			same = *old.Value.Bool == *value.Bool
 		}
-		if same {
+		if same && !force {
 			return nil
 		}
-	} else if (kind == "read" || kind == "star") && !*value.Bool {
+	} else if !force && (kind == "read" || kind == "star") && !*value.Bool {
 		return nil
 	}
 	actor, e := cloudActor(ctx, tx)
@@ -135,6 +136,22 @@ func cloudJournalArticle(ctx context.Context, tx *sql.Tx, id int64) error {
 	v.Bool = &star
 	return cloudChange(ctx, tx, "star", key, v)
 }
+
+// Explicit unread is a new intent even if this device already shows unread.
+// Automatic snapshots and reopening already-read entries stay no-ops.
+func cloudUnreadIntent(ctx context.Context, tx *sql.Tx, id int64) error {
+	v, _, _, err := cloudArticleValue(ctx, tx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	unread := false
+	v.Bool = &unread
+	return cloudChange(ctx, tx, "read", syncfile.ArticleKey(v.Feed, v.GUID, v.URL), v, true)
+}
+
 func (s *Store) cloudCapture(ctx context.Context, tx *sql.Tx) error {
 	rows, e := tx.QueryContext(ctx, "SELECT f.feed_url,f.title,coalesce(d.name,'') FROM feeds f LEFT JOIN folders d ON d.id=f.folder_id")
 	if e != nil {
@@ -454,6 +471,11 @@ func (s *Store) cloudSetState(ctx context.Context, id int64, column string, valu
 	}
 	if column == "is_read" {
 		if _, e = tx.ExecContext(ctx, "DELETE FROM read_grace WHERE article_id=?", id); e != nil {
+			return e
+		}
+	}
+	if !value && column == "is_read" {
+		if e = cloudUnreadIntent(ctx, tx, id); e != nil {
 			return e
 		}
 	}

@@ -75,3 +75,51 @@ func TestSharedFileAuthorityAndRecovery(t *testing.T) {
 		t.Fatal("cancelled file changed")
 	}
 }
+
+func TestLegacySyncUpgradeKeepsBackupAndRefusesBackupFailure(t *testing.T) {
+	store, e := sqlite.Open(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer store.Close()
+	data := []byte(`{"format":"rsssplat-sync/v1","records":[]}`)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "shared.json")
+	if e = os.WriteFile(path, data, 0600); e != nil {
+		t.Fatal(e)
+	}
+	svc := &Service{store: store, dataDir: t.TempDir()}
+	if e = svc.cloudFile(path, false, 0); e != nil {
+		t.Fatal(e)
+	}
+	files, e := filepath.Glob(filepath.Join(svc.dataDir, "backups", "sync-v1-*.json"))
+	if e != nil || len(files) != 1 {
+		t.Fatal("missing migration backup", files, e)
+	}
+	saved, _ := os.ReadFile(files[0])
+	if string(saved) != string(data) {
+		t.Fatal("backup differs")
+	}
+	upgraded, _ := os.ReadFile(path)
+	if syncfile.IsLegacy(upgraded) {
+		t.Fatal("shared file was not upgraded")
+	}
+	if _, e = syncfile.Decode(upgraded); e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile(path, data, 0600); e != nil {
+		t.Fatal(e)
+	}
+	blocked := filepath.Join(t.TempDir(), "not-a-directory")
+	if e = os.WriteFile(blocked, []byte("sentinel"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	svc.dataDir = blocked
+	if e = svc.cloudFile(path, false, 0); e == nil {
+		t.Fatal("upgrade continued without recovery backup")
+	}
+	actual, _ := os.ReadFile(path)
+	if string(actual) != string(data) {
+		t.Fatal("backup failure changed shared bytes")
+	}
+}

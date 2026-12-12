@@ -13,6 +13,7 @@ shutil.rmtree(b,ignore_errors=True);(b/'classes').mkdir(parents=True);(b/'dex').
 for ext,codec in [('mp3','libmp3lame'),('m4a','aac'),('ogg','libvorbis')]:
  m.run(['ffmpeg','-v','error','-f','lavfi','-i','sine=frequency=440:duration=3','-c:a',codec,b/'assets'/('sample.'+ext)])
 m.run(['ffmpeg','-v','error','-f','lavfi','-i','color=c=purple:s=160x120:r=15:d=3','-f','lavfi','-i','sine=frequency=440:duration=3','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',b/'assets/sample.mp4'])
+(b/'assets/go-sync-cases.json').write_bytes(subprocess.check_output(['go','run','-buildvcs=false','scripts/sync-cases.go'],cwd=root.parent))
 (b/'assets/go-sync.json').write_bytes(subprocess.check_output(['go','run','-buildvcs=false','scripts/sync-fixture.go'],cwd=root.parent))
 suites=[file.stem for file in sources]
 manifest='<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="'+target+'.tests"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/><application android:label="RSSSplat checks"/>'

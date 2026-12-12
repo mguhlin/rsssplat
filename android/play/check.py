@@ -13,7 +13,7 @@ bundletool=Path.home()/'.cache/rsssplat-play-toolchain/bundletool-all-1.18.3.jar
 subprocess.run(['java','-jar',str(bundletool),'install-apks','--apks='+str(output/'RSSsplat-Plus-local-test.apks'),'--device-id='+a.serial,'--adb='+str(a.adb)],check=True)
 adb('install','-r','/tmp/rsssplat-plus-android-tests/signed-tests.apk')
 results={}
-for name in ['PlusChecks','ReaderChecks','UXChecks','DateChecks','SubscriptionChecks','SecurityChecks','ReadingChecks','PullRefreshChecks','RefreshChecks','ReadingToolsChecks']:
+for name in ['PlusChecks','ReaderChecks','UXChecks','DateChecks','SubscriptionChecks','SecurityChecks','ReadingChecks','PullRefreshChecks','RefreshChecks','ReadingToolsChecks','SyncCausalChecks']:
  result=adb('shell','am','instrument','-w',package+'.tests/org.splatworks.rsssplat.'+name);(a.logs/(name+'.log')).write_text(result)
  if 'result=PASS:' not in result or 'result=FAIL' in result:raise SystemExit('Failed '+name+': '+str(a.logs/(name+'.log')))
  line=next(line for line in result.splitlines()if 'result=PASS:' in line);results[name]=line;print(line,flush=True)

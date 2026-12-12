@@ -115,3 +115,116 @@ func TestOptionalSyncCatalogAndIndependentOfflineChanges(t *testing.T) {
 		t.Fatal("sync resurrected locally removed subscription")
 	}
 }
+
+func TestUnreadIntentOfflineReadAndObservedRead(t *testing.T) {
+	ctx := context.Background()
+	phone, e := Open(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer phone.Close()
+	laptop, e := Open(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer laptop.Close()
+	f, e := phone.CreateFeed(ctx, model.Feed{Title: "Shared", FeedURL: "https://example.org/shared"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	id, _, e := phone.UpsertArticle(ctx, model.Article{FeedID: f.ID, GUID: "intent", Title: "Keep", URL: "https://example.org/intent", IsStarred: true, ContentHTML: "<p>saved</p>"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	base, e := phone.CloudSnapshot(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = laptop.CloudMerge(ctx, base); e != nil {
+		t.Fatal(e)
+	}
+	rows, e := laptop.QueryArticles(ctx, model.ArticleQuery{Scope: "all"})
+	if e != nil || len(rows) != 1 {
+		t.Fatal(e)
+	}
+	other := rows[0].ID
+	// The phone already shows unread. An explicit reminder still records intent.
+	if e = phone.SetArticleRead(ctx, id, false); e != nil {
+		t.Fatal(e)
+	}
+	if e = laptop.SetArticleRead(ctx, other, true); e != nil {
+		t.Fatal(e)
+	}
+	p, _ := phone.CloudSnapshot(ctx)
+	l, _ := laptop.CloudSnapshot(ctx)
+	for i := range p.Records {
+		if p.Records[i].Kind == "read" {
+			p.Records[i].Stamp = 1
+		}
+	}
+	for i := range l.Records {
+		if l.Records[i].Kind == "read" {
+			l.Records[i].Stamp = 9000000000000000
+		}
+	}
+	if _, e = phone.CloudMerge(ctx, l); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = laptop.CloudMerge(ctx, p); e != nil {
+		t.Fatal(e)
+	}
+	for _, pair := range []struct {
+		s  *Store
+		id int64
+	}{{phone, id}, {laptop, other}} {
+		a, e := pair.s.GetArticle(ctx, pair.id)
+		if e != nil || a.IsRead || !a.IsStarred {
+			t.Fatal("offline unread reminder lost", a, e)
+		}
+	}
+	// Reading after receiving the reminder must clear it and reject stale replay.
+	if _, e = laptop.OpenReadArticle(ctx, other); e != nil {
+		t.Fatal(e)
+	}
+	later, e := laptop.CloudSnapshot(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = phone.CloudMerge(ctx, later); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = laptop.CloudMerge(ctx, p); e != nil {
+		t.Fatal(e)
+	}
+	for _, pair := range []struct {
+		s  *Store
+		id int64
+	}{{phone, id}, {laptop, other}} {
+		a, e := pair.s.GetArticle(ctx, pair.id)
+		if e != nil || !a.IsRead || !a.IsStarred {
+			t.Fatal("observed read lost", a, e)
+		}
+	}
+	// Reopening already-read content cannot mint a new read-state edit.
+	before, _ := laptop.CloudSnapshot(ctx)
+	if _, e = laptop.OpenReadArticle(ctx, other); e != nil {
+		t.Fatal(e)
+	}
+	after, _ := laptop.CloudSnapshot(ctx)
+	var left, right syncfile.Record
+	for _, r := range before.Records {
+		if r.Kind == "read" {
+			left = r
+		}
+	}
+	for _, r := range after.Records {
+		if r.Kind == "read" {
+			right = r
+		}
+	}
+	lb, _ := syncfile.Encode(syncfile.Document{Format: syncfile.Format, Records: []syncfile.Record{left}})
+	rb, _ := syncfile.Encode(syncfile.Document{Format: syncfile.Format, Records: []syncfile.Record{right}})
+	if string(lb) != string(rb) {
+		t.Fatal("reopening already-read article created a new read edit")
+	}
+}

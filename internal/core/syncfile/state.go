@@ -16,7 +16,8 @@ import (
 	"strings"
 )
 
-const Format = "rsssplat-sync/v1"
+const Format = "rsssplat-sync/v2"
+const LegacyFormat = "rsssplat-sync/v1"
 const MaxBytes = 16 << 20
 const MaxRecords = 100000
 const MaxCounter int64 = 9007199254740991
@@ -33,13 +34,22 @@ type Value struct {
 	Position  int    `json:"position,omitempty"`
 	Published int64  `json:"published,omitempty"`
 }
+
+// ReadVersion is an active causal edit (a device/counter dot). Only concurrent
+// edits remain active; the clock retains knowledge of superseded edits.
+type ReadVersion struct {
+	Actor   string `json:"actor"`
+	Counter int64  `json:"counter"`
+	Value   *bool  `json:"value"`
+}
 type Record struct {
-	Kind  string           `json:"kind"`
-	Key   string           `json:"key"`
-	Value Value            `json:"value"`
-	Clock map[string]int64 `json:"clock"`
-	Stamp int64            `json:"stamp"`
-	Actor string           `json:"actor"`
+	ReadVersions []ReadVersion    `json:"read_versions,omitempty"`
+	Kind         string           `json:"kind"`
+	Key          string           `json:"key"`
+	Value        Value            `json:"value"`
+	Clock        map[string]int64 `json:"clock"`
+	Stamp        int64            `json:"stamp"`
+	Actor        string           `json:"actor"`
 }
 type Document struct {
 	Format  string   `json:"format"`
@@ -110,7 +120,54 @@ func Valid(r Record) error {
 	default:
 		return errors.New("unsupported sync record")
 	}
+	if r.ReadVersions != nil && len(r.ReadVersions) == 0 {
+		return errors.New("empty causal read versions")
+	}
+	if r.Kind != "read" && r.ReadVersions != nil {
+		return errors.New("read versions on another field")
+	}
+	if r.Kind == "read" && len(r.ReadVersions) > 0 {
+		if len(r.ReadVersions) > 32 {
+			return errors.New("too many concurrent read versions")
+		}
+		seen := map[string]bool{}
+		read := true
+		for _, v := range r.ReadVersions {
+			if !actorRE.MatchString(v.Actor) || v.Counter < 1 || v.Counter != r.Clock[v.Actor] || v.Value == nil || seen[v.Actor] {
+				return errors.New("invalid causal read version")
+			}
+			seen[v.Actor] = true
+			read = read && *v.Value
+		}
+		if read != *r.Value.Bool {
+			return errors.New("read value differs from causal versions")
+		}
+	}
 	return nil
+}
+
+// Normalize imports an already-resolved v1/local record as a single baseline.
+// It cannot reconstruct conflicts that the old timestamp policy already lost.
+func Normalize(r Record) (Record, error) {
+	if err := Valid(r); err != nil {
+		return r, err
+	}
+	if r.Kind == "read" && len(r.ReadVersions) == 0 {
+		r.ReadVersions = []ReadVersion{{Actor: r.Actor, Counter: r.Clock[r.Actor], Value: r.Value.Bool}}
+	}
+	if len(r.ReadVersions) > 0 {
+		r.ReadVersions = append([]ReadVersion(nil), r.ReadVersions...)
+		sort.Slice(r.ReadVersions, func(i, j int) bool { return r.ReadVersions[i].Actor < r.ReadVersions[j].Actor })
+	}
+	return r, nil
+}
+
+// IsLegacy is used only after Decode succeeds, to preserve pre-upgrade bytes.
+func IsLegacy(data []byte) bool {
+	var header struct {
+		Format string `json:"format"`
+	}
+	return json.Unmarshal(data, &header) == nil && header.Format == LegacyFormat
 }
 func Decode(data []byte) (Document, error) {
 	if len(data) == 0 || len(data) > MaxBytes {
@@ -150,14 +207,20 @@ func Decode(data []byte) (Document, error) {
 	if e := decoder.Decode(&trailing); e != io.EOF {
 		return document, errors.New("trailing sync data")
 	}
-	if document.Format != Format || document.Records == nil || len(document.Records) > MaxRecords {
+	if (document.Format != Format && document.Format != LegacyFormat) || document.Records == nil || len(document.Records) > MaxRecords {
 		return document, errors.New("unsupported sync format or size")
 	}
-	for _, record := range document.Records {
-		if e := Valid(record); e != nil {
-			return document, e
+	for i, record := range document.Records {
+		if record.Kind == "read" && ((document.Format == Format && len(record.ReadVersions) == 0) || (document.Format == LegacyFormat && record.ReadVersions != nil)) {
+			return document, errors.New("read metadata does not match sync format; upgrade every device")
 		}
+		normalized, err := Normalize(record)
+		if err != nil {
+			return document, err
+		}
+		document.Records[i] = normalized
 	}
+	document.Format = Format
 	return document, nil
 }
 func Encode(d Document) ([]byte, error) {
@@ -165,10 +228,12 @@ func Encode(d Document) ([]byte, error) {
 		return nil, errors.New("invalid sync document")
 	}
 	sort.Slice(d.Records, func(i, j int) bool { return Index(d.Records[i]) < Index(d.Records[j]) })
-	for _, r := range d.Records {
-		if e := Valid(r); e != nil {
-			return nil, e
+	for i, r := range d.Records {
+		normalized, err := Normalize(r)
+		if err != nil {
+			return nil, err
 		}
+		d.Records[i] = normalized
 	}
 	b, e := json.Marshal(d)
 	if len(b) > MaxBytes {
@@ -193,17 +258,25 @@ func order(a, b Record) int {
 	if n := strings.Compare(a.Actor, b.Actor); n != 0 {
 		return n
 	}
-	return strings.Compare(Fingerprint(a.Value), Fingerprint(b.Value))
+	av, bv := a.Value, b.Value
+	if a.Kind == "read" {
+		av.Bool = nil
+		bv.Bool = nil
+	} // Metadata ranking is independent of the resolved read bit.
+	return strings.Compare(Fingerprint(av), Fingerprint(bv))
 }
 func MergeRecord(a, b Record) (Record, error) {
 	if Index(a) != Index(b) {
 		return a, errors.New("different sync identities")
 	}
-	if e := Valid(a); e != nil {
-		return a, e
+	var err error
+	a, err = Normalize(a)
+	if err != nil {
+		return a, err
 	}
-	if e := Valid(b); e != nil {
-		return a, e
+	b, err = Normalize(b)
+	if err != nil {
+		return a, err
 	}
 	clock := map[string]int64{}
 	for actor, n := range a.Clock {
@@ -219,6 +292,45 @@ func MergeRecord(a, b Record) (Record, error) {
 		chosen = b
 	}
 	chosen.Clock = clock
+	if a.Kind == "read" {
+		// Observed-remove multi-value register: retain an edit present on both
+		// sides, or one the other side has not yet observed. Joining only clocks
+		// and a chosen boolean would lose concurrency and break associativity.
+		versions := map[string]ReadVersion{}
+		for _, v := range a.ReadVersions {
+			for _, w := range b.ReadVersions {
+				if v.Actor == w.Actor && v.Counter == w.Counter && *v.Value != *w.Value {
+					return chosen, errors.New("conflicting values for one read edit")
+				}
+			}
+		}
+		retain := func(local, remote Record) {
+			for _, v := range local.ReadVersions {
+				present := false
+				for _, w := range remote.ReadVersions {
+					if v.Actor == w.Actor && v.Counter == w.Counter {
+						present = true
+					}
+				}
+				if present || v.Counter > remote.Clock[v.Actor] {
+					versions[v.Actor] = v
+				}
+			}
+		}
+		retain(a, b)
+		retain(b, a)
+		if len(versions) == 0 {
+			return chosen, errors.New("inconsistent causal read history")
+		}
+		chosen.ReadVersions = nil
+		read := true
+		for _, v := range versions {
+			chosen.ReadVersions = append(chosen.ReadVersions, v)
+			read = read && *v.Value
+		}
+		sort.Slice(chosen.ReadVersions, func(i, j int) bool { return chosen.ReadVersions[i].Actor < chosen.ReadVersions[j].Actor })
+		chosen.Value.Bool = &read
+	}
 	if len(clock) > 32 {
 		return chosen, errors.New("sync record exceeds 32 device clocks")
 	}
@@ -231,8 +343,10 @@ func Merge(documents ...Document) (Document, error) {
 			return Empty(), errors.New("unsupported sync format")
 		}
 		for _, r := range d.Records {
-			if e := Valid(r); e != nil {
-				return Empty(), e
+			var normalizeErr error
+			r, normalizeErr = Normalize(r)
+			if normalizeErr != nil {
+				return Empty(), normalizeErr
 			}
 			index := Index(r)
 			if old, ok := records[index]; ok {
@@ -268,6 +382,9 @@ func Change(old Record, kind, key string, value Value, actor string, sequence, s
 		stamp = old.Stamp + 1
 	}
 	r := Record{Kind: kind, Key: key, Value: value, Clock: clock, Stamp: stamp, Actor: actor}
+	if kind == "read" {
+		r.ReadVersions = []ReadVersion{{Actor: actor, Counter: sequence, Value: value.Bool}}
+	}
 	if e := Valid(r); e != nil {
 		return r, fmt.Errorf("local sync change: %w", e)
 	}

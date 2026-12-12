@@ -29,13 +29,14 @@ final class SyncController {
  private boolean enabled(){return prefs.getBoolean("enabled",false)&&!prefs.getString("uri","").isEmpty();}
  private JSONObject existing(String kind,String key)throws Exception{try(Cursor c=db.rawQuery("SELECT record FROM sync_records WHERE kind=? AND record_key=?",new String[]{kind,key})){return c.moveToFirst()?new JSONObject(c.getString(0)):null;}}
  private void put(JSONObject record)throws Exception{db.execSQL("INSERT OR REPLACE INTO sync_records(kind,record_key,record) VALUES(?,?,?)",new Object[]{record.getString("kind"),record.getString("key"),record.toString()});}
- private void record(String kind,String key,JSONObject value){
+ private void record(String kind,String key,JSONObject value){record(kind,key,value,false);}
+ private void record(String kind,String key,JSONObject value,boolean unreadIntent){
   boolean own=!db.inTransaction();if(own)db.beginTransaction();try{
    if(ignored(value.getString("feed"))){if(own)db.setTransactionSuccessful();return;}
-   JSONObject old=existing(kind,key);if(old!=null){JSONObject prior=old.getJSONObject("value");boolean same=(kind.equals("read")||kind.equals("star"))?prior.getBoolean("value")==value.getBoolean("value"):SyncState.fingerprint(prior).equals(SyncState.fingerprint(value));if(same){if(own)db.setTransactionSuccessful();return;}}
-   if(old==null&&(kind.equals("read")||kind.equals("star"))&&!value.getBoolean("value")){if(own)db.setTransactionSuccessful();return;}
+   JSONObject old=existing(kind,key);if(old!=null){JSONObject prior=old.getJSONObject("value");boolean same=(kind.equals("read")||kind.equals("star"))?prior.getBoolean("value")==value.getBoolean("value"):SyncState.fingerprint(prior).equals(SyncState.fingerprint(value));if(same&&!unreadIntent){if(own)db.setTransactionSuccessful();return;}}
+   if(!unreadIntent&&old==null&&(kind.equals("read")||kind.equals("star"))&&!value.getBoolean("value")){if(own)db.setTransactionSuccessful();return;}
    String actor=meta("device");JSONObject clock=old==null?new JSONObject():new JSONObject(old.getJSONObject("clock").toString());long sequence=Long.parseLong(meta("sequence").isEmpty()?"0":meta("sequence"));sequence=Math.max(sequence,clock.optLong(actor,0))+1;clock.put(actor,sequence);
-   JSONObject next=new JSONObject().put("kind",kind).put("key",key).put("value",value).put("clock",clock).put("stamp",Math.max(System.currentTimeMillis(),old==null?0:old.getLong("stamp")+1)).put("actor",actor);SyncState.validate(next);put(next);setMeta("sequence",""+sequence);due=true;if(own)db.setTransactionSuccessful();
+   JSONObject next=new JSONObject().put("kind",kind).put("key",key).put("value",value).put("clock",clock).put("stamp",Math.max(System.currentTimeMillis(),old==null?0:old.getLong("stamp")+1)).put("actor",actor);if(kind.equals("read"))next=SyncState.freshReadVersion(next);SyncState.validate(next);put(next);setMeta("sequence",""+sequence);due=true;if(own)db.setTransactionSuccessful();
   }catch(Exception e){status="Sync metadata could not be saved; local reading data remains available.";}finally{if(own)db.endTransaction();}schedule();
  }
  // Unsubscribe is device-local. Keep remote records intact for other devices.
@@ -49,7 +50,9 @@ final class SyncController {
   for(String[] key:remove)db.delete("sync_records","kind=? AND record_key=?",key);
  }
  private JSONObject value(long id)throws Exception{try(Cursor c=db.rawQuery("SELECT f.url,a.guid,a.url,a.title,a.published FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE a.id=?",new String[]{""+id})){if(!c.moveToFirst())return null;return new JSONObject().put("feed",c.getString(0)).put("guid",c.getString(1).trim()).put("url",c.getString(2)).put("title",c.getString(3)).put("published",c.getLong(4));}}
- void articleChanged(long id){try{JSONObject value=value(id);if(value==null)return;String key=SyncState.key(value.getString("feed"),value.getString("guid"),value.getString("url"));try(Cursor c=db.rawQuery("SELECT read,star FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst()){record("read",key,new JSONObject(value.toString()).put("value",c.getInt(0)==1));record("star",key,new JSONObject(value.toString()).put("value",c.getInt(1)==1));}}}catch(Exception e){status="Local changes are waiting to sync.";}}
+ void articleChanged(long id){articleChanged(id,false);}
+ void articleChanged(long id,boolean unreadIntent){try{JSONObject value=value(id);if(value==null)return;String key=SyncState.key(value.getString("feed"),value.getString("guid"),value.getString("url"));try(Cursor c=db.rawQuery("SELECT read,star FROM articles WHERE id=?",new String[]{""+id})){if(c.moveToFirst()){record("read",key,new JSONObject(value.toString()).put("value",c.getInt(0)==1),unreadIntent&&c.getInt(0)==0);record("star",key,new JSONObject(value.toString()).put("value",c.getInt(1)==1));}}}catch(Exception e){status="Local changes are waiting to sync.";}}
+ void unreadIDs(String sql,String[] args){try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext())articleChanged(c.getLong(0),true);}}
  void changedIDs(String sql){try(Cursor c=db.rawQuery(sql,null)){while(c.moveToNext())articleChanged(c.getLong(0));}}
  void subscriptionsChanged(){collectFeeds();due=true;schedule();}
  private void collectFeeds(){try(Cursor c=db.rawQuery("SELECT url,title,folder FROM feeds",null)){while(c.moveToNext())try{record("feed",c.getString(0),new JSONObject().put("feed",c.getString(0)).put("title",c.getString(1)).put("folder",c.getString(2)));}catch(Exception e){status="A subscription could not be included in sync.";}}}
@@ -63,8 +66,15 @@ final class SyncController {
  private TreeMap<String,JSONObject> snapshot()throws Exception{TreeMap<String,JSONObject> records=new TreeMap<>();try(Cursor c=db.rawQuery("SELECT record FROM sync_records",null)){while(c.moveToNext()){JSONObject record=new JSONObject(c.getString(0));SyncState.validate(record);records.put(SyncState.index(record),record);}}return records;}
  private byte[] read(Uri uri)throws Exception{try(InputStream in=activity.getContentResolver().openInputStream(uri)){providerStream=in;return MainActivity.read(in,SyncState.LIMIT);}finally{providerStream=null;}}
  private void write(Uri uri,byte[] data)throws Exception{OutputStream stream;try{stream=activity.getContentResolver().openOutputStream(uri,"rwt");}catch(FileNotFoundException e){stream=activity.getContentResolver().openOutputStream(uri,"wt");}try(OutputStream out=stream){providerStream=out;if(out==null)throw new IOException("Provider refused sync output");out.write(data);out.flush();}finally{providerStream=null;}}
+ private void backupLegacy(byte[] data)throws Exception{
+  File directory=new File(activity.getFilesDir(),"sync-backups");if(!directory.isDirectory()&&!directory.mkdirs())throw new IOException("Sync upgrade backup failed; shared file was not changed");
+  String digest=AssetCache.key(new String(data,java.nio.charset.StandardCharsets.UTF_8));File file=new File(directory,"sync-v1-"+digest+".json");
+  if(!file.createNewFile()){try(InputStream input=new FileInputStream(file)){if(!Arrays.equals(data,MainActivity.read(input,SyncState.LIMIT)))throw new IOException("Existing sync upgrade backup differs");}return;}
+  try(FileOutputStream output=new FileOutputStream(file)){output.write(data);output.getFD().sync();}catch(Exception error){file.delete();throw error;}
+ }
  private void mergeFile(Uri uri,boolean initialize,long generation)throws Exception{
   collectFeeds();collectEntries();persistPosition();byte[] remote=read(uri);TreeMap<String,JSONObject> incoming=initialize&&remote.length==0?new TreeMap<>():SyncState.decode(remote);
+  if(remote.length>0&&new JSONObject(new String(remote,java.nio.charset.StandardCharsets.UTF_8)).optString("format").equals(SyncState.LEGACY_FORMAT))backupLegacy(remote);
   if(stopped||epoch.get()!=generation)throw new IOException("Sync disconnected");
   TreeMap<String,JSONObject> merged;String sequence;
   db.beginTransaction();try{
@@ -73,7 +83,7 @@ final class SyncController {
   }finally{db.endTransaction();}
   byte[] output=SyncState.encode(merged);if(!java.util.Arrays.equals(remote,read(uri)))throw new IOException("Sync file changed concurrently; retry when the provider finishes.");if(stopped||epoch.get()!=generation)throw new IOException("Sync disconnected");write(uri,output);
   // A provider may write asynchronously. Invalid/partial output never clears the local journal.
-  TreeMap<String,JSONObject> check=SyncState.decode(read(uri));for(Map.Entry<String,JSONObject> item:merged.entrySet()){JSONObject found=check.get(item.getKey());if(found==null)throw new IOException("Provider has not saved all sync changes; retry when it finishes.");JSONObject neededClock=item.getValue().getJSONObject("clock"),foundClock=found.getJSONObject("clock");Iterator<String> causal=neededClock.keys();while(causal.hasNext()){String actor=causal.next();if(foundClock.optLong(actor,0)<neededClock.getLong(actor))throw new IOException("Provider has not saved all device changes; retry shortly.");}JSONObject resolved=SyncState.merge(found,item.getValue());if(!SyncState.fingerprint(resolved.getJSONObject("value")).equals(SyncState.fingerprint(found.getJSONObject("value"))))throw new IOException("Sync file changed concurrently; local changes are kept for retry.");}
+  TreeMap<String,JSONObject> check=SyncState.decode(read(uri));for(Map.Entry<String,JSONObject> item:merged.entrySet()){JSONObject found=check.get(item.getKey());if(found==null)throw new IOException("Provider has not saved all sync changes; retry when it finishes.");JSONObject neededClock=item.getValue().getJSONObject("clock"),foundClock=found.getJSONObject("clock");Iterator<String> causal=neededClock.keys();while(causal.hasNext()){String actor=causal.next();if(foundClock.optLong(actor,0)<neededClock.getLong(actor))throw new IOException("Provider has not saved all device changes; retry shortly.");}JSONObject resolved=SyncState.merge(found,item.getValue());if(!SyncState.equivalent(resolved,found))throw new IOException("Sync file changed concurrently; local changes are kept for retry.");}
   due=!sequence.equals(meta("sequence"));status="Synced";
  }
  private void applyRecords(Map<String,JSONObject> records)throws Exception{
@@ -96,6 +106,7 @@ final class SyncController {
  void addSettings(LinearLayout view){
   view.addView(activity.label(activity.t("Shared file sync (optional)")+" · "+activity.t(enabled()?status:"Off"),16));
   view.addView(activity.label(activity.t("Choose the same writable cloud file on each device. Sync adds subscriptions and shares read state, stars and reading position. Databases and media stay local."),14));
+  view.addView(activity.label(activity.t("Update every device to v0.3.14 or newer before syncing (Plus: 1.0.1). Offline read/unread conflicts keep the story unread. Reading after receiving that state clears the reminder. Old apps cannot use the upgraded file."),14));
   view.addView(activity.button("Choose sync file",()->choose(false)));view.addView(activity.button("Create sync file",()->choose(true)));
   if(enabled()){view.addView(activity.button("Sync now",()->run(true)));view.addView(activity.button("Disconnect sync",()->{invalidate();releaseGrant();prefs.edit().putBoolean("enabled",false).remove("uri").apply();due=false;handler.removeCallbacks(syncTask);activity.notice(activity.t("Sync disconnected. Local data is kept."));}));}
  }

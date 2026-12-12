@@ -52,6 +52,7 @@ export function renderSettingsView(container: HTMLElement, cfg: Settings, cb: Se
         <section class="settings-group">
           <h2 class="section-heading">${th("Shared file sync (optional)")}</h2>
           <p class="settings-note">${th("Off by default. Choose the same writable JSON file in a Google Drive or Dropbox synced folder, or an Android document provider. Sync shares subscriptions, article headers, read state, stars and reading position. Article text and media stay local. Provider delivery may take time.")}</p>
+          <p class="settings-note">${th("Update every device to v0.3.14 or newer before syncing. Offline read/unread conflicts keep the story unread. After receiving that state, reading it clears the reminder. Old apps cannot use the upgraded sync file.")}</p>
           <p role="status">${escapeHtml(tCloud(cloud))}</p>
           <div class="settings-controls">
             <button class="btn" type="button" id="choose-cloud-file">${th("Choose sync file")}</button>

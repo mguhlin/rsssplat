@@ -860,6 +860,31 @@ func (s *Store) SetReadByScope(ctx context.Context, scope string, targetID int64
 	if err != nil {
 		return 0, err
 	}
+	if !read {
+		rows, e := tx.QueryContext(ctx, "SELECT a.id FROM articles a JOIN feeds f ON f.id=a.feed_id WHERE "+clause+" AND a.is_deleted=0", args...)
+		if e != nil {
+			return 0, e
+		}
+		var ids []int64
+		for rows.Next() {
+			var id int64
+			if e = rows.Scan(&id); e != nil {
+				rows.Close()
+				return 0, e
+			}
+			ids = append(ids, id)
+		}
+		e = rows.Err()
+		rows.Close()
+		if e != nil {
+			return 0, e
+		}
+		for _, id := range ids {
+			if e = cloudUnreadIntent(ctx, tx, id); e != nil {
+				return 0, e
+			}
+		}
+	}
 	if err = s.cloudCapture(ctx, tx); err != nil {
 		return 0, err
 	}
