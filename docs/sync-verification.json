@@ -1,7 +1,7 @@
 {
   "result": "PASS_SCOPED",
-  "version": "0.3.14-preview",
-  "source_revision": "eb5ed42c2e95f243f549c8e56b0bbd83098479ef",
+  "version": "0.3.15-preview",
+  "source_revision": "c80b75845b4fadfa7ef3edb38b0d48dc26227b1b",
   "policy": "Concurrent read/unread edits resolve unread; an observed later read supersedes the reminder.",
   "desktop_core": [
     "Go race tests across all packages and vet",
@@ -14,7 +14,7 @@
   ],
   "android": {
     "artifact": "RSSSplat-Android-preview.apk",
-    "sha256": "d1422593d56e336ea74b0be1e9359298f6f69e030fd706dd0b9505de776bb66f",
+    "sha256": "fe7ab0e3656ff1d3acab547ee1f22bfdf992550a126f672f9621d98f4a932763",
     "environment": "Android 16 x86_64 disposable emulator; synthetic data",
     "suites": [
       "PASS: 12 installed/parser checks",
@@ -27,7 +27,7 @@
       "PASS: 21 native pull-to-refresh/scope checks",
       "PASS: 22 refresh concurrency/cache/cancellation/scheduler checks",
       "PASS: 48 folder and speech checks (voice synthesis/device audio remains unqualified)",
-      "PASS: 10 Go interoperability cases; 31 causal sync checks"
+      "PASS: 10 Go interoperability cases; 33 causal sync checks"
     ]
   },
   "plus_candidate": {
@@ -44,12 +44,13 @@
       "PASS: 21 native pull-to-refresh/scope checks",
       "PASS: 22 refresh concurrency/cache/cancellation/scheduler checks",
       "PASS: 48 folder and speech checks (voice synthesis/device audio remains unqualified)",
-      "PASS: 10 Go interoperability cases; 31 causal sync checks"
-    ]
+      "PASS: 10 Go interoperability cases; 33 causal sync checks"
+    ],
+    "version": "1.0.2"
   },
   "macos": {
-    "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
-    "workflow_url": "https://github.com/mguhlin/rsssplat/actions/runs/48985271335",
+    "sha256": "9267555afcd61210408f4ffe882202eef8c2307f74dad93b1a7c504aef92e006",
+    "workflow_url": "https://github.com/mguhlin/rsssplat/actions/runs/48986287805",
     "native_checks": [
       "macOS 15 Intel extracted ZIP",
       "macOS 26 Apple Silicon extracted ZIP"
@@ -62,5 +63,6 @@
     "Native Windows runtime",
     "Minimum macOS 13 runtime, downloaded Gatekeeper acceptance, physical audio and VoiceOver",
     "Google Play delivery, purchase flow and Play signing"
-  ]
+  ],
+  "regression_before_after": "Native direct APK: Read-only bulk unread regression fails on v0.3.14 and passes on v0.3.15."
 }

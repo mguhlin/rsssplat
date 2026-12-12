@@ -1,44 +1,44 @@
 [
   {
     "artifact": "RSSSplat-Android-preview.apk",
-    "version": "0.3.14-preview",
-    "sha256": "d1422593d56e336ea74b0be1e9359298f6f69e030fd706dd0b9505de776bb66f",
+    "version": "0.3.15-preview",
+    "sha256": "fe7ab0e3656ff1d3acab547ee1f22bfdf992550a126f672f9621d98f4a932763",
     "bytes": 156759
   },
   {
     "artifact": "RSSSplat-Language-Packs.zip",
-    "version": "0.3.14-preview",
+    "version": "0.3.15-preview",
     "sha256": "5dbbc9ae77c1e72a628b398097db51ecbc038ac46c1d59dc35f6612fcbb0702e",
     "bytes": 42488
   },
   {
     "artifact": "RSSSplat-Portable.zip",
-    "version": "0.3.14-preview",
-    "sha256": "01d078a21937addc24cc32e4ba670a42bd85fc70fbd586983cb972c15353b9bd",
-    "bytes": 24273296
+    "version": "0.3.15-preview",
+    "sha256": "c70e8ff1bb302884ba45c6ce13e5fd6b7ee2ff6f0ac32b0b5099957330baaed0",
+    "bytes": 24274076
   },
   {
     "artifact": "RSSSplat-macOS-universal.zip",
-    "version": "0.3.14-preview",
-    "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
-    "bytes": 16127102
+    "version": "0.3.15-preview",
+    "sha256": "9267555afcd61210408f4ffe882202eef8c2307f74dad93b1a7c504aef92e006",
+    "bytes": 16127053
   },
   {
     "artifact": "rsssplat-linux-amd64",
-    "version": "0.3.14-preview",
-    "sha256": "68240b575454d71b21358864bfcd41e966d7d91fd7241e6681c7c711f759faf0",
+    "version": "0.3.15-preview",
+    "sha256": "601da89305967dee2525eab4dd30b01bbab732cd795613ca637c3db9fd18c15d",
     "bytes": 18699680
   },
   {
     "artifact": "rsssplat-windows-amd64.exe",
-    "version": "0.3.14-preview",
-    "sha256": "5a6345443b2ec3c91f4e6c5cf438b7b7d53961132cad5e4e6f1b3526a78bd894",
+    "version": "0.3.15-preview",
+    "sha256": "e3f0dfd165f056dbeb5c7ff119ba341ef17f4d01e4b628199018348ca23b0a84",
     "bytes": 19971072
   },
   {
     "artifact": "rsssplat-windows-arm64.exe",
-    "version": "0.3.14-preview",
-    "sha256": "d0a3023c27fc4a8be7a095b3d98b8a99353be9d6daf2d6461b83a3595dc55693",
+    "version": "0.3.15-preview",
+    "sha256": "19d44b208744690c25ac0ba760927e402994ddde34489ce4d2ad70b5f5e73471",
     "bytes": 18641408
   }
 ]

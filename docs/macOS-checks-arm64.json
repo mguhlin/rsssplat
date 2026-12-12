@@ -1,8 +1,8 @@
 {
   "result": "PASS_SCOPED",
   "artifact": "RSSSplat-macOS-universal.zip",
-  "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
-  "source_revision": "eb5ed42c2e95f243f549c8e56b0bbd83098479ef",
+  "sha256": "9267555afcd61210408f4ffe882202eef8c2307f74dad93b1a7c504aef92e006",
+  "source_revision": "c80b75845b4fadfa7ef3edb38b0d48dc26227b1b",
   "host_macos": "26.7.3",
   "host_architecture": "arm64",
   "checks": [

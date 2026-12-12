@@ -1,6 +1,6 @@
 # RSSSplat shared-file sync v2
 
-Desktop v0.3.14-preview, Android v0.3.14-preview and Android Plus 1.0.1 use `rsssplat-sync/v2`. The Go desktop core (Linux, Windows and macOS) and native Android implementation share this policy.
+Desktop v0.3.15-preview, Android v0.3.15-preview and Android Plus 1.0.2 use `rsssplat-sync/v2`. The Go desktop core (Linux, Windows and macOS) and native Android implementation share this policy.
 
 ## What happens to conflicting reading choices?
 
@@ -43,4 +43,4 @@ The file includes pseudonymous device identifiers, causal counters and active re
 
 ## Verification
 
-Go tests exercise skewed clocks, observed reads, stale replays, every merge order and grouping for a three-device case, malformed v2 records and v1 conversion. A four-device randomized reference model compares bounded frontiers against full edit histories. SQLite integration checks explicit unread on an already-unread story, subsequent reading and no-op reopening. Android instrumentation runs Go-produced interoperability fixtures through the Java merger and actual native article storage, including original-byte recovery checks. Native Android output is also decoded and joined by Go.
+Go tests exercise skewed clocks, observed reads, stale replays, every merge order and grouping for a three-device case, malformed v2 records and v1 conversion. A four-device randomized reference model compares bounded frontiers against full edit histories. SQLite integration checks explicit unread on an already-unread story, subsequent reading and no-op reopening. Android instrumentation also verifies bulk unread from a Read-only view: article IDs changed by the action remain in the sync journal after they stop matching the filter. The regression reproduces the missing edit in Android v0.3.14 and passes with v0.3.15. Android instrumentation runs Go-produced interoperability fixtures through the Java merger and actual native article storage, including original-byte recovery checks. Native Android output is also decoded and joined by Go.

@@ -17,4 +17,4 @@ Four evidence gates: task/design retains the reader and native menus with the st
 
 The architecture and checks follow [Miguel Guhlin’s VCC Go App Builder](https://mguhlin.github.io/vcc/skills/go-app-builder/SKILL.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The application remains MIT-licensed; third-party components retain their own licenses.
 
-The v0.3.14-preview universal ZIP uses the same causal read/unread policy as Linux, Windows and Android. [Sync rules and coordinated upgrade](sync-format-v2.md). Native artifact checks: [workflow](https://github.com/mguhlin/rsssplat/actions/runs/48985271335), [Intel report](macOS-checks-x86_64.json), [Apple Silicon report](macOS-checks-arm64.json).
+The v0.3.15-preview universal ZIP uses the same causal read/unread policy as Linux, Windows and Android. [Sync rules and coordinated upgrade](sync-format-v2.md). Native artifact checks: [workflow](https://github.com/mguhlin/rsssplat/actions/runs/48986287805), [Intel report](macOS-checks-x86_64.json), [Apple Silicon report](macOS-checks-arm64.json).

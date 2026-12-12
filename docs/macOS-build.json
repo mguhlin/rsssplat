@@ -1,9 +1,9 @@
 {
   "artifact": "RSSSplat-macOS-universal.zip",
-  "version": "0.3.14-preview",
-  "bytes": 16127102,
-  "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
-  "source_revision": "eb5ed42c2e95f243f549c8e56b0bbd83098479ef",
+  "version": "0.3.15-preview",
+  "bytes": 16127053,
+  "sha256": "9267555afcd61210408f4ffe882202eef8c2307f74dad93b1a7c504aef92e006",
+  "source_revision": "c80b75845b4fadfa7ef3edb38b0d48dc26227b1b",
   "toolchain": "go version go1.27.4 darwin/amd64",
   "build_host": "15.8.3",
   "minimum_macos": "13.0",

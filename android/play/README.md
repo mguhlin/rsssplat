@@ -1,6 +1,6 @@
 # RSSsplat Plus — Google Play edition
 
-RSSsplat Plus is a separate app sold as a one-time paid download. Its application ID is `org.splatworks.rsssplat.plus`, its prepared candidate version is `1.0.1` / versionCode `2`, and its proposed US price is **$2.62**. That price targets at least **$2.22 before taxes and refunds** under an assumed combined 15% service fee. Confirm the actual fee program and market treatment in Play Console before setting the price. Regional currency conversion, tax inclusion and refunds change proceeds. No price is embedded in the application.
+RSSsplat Plus is a separate app sold as a one-time paid download. Its application ID is `org.splatworks.rsssplat.plus`, its prepared candidate version is `1.0.2` / versionCode `3`, and its proposed US price is **$2.62**. That price targets at least **$2.22 before taxes and refunds** under an assumed combined 15% service fee. Confirm the actual fee program and market treatment in Play Console before setting the price. Regional currency conversion, tax inclusion and refunds change proceeds. No price is embedded in the application.
 
 The direct-download app keeps `org.splatworks.rsssplat` and its existing signing identity. Plus uses separate Android private storage and can coexist with it. Shared native code is compiled with exactly one update adapter. The Play adapter opens the paid app's own Play listing; it contains no GitHub APK update checker, APK installer, external donation link or in-app billing SDK. Google Play handles the upfront purchase and delivery.
 
