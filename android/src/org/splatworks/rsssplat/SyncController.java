@@ -106,7 +106,7 @@ final class SyncController {
  void addSettings(LinearLayout view){
   view.addView(activity.label(activity.t("Shared file sync (optional)")+" · "+activity.t(enabled()?status:"Off"),16));
   view.addView(activity.label(activity.t("Choose the same writable cloud file on each device. Sync adds subscriptions and shares read state, stars and reading position. Databases and media stay local."),14));
-  view.addView(activity.label(activity.t("Update every device to v0.3.14 or newer before syncing (Plus: 1.0.1). Offline read/unread conflicts keep the story unread. Reading after receiving that state clears the reminder. Old apps cannot use the upgraded file."),14));
+  view.addView(activity.label(activity.t("Update every device to v0.3.15 or newer before syncing (Plus: 1.0.2). Offline read/unread conflicts keep the story unread. Reading after receiving that state clears the reminder. Old apps cannot use the upgraded file."),14));
   view.addView(activity.button("Choose sync file",()->choose(false)));view.addView(activity.button("Create sync file",()->choose(true)));
   if(enabled()){view.addView(activity.button("Sync now",()->run(true)));view.addView(activity.button("Disconnect sync",()->{invalidate();releaseGrant();prefs.edit().putBoolean("enabled",false).remove("uri").apply();due=false;handler.removeCallbacks(syncTask);activity.notice(activity.t("Sync disconnected. Local data is kept."));}));}
  }

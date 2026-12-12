@@ -28,6 +28,11 @@ public class SyncCausalChecks extends SubscriptionChecks {
   JSONObject later=(JSONObject)call(sync,"existing",new Class<?>[]{String.class,String.class},"read",key);
   check(later.getJSONObject("value").getBoolean("value")&&later.getJSONArray("read_versions").length()==1,"reading after receiving unread replaces the conflict");check(SyncState.merge(later,unread).getJSONObject("value").getBoolean("value"),"stale unread replay cannot undo the subsequent read");
   ui(()->activity.openArticle(99100L));JSONObject reopened=(JSONObject)call(sync,"existing",new Class<?>[]{String.class,String.class},"read",key);check(SyncState.equivalent(later,reopened),"reopening already-read story does not create a read edit");check(scalar("SELECT count(*) FROM articles WHERE id=99100 AND star=1 AND body='Saved body'")==1,"causal sync preserves saved body and star");
+  // Read-only filters stop matching after UPDATE: include changed IDs from undo.
+  ui(()->{set("selectedFeed",99100L);set("selectedFolder",null);set("readFilter","read");Object target=call(activity,"scope",new Class<?>[]{});call(activity,"markRange",new Class<?>[]{target.getClass(),boolean.class},target,false);});
+  JSONObject bulkUnread=(JSONObject)call(sync,"existing",new Class<?>[]{String.class,String.class},"read",key);
+  check(scalar("SELECT read FROM articles WHERE id=99100")==0&&!bulkUnread.getJSONObject("value").getBoolean("value"),"bulk unread from Read-only view journals changed article after filter stops matching");
+  check(!SyncState.merge(bulkUnread,later).getJSONObject("value").getBoolean("value"),"filtered bulk unread supersedes the observed read in sync");
   File file=new File(getTargetContext().getCacheDir(),"legacy-causal.json");byte[] before=legacy.toString().getBytes("UTF-8");try(FileOutputStream out=new FileOutputStream(file)){out.write(before);}
   long epoch=((java.util.concurrent.atomic.AtomicLong)field(sync,"epoch")).get();call(sync,"mergeFile",new Class<?>[]{Uri.class,boolean.class,long.class},Uri.fromFile(file),false,epoch);
   try(InputStream in=new FileInputStream(file)){check(new JSONObject(new String(MainActivity.read(in,SyncState.LIMIT),"UTF-8")).getString("format").equals(SyncState.FORMAT),"native provider file upgrades to v2");}

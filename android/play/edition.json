@@ -1,8 +1,8 @@
 {
   "application_id": "org.splatworks.rsssplat.plus",
   "app_name": "RSSsplat Plus",
-  "version_name": "1.0.1",
-  "version_code": 2,
+  "version_name": "1.0.2",
+  "version_code": 3,
   "privacy_policy": "https://mguhlin.github.io/rsssplat/plus/privacy-policy.html",
   "distribution": "google-play",
   "purchase_model": "paid-upfront",
