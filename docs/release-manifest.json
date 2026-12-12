@@ -1,38 +1,44 @@
 [
   {
+    "artifact": "RSSSplat-Android-preview.apk",
+    "version": "0.3.14-preview",
+    "sha256": "d1422593d56e336ea74b0be1e9359298f6f69e030fd706dd0b9505de776bb66f",
+    "bytes": 156759
+  },
+  {
     "artifact": "RSSSplat-Language-Packs.zip",
-    "version": "0.3.13-preview",
+    "version": "0.3.14-preview",
     "sha256": "5dbbc9ae77c1e72a628b398097db51ecbc038ac46c1d59dc35f6612fcbb0702e",
     "bytes": 42488
   },
   {
     "artifact": "RSSSplat-Portable.zip",
-    "version": "0.3.13-preview",
-    "sha256": "d8f248ff6249e05d6ff5950ddce57982f1353216eb80cff85ee819ff8471ac2d",
-    "bytes": 24258035
+    "version": "0.3.14-preview",
+    "sha256": "01d078a21937addc24cc32e4ba670a42bd85fc70fbd586983cb972c15353b9bd",
+    "bytes": 24273296
   },
   {
     "artifact": "RSSSplat-macOS-universal.zip",
-    "version": "0.3.13-preview",
-    "sha256": "0041fe07edf11b5d20caee4adab90cd276ca1eac66793ea82645c5d19ad5dee6",
-    "bytes": 16110174
+    "version": "0.3.14-preview",
+    "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
+    "bytes": 16127102
   },
   {
     "artifact": "rsssplat-linux-amd64",
-    "version": "0.3.13-preview",
-    "sha256": "5eeac2192e0cd480055060b44131c0dc6c179d0c98a6a2aa4970a3d2ca079784",
-    "bytes": 18687392
+    "version": "0.3.14-preview",
+    "sha256": "68240b575454d71b21358864bfcd41e966d7d91fd7241e6681c7c711f759faf0",
+    "bytes": 18699680
   },
   {
     "artifact": "rsssplat-windows-amd64.exe",
-    "version": "0.3.13-preview",
-    "sha256": "9465b3daa8bec98f9df58577577e8bb4d9f241563da497ea4a2e68f952dc66ba",
-    "bytes": 19957760
+    "version": "0.3.14-preview",
+    "sha256": "5a6345443b2ec3c91f4e6c5cf438b7b7d53961132cad5e4e6f1b3526a78bd894",
+    "bytes": 19971072
   },
   {
     "artifact": "rsssplat-windows-arm64.exe",
-    "version": "0.3.13-preview",
-    "sha256": "22032a64793570253d29e16b6ad5e21fc9fbbcae55968f1c143904a7d82abd0a",
-    "bytes": 18628608
+    "version": "0.3.14-preview",
+    "sha256": "d0a3023c27fc4a8be7a095b3d98b8a99353be9d6daf2d6461b83a3595dc55693",
+    "bytes": 18641408
   }
 ]

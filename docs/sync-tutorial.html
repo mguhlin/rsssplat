@@ -19,6 +19,7 @@
     <p class="intro">Connect both readers to one writable JSON file in your cloud storage. Share subscriptions, stars and reading state while keeping article text and media on each device.</p>
     <p>Sync is optional and starts off. You can read locally without connecting anything.</p>
 
+    <aside class="note"><p><strong>Before using v0.3.14 sync:</strong> pause sync, copy the shared file for recovery, update every desktop and Android device to v0.3.14-preview or newer (Plus: 1.0.1), then reconnect. The file upgrades to v2 after a local recovery copy is saved. Older apps refuse v2. Android's recovery copy is private and can disappear with app storage; keep an external copy.</p></aside>
     <section aria-labelledby="before"><h2 id="before">Before you begin</h2>
       <ul>
         <li>Install RSSSplat on your desktop and Android device.</li>
@@ -55,6 +56,10 @@
       <p>Only the article header travels in the sync file. Open or refresh its feed on the other device to download the body when needed.</p>
     </section>
 
+    <section class="step" aria-labelledby="conflicts"><h2 id="conflicts">What if I mark unread on my phone and read offline on my laptop?</h2>
+      <p><strong>Unread wins when the edits are concurrent.</strong> Each device records which edits it has seen, so an offline read cannot silently erase an unseen unread reminder. Once the laptop receives that unread state, reading again clears it. Reopening an already-read story creates no new read edit. Mark unread records an explicit reminder even if the local story is already unread. Folder and bulk actions follow the same rule.</p>
+      <p>The rule uses causal counters, independent of device clock differences or merge order. Stars, positions and other fields keep their existing deterministic policy. <a href="https://github.com/mguhlin/rsssplat/blob/main/docs/sync-format-v2.md">Format, tests and recovery details</a>.</p>
+    </section>
     <section class="step" aria-labelledby="daily"><h2 id="daily">4. Use sync when switching devices</h2>
       <ul>
         <li>Select <strong>Sync now</strong> before leaving one device; wait for cloud delivery, then sync on the next device.</li>
@@ -76,12 +81,12 @@
       <details><summary>The file is missing from Android’s picker</summary><p>Check the cloud account, folder and desktop upload status. Your provider must expose the document through Android’s system picker. Downloading another copy creates a separate file.</p></details>
       <details><summary>The file is read-only or access was lost</summary><p>Choose the original writable cloud document again through <strong>Choose sync file</strong>. If the provider cannot grant persistent read/write access, this sync method cannot use it.</p></details>
       <details><summary>Changes have not reached the other device</summary><p>Let your provider finish syncing, then use <strong>Sync now</strong> on the sending device and, after delivery, on the receiving device. Check connection, storage quota and that both readers selected the same file.</p></details>
-      <details><summary>The provider created a conflict copy</summary><p>Keep both copies while checking your local reading state. Pause edits, let the provider finish, then reconnect both readers to one chosen sync file. RSSSplat does not automatically discover and merge separate conflict-copy files. Simultaneous edits to the same field resolve deterministically and may not preserve both choices.</p></details>
+      <details><summary>The provider created a conflict copy</summary><p>Keep both copies while checking your local reading state. Pause edits, let the provider finish, then reconnect both readers to one chosen sync file. RSSSplat does not automatically discover and merge separate conflict-copy files. Within a successfully merged file, concurrent read/unread edits preserve unread. Separate provider copies are not automatically merged.</p></details>
       <details><summary>Headers appear but article text is missing</summary><p>Refresh that subscription or open the entry with a connection. Article bodies and media are downloaded separately on each device.</p></details>
     </section>
 
     <section aria-labelledby="limits"><h2 id="limits">Privacy &amp; preview limits</h2>
-      <p>Keep the sync file private: it is readable JSON containing feed and article addresses plus reading state, without separate encryption. Your provider controls access, delivery and retained copies. Disconnecting or erasing local data does not erase cloud files or exports.</p>
+      <p>Keep the sync file private: it is readable JSON containing feed and article addresses, pseudonymous device identifiers, causal counters and reading state, without separate encryption. Your provider controls access, delivery and retained copies. Disconnecting or erasing local data does not erase cloud files or exports.</p>
       <p>This is a preview feature. Local-provider and desktop/Android format checks have passed; real Google Drive/Dropbox delivery and physical-phone behavior remain unqualified. Provider conflicts or failed writes can require another attempt.</p>
       <p><a href="https://github.com/mguhlin/rsssplat#optional-shared-file-sync">Technical sync notes and limitations</a> · <a href="privacy-policy.html">Privacy policy</a></p>
     </section>

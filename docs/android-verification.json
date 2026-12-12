@@ -1,8 +1,8 @@
 {
   "artifact": "RSSSplat-Android-preview.apk",
-  "sha256": "d4c530904386b716eb14dc93079080049188452883f1c64f8324f24553619603",
-  "version": "0.3.12-preview",
-  "versionCode": 14,
+  "sha256": "d1422593d56e336ea74b0be1e9359298f6f69e030fd706dd0b9505de776bb66f",
+  "version": "0.3.14-preview",
+  "versionCode": 15,
   "result": "PASS_SCOPED_WITH_REVIEW",
   "checks": [
     {

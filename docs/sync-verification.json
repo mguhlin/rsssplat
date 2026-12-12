@@ -1,0 +1,66 @@
+{
+  "result": "PASS_SCOPED",
+  "version": "0.3.14-preview",
+  "source_revision": "eb5ed42c2e95f243f549c8e56b0bbd83098479ef",
+  "policy": "Concurrent read/unread edits resolve unread; an observed later read supersedes the reminder.",
+  "desktop_core": [
+    "Go race tests across all packages and vet",
+    "Skewed clocks and stale replay",
+    "Three-device permutations and grouping invariance",
+    "Four-device full-history reference model: 600 operations",
+    "SQLite explicit unread intent and no-op reopening",
+    "Android-generated v2 frontier decoded and joined in Go",
+    "v1 exact-byte backup and blocked-backup recovery"
+  ],
+  "android": {
+    "artifact": "RSSSplat-Android-preview.apk",
+    "sha256": "d1422593d56e336ea74b0be1e9359298f6f69e030fd706dd0b9505de776bb66f",
+    "environment": "Android 16 x86_64 disposable emulator; synthetic data",
+    "suites": [
+      "PASS: 12 installed/parser checks",
+      "PASS: 41 upgrade/reader/sync/media/security checks",
+      "PASS: 27 installed layout/preferences checks",
+      "PASS: 17 publisher-date and installed rendering checks",
+      "PASS: 29 subscription/source/delete/sync checks",
+      "PASS: 6 privacy recovery checks",
+      "PASS: 31 read-filter/media checks",
+      "PASS: 21 native pull-to-refresh/scope checks",
+      "PASS: 22 refresh concurrency/cache/cancellation/scheduler checks",
+      "PASS: 48 folder and speech checks (voice synthesis/device audio remains unqualified)",
+      "PASS: 10 Go interoperability cases; 31 causal sync checks"
+    ]
+  },
+  "plus_candidate": {
+    "application_id": "org.splatworks.rsssplat.plus",
+    "distribution_status": "PREPARED_NOT_SUBMITTED",
+    "suites": [
+      "PASS: 19 Plus identity/storage/Play checks",
+      "PASS: 12 installed/parser checks",
+      "PASS: 27 installed layout/preferences checks",
+      "PASS: 17 publisher-date and installed rendering checks",
+      "PASS: 29 subscription/source/delete/sync checks",
+      "PASS: 6 privacy recovery checks",
+      "PASS: 31 read-filter/media checks",
+      "PASS: 21 native pull-to-refresh/scope checks",
+      "PASS: 22 refresh concurrency/cache/cancellation/scheduler checks",
+      "PASS: 48 folder and speech checks (voice synthesis/device audio remains unqualified)",
+      "PASS: 10 Go interoperability cases; 31 causal sync checks"
+    ]
+  },
+  "macos": {
+    "sha256": "579eb76358b84555b33b42314384c6fc9b3983b2218a81b740c1051e2733d0a1",
+    "workflow_url": "https://github.com/mguhlin/rsssplat/actions/runs/48985271335",
+    "native_checks": [
+      "macOS 15 Intel extracted ZIP",
+      "macOS 26 Apple Silicon extracted ZIP"
+    ]
+  },
+  "limitations": [
+    "Real Google Drive/Dropbox document-provider delivery",
+    "Simultaneous provider overwrite and conflict-copy recovery",
+    "Physical Android phones, TalkBack and minimum API 26 runtime",
+    "Native Windows runtime",
+    "Minimum macOS 13 runtime, downloaded Gatekeeper acceptance, physical audio and VoiceOver",
+    "Google Play delivery, purchase flow and Play signing"
+  ]
+}

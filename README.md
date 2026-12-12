@@ -98,7 +98,7 @@ Optional translations are small JSON text packs in `languages/` beside the deskt
 
 ## macOS desktop preview
 
-The universal `RSSSplat-macOS-universal.zip` contains **RSSsplat.app** for Apple Silicon and Intel Macs running **macOS 13 or newer**. The published preview passes native Intel launch, quit and integrity checks; its Apple Silicon runtime job did not receive a runner, so no native Apple Silicon PASS is claimed. See the linked qualification report before relying on that target. Extract it and move RSSsplat.app to Applications. It uses the system WKWebView and installed speech voice; Node, Go and a separate web browser are unnecessary for reading.
+The universal `RSSSplat-macOS-universal.zip` contains **RSSsplat.app** for Apple Silicon and Intel Macs running **macOS 13 or newer**. The published preview passes native launch, quit, database, language-pack and bundle-integrity checks on both macOS 15 Intel and macOS 26 Apple Silicon runners. Extract it and move RSSsplat.app to Applications. It uses the system WKWebView and installed speech voice; Node, Go and a separate web browser are unnecessary for reading.
 
 This preview has an **ad hoc integrity signature**, without an Apple Developer ID signature or notarization. A browser-downloaded copy may be blocked by Gatekeeper. Review the publisher/download before using macOS’s per-app **Privacy & Security → Open Anyway** route. Do not disable Gatekeeper globally. Managed Macs may require administrator approval. See [Apple’s instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
 
